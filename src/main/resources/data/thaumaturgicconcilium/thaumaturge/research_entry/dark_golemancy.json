@@ -1,0 +1,41 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.dark_golemancy.title",
+  "parents": [
+    "thaumaturgicconcilium:crimson_heraldry",
+    "thaumaturge:mind_clockwork"
+  ],
+  "column": -14,
+  "row": -8,
+  "icons": [
+    "thaumaturge:mind_clockwork"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.dark_golemancy.stage_0"
+    },
+    {
+      "text": "research.thaumaturgicconcilium.dark_golemancy.stage_1",
+      "warp": 1
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:machina",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 2
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "round",
+    "hidden"
+  ]
+}

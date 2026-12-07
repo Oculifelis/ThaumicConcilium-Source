@@ -2,8 +2,11 @@ package com.thaumaturgicconcilium.compat;
 
 import com.thaumaturgicconcilium.compat.automagy.link.AutomagyLink;
 import com.thaumaturgicconcilium.compat.bases.BasesContent;
+import com.thaumaturgicconcilium.compat.bases.CrimsonRaid;
 import com.thaumaturgicconcilium.compat.bases.link.BasesLink;
 import com.thaumaturgicconcilium.compat.bases.link.client.BasesLinkClient;
+import com.thaumaturgicconcilium.compat.bases.link.cult.BasesCult;
+import com.thaumaturgicconcilium.compat.bases.link.cult.client.BasesCultClient;
 import com.thaumaturgicconcilium.compat.gadomancy.SinAuras;
 import com.thaumaturgicconcilium.compat.gadomancy.link.GadomancyLink;
 import com.thaumaturgicconcilium.compat.golem.TCSeals;
@@ -23,7 +26,8 @@ import net.neoforged.fml.ModList;
  * Doped Squid) and the Assistant's jar capture.</li>
  * <li>{@code thaumichorizons} + {@code automagy}: the Red-Powered Mind (creature, block); {@code automagy}: the Crystalline Eye
  * fits the Astral Monitor.</li>
- * <li>{@code thaumicbases}: the Casting Bracelets; with {@code thaumichorizons} too, the Doped Squid.</li>
+ * <li>{@code thaumicbases}: the Casting Bracelets, the cult's gunners (Crimson Duelist, Seer and Bloodletter) and the Crimson
+ * Raid; with {@code thaumichorizons} too, the Doped Squid.</li>
  * <li>{@code gadomancy}: the sin-aspect aura effects of Aura Pylons.</li>
  * </ul>
  */
@@ -47,12 +51,14 @@ public final class CompatB {
         boolean bases = loaded(BASES);
         CompatBContent.register(modBus);
         TCSeals.register(modBus);
+        CrimsonRaid.register(bases);
         if (horizons) {
             HorizonsContent.register(modBus, automagy);
             HorizonsLink.register(modBus, automagy, bases);
         }
         if (bases) {
             BasesContent.register(modBus, loaded(TAINTED_MAGIC));
+            BasesCult.register(modBus);
             if (horizons) {
                 BasesLink.register(modBus);
             }
@@ -68,6 +74,9 @@ public final class CompatB {
 
     public static void initClient(IEventBus modBus) {
         com.thaumaturgicconcilium.compat.client.CompatBClient.init(modBus);
+        if (loaded(BASES)) {
+            BasesCultClient.init(modBus);
+        }
         if (loaded(HORIZONS)) {
             HorizonsClient.init(modBus, loaded(AUTOMAGY));
             if (loaded(BASES)) {

@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.crimson;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.particle.BoltParticleOptions;
 import com.leclowndu93150.thaumaturge.registry.TTSounds;
@@ -162,7 +163,7 @@ public class ParanoidWarrior extends Monster implements KitingAttackGoal.KitingM
     public void kiteAttack(ServerLevel level, LivingEntity target) {
         ParanoidWarriorVariant v = variant();
         level.playSound(null, getX(), getY(), getZ(), TTSounds.SHOCK.get(), SoundSource.HOSTILE, 0.25F, 1.0F);
-        target.hurtServer(level, damageSources().mobAttack(this), v.boltDamage());
+        target.hurtServer(level, TCDamage.source(level(), TCDamage.ARC_BOLT, this, this), v.boltDamage());
         int c = v.boltColor();
         level.sendParticles(new BoltParticleOptions(target.getX(), target.getY() + target.getBbHeight() / 2.0, target.getZ(),
                         ((c >> 16) & 0xFF) / 255.0F, ((c >> 8) & 0xFF) / 255.0F, (c & 0xFF) / 255.0F, 0.3F),

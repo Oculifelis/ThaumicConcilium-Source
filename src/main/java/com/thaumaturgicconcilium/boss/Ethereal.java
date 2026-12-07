@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.boss;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.research.pool.AspectPoolAccess;
@@ -192,7 +193,7 @@ public final class Ethereal {
         if (source.is(DamageTypes.GENERIC_KILL)) {
             return;
         }
-        if (source.is(DamageTypeTags.WITCH_RESISTANT_TO) || source.is(DamageTypes.FELL_OUT_OF_WORLD)) {
+        if (source.is(DamageTypeTags.WITCH_RESISTANT_TO) || source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(TCDamage.VOID_TOUCH)) {
             dispel(player);
         }
         event.setCanceled(true);

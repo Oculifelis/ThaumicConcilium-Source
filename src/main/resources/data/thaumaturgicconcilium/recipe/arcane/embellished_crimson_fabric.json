@@ -1,0 +1,16 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "crystals": [],
+  "ingredients": [
+    "thaumaturgicconcilium:crimson_cloth",
+    "thaumaturgicconcilium:crimson_plate"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:crimson_heraldry",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:embellished_crimson_fabric"
+  },
+  "vis": 10
+}

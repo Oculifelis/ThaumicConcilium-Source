@@ -1,0 +1,43 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.golem_mat_tallow.title",
+  "parents": [
+    "thaumaturgicconcilium:dark_golemancy",
+    "thaumaturge:hedge_alchemy"
+  ],
+  "column": -15,
+  "row": -10,
+  "icons": [
+    "thaumaturge:tallow_block"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.golem_mat_tallow.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "round"
+  ]
+}

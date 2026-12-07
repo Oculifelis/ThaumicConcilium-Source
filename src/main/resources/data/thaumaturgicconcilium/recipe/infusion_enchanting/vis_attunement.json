@@ -1,0 +1,24 @@
+{
+  "type": "thaumaturgicconcilium:infusion_enchanting",
+  "enchantment": "thaumaturgicconcilium:vis_attunement",
+  "catalyst": "#minecraft:enchantable/armor",
+  "components": [
+    "minecraft:enchanted_book",
+    "thaumaturge:fabric"
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 100
+    },
+    {
+      "aspect": "thaumaturge:auram",
+      "amount": 80
+    }
+  ],
+  "instability": 2,
+  "research": {
+    "entry": "thaumaturgicconcilium:vis_attunement_infusion"
+  },
+  "exclude_vis_gear": true
+}

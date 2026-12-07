@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.mob;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.spell.part.SpellPart;
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.particle.SparkleParticleOptions;
@@ -66,14 +67,14 @@ public class DissolvedEntity extends Monster {
 
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
-        return !(source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+        return !(source.is(DamageTypes.FELL_OUT_OF_WORLD) || source.is(TCDamage.VOID_TOUCH) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY))
                 || super.isInvulnerableTo(level, source);
     }
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         float damage = (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
-        boolean hit = target.hurtServer(level, damageSources().source(DamageTypes.FELL_OUT_OF_WORLD, this), damage);
+        boolean hit = target.hurtServer(level, TCDamage.source(level(), TCDamage.VOID_TOUCH, this, this), damage);
         if (hit) {
             setLastHurtMob(target);
         }

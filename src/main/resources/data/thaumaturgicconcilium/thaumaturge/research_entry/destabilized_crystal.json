@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:vis_conductor"
   ],
-  "column": -2,
-  "row": 5,
+  "column": 18,
+  "row": 4,
   "icons": [
     "thaumaturgicconcilium:destabilized_crystal"
   ],

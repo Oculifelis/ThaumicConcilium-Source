@@ -1,0 +1,41 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "casters_gauntlet"
+    }
+  ],
+  "replace": false,
+  "values": {
+    "thaumaturgicconcilium:blinding_flash": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:hex": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:punch": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:taint_poison": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:impulse": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:impulse_pneumo": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:impulse_vacuum": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:flashbang": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:positive_burst": {
+      "power": 1.2
+    },
+    "thaumaturgicconcilium:spotlight": {
+      "vis_cost": 0.85
+    }
+  }
+}

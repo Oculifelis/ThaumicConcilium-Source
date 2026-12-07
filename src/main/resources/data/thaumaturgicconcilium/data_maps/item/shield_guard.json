@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": {
+    "thaumaturgicconcilium:crimson_cult_shield": {
+      "burn_seconds": 2.0
+    },
+    "thaumaturgicconcilium:crimson_tower_shield": {
+      "thorn_damage": 1.0,
+      "thorn_durability": 0
+    }
+  }
+}

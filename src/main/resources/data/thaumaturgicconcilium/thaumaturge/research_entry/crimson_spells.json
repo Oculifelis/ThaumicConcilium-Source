@@ -10,8 +10,8 @@
   "parents": [
     "thaumaturgicconcilium:crimson_pontifex"
   ],
-  "column": -5,
-  "row": 9,
+  "column": 10,
+  "row": -6,
   "icons": [
     "thaumaturgicconcilium:textures/research/crimson_spells.png"
   ],

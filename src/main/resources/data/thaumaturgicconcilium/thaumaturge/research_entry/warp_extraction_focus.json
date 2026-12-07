@@ -4,7 +4,7 @@
   "parents": [
     "thaumaturgicconcilium:ring_of_blustering_light"
   ],
-  "column": -14,
+  "column": 4,
   "row": 10,
   "icons": [
     "thaumaturge:focus_1"
@@ -28,9 +28,7 @@
     },
     {
       "text": "research.thaumaturgicconcilium.warp_extraction_focus.stage_1",
-      "recipes": [
-        "thaumaturgicconcilium:infusion/focus_warp_extraction_focus"
-      ]
+      "recipes": []
     }
   ],
   "note_aspects": [

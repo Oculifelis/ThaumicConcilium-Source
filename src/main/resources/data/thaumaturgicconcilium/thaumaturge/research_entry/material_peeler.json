@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:crimson_pontifex"
   ],
-  "column": -8,
-  "row": 10,
+  "column": 6,
+  "row": -6,
   "icons": [
     "thaumaturgicconcilium:textures/misc/peeler.png"
   ],

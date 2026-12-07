@@ -1,0 +1,50 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.basic_crimson_weaponry.title",
+  "parents": [
+    "thaumaturgicconcilium:basic_crimson_armory"
+  ],
+  "column": -9,
+  "row": -10,
+  "icons": [
+    "thaumaturgicconcilium:crimson_sword"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.basic_crimson_weaponry.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:artifice",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:artifice",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.basic_crimson_weaponry.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:arcane/crimson_sword"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:metallum",
+      "amount": 2
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 2
+    }
+  ],
+  "complexity": 1
+}

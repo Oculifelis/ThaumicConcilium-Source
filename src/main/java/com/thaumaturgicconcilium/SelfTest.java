@@ -17,7 +17,9 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 /**
  * Save/load round trips of the Lesser Portal waves and the Lithographer projection, run once the dev server has started
  * when the JVM has {@code -Dthaumaturgicconcilium.selftest=true} (only the Gradle server run sets it). Logs one
- * {@code SELFTEST PASS} or {@code SELFTEST FAIL} line per check. (The Sloppy Alchemist ram goal is transient behaviour state and
+ * {@code SELFTEST PASS} or {@code SELFTEST FAIL} line per check. It also rolls the cultists' loot for the cult's cloth and
+ * plate and checks the Crimson Bulwark spawns with only its shield, and
+ * that the cult's gunners and the Crimson Raid are there with Thaumic Bases and absent without it. (The Sloppy Alchemist ram goal is transient goal state and
  * is not saved, so it has no round trip.)
  */
 final class SelfTest {
@@ -72,6 +74,115 @@ final class SelfTest {
         }
     }
 
+    /** The damage types load with their vanilla and Fundamentum tags, and the items given base aspects in 0.7.0 have them. */
+    private static void damageAndAspects(ServerLevel level) {
+        var types = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE);
+        java.util.List<net.minecraft.resources.ResourceKey<net.minecraft.world.damagesource.DamageType>> all = java.util.List.of(
+                TCDamage.THAUMATURGY, TCDamage.VIS_DISCHARGE, TCDamage.SHADOWBEAM, TCDamage.CRIMSON_RITE, TCDamage.SMITE,
+                TCDamage.EMBER, TCDamage.VOID_TOUCH, TCDamage.ARC_BOLT, TCDamage.SHADE_TOUCH, TCDamage.QUICKSILVER_CRUSH,
+                TCDamage.CHORT_SPIT, TCDamage.QUENCHING_SPLASH);
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (var key : all) {
+            if (types.get(key).isEmpty()) {
+                missing.add(key.identifier().getPath());
+            }
+        }
+        check("damage_types_registered", missing.isEmpty(), (all.size() - missing.size()) + "/" + all.size() + " missing " + missing);
+        if (!missing.isEmpty()) {
+            return;
+        }
+        boolean emberFire = types.getOrThrow(TCDamage.EMBER).is(net.minecraft.tags.DamageTypeTags.IS_FIRE);
+        boolean voidCreative = types.getOrThrow(TCDamage.VOID_TOUCH).is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY);
+        boolean arcane = types.getOrThrow(TCDamage.THAUMATURGY).is(fundamentum("element/arcane"));
+        boolean blunt = types.getOrThrow(TCDamage.QUICKSILVER_CRUSH).is(fundamentum("kind/blunt"));
+        boolean shadow = types.getOrThrow(TCDamage.SHADE_TOUCH).is(fundamentum("element/shadow"));
+        check("damage_type_tags", emberFire && !voidCreative && arcane && blunt && shadow, "ember is_fire=" + emberFire
+                + " void_touch bypasses_invulnerability=" + voidCreative + " thaumaturgy arcane=" + arcane
+                + " quicksilver_crush blunt=" + blunt + " shade_touch shadow=" + shadow);
+        java.util.List<String> bare = new java.util.ArrayList<>();
+        String[] names = {"astral_monitor", "crimson_annales", "hex_of_predictability", "hex_of_predictability_thick", "lithographer",
+                "nether_membrane", "polishment_device", "primordial_life", "quicksilver_crucible", "rift_gem", "terra_cast_gem",
+                "solid_void", "void_reality", "void_slag", "warped_thaumaturge_drum", "crimson_shade_spawn_egg",
+                "brightest_one_spawn_egg", "dissolved_spawn_egg"};
+        for (String name : names) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ThaumaturgicConcilium.id(name));
+            var aspects = item.builtInRegistryHolder().getData(com.leclowndu93150.thaumaturge.api.aspect.AspectDataMaps.BASE_ASPECTS);
+            if (aspects == null || aspects.isEmpty()) {
+                bare.add(name);
+            }
+        }
+        check("item_base_aspects", bare.isEmpty(), (names.length - bare.size()) + "/" + names.length + " without " + bare);
+    }
+
+    /** Concilium's own cultists, each of which also drops the cult's cloth and plate (loot modifiers to cultist_materials). */
+    static final String[] CULTISTS = {"crimson_paladin", "crimson_archer", "crimson_ranger", "crimson_standard_bearer",
+            "crimson_ritualist", "crimson_hexer", "crimson_summoner", "crimson_high_priest", "crimson_bulwark"};
+
+    /**
+     * Rolls each cultist's loot table (global loot modifiers included) 256 times as if a player killed it without looting:
+     * Crimson Cloth and Crimson Plate must both turn up, cloth on at least 40% of kills and never more than 2 per kill
+     * (one cloth source). Then a freshly spawned Bulwark must hold only its shield and hit for 12.5.
+     */
+    private static void cultDrops(ServerLevel level) {
+        var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+        var source = level.damageSources().playerAttack(fake);
+        var cloth = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ThaumaturgicConcilium.id("crimson_cloth"));
+        var plate = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(ThaumaturgicConcilium.id("crimson_plate"));
+        java.util.List<String> missing = new java.util.ArrayList<>();
+        for (String name : CULTISTS) {
+            var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(ThaumaturgicConcilium.id(name));
+            var mob = type.create(level, EntitySpawnReason.COMMAND);
+            if (!(mob instanceof net.minecraft.world.entity.Mob m) || m.getLootTable().isEmpty()) {
+                missing.add(name + " (no mob or table)");
+                continue;
+            }
+            m.setPos(0.5, 64.0, 0.5);
+            var table = level.getServer().reloadableRegistries().getLootTable(m.getLootTable().get());
+            boolean sawPlate = false;
+            int clothKills = 0;
+            int maxCloth = 0;
+            for (int i = 0; i < 256; i++) {
+                var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.THIS_ENTITY, m)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ORIGIN, m.position())
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.DAMAGE_SOURCE, source)
+                        .withParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.LAST_DAMAGE_PLAYER, fake)
+                        .withOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.ATTACKING_ENTITY, fake)
+                        .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.ENTITY);
+                int clothCount = 0;
+                for (var stack : table.getRandomItems(params)) {
+                    if (stack.is(cloth)) {
+                        clothCount += stack.getCount();
+                    }
+                    sawPlate |= stack.is(plate);
+                }
+                maxCloth = Math.max(maxCloth, clothCount);
+                clothKills += clothCount > 0 ? 1 : 0;
+            }
+            if (clothKills < 103 || maxCloth > 2 || !sawPlate) {
+                missing.add(name + " cloth " + clothKills + "/256 max " + maxCloth + (sawPlate ? "" : " no plate"));
+            }
+            m.discard();
+        }
+        check("cultist_cult_materials", missing.isEmpty(), (CULTISTS.length - missing.size()) + "/" + CULTISTS.length + " drop cloth once and plate; short " + missing);
+        var bulwark = com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_BULWARK.get().create(level, EntitySpawnReason.COMMAND);
+        if (bulwark == null) {
+            check("bulwark_shield_only", false, "no bulwark");
+            return;
+        }
+        bulwark.setPos(0.5, 64.0, 0.5);
+        bulwark.finalizeSpawn(level, level.getCurrentDifficultyAt(bulwark.blockPosition()), EntitySpawnReason.COMMAND, null);
+        double damage = bulwark.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        boolean shield = bulwark.getOffhandItem().is(com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_CULT_SHIELD.get());
+        check("bulwark_shield_only", bulwark.getMainHandItem().isEmpty() && shield && damage == 12.5,
+                "main hand " + bulwark.getMainHandItem() + " off hand shield=" + shield + " attack damage " + damage);
+        bulwark.discard();
+    }
+
+    private static net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> fundamentum(String path) {
+        return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath("fundamentum", path));
+    }
+
     private static void run(ServerLevel level) {
         try {
             portal(level, "portal_roundtrip_fresh", 0, 200, false, LesserPortalEntity.Wave.RUSH);
@@ -88,6 +199,20 @@ final class SelfTest {
             check("lithographer_project_ignored_mid_raise", busy.projection() == LithographerBlockEntity.Projection.RAISING
                     && busy.deploy() == -7, busy.snapshot());
             buildCost();
+            damageAndAspects(level);
+            cultDrops(level);
+            com.thaumaturgicconcilium.crimson.CrimsonSelfTest.start(level, SelfTest::check);
+            com.thaumaturgicconcilium.crimson.CrimsonProvokeSelfTest.start(level, SelfTest::check);
+            com.thaumaturgicconcilium.crimson.BulwarkSelfTest.start(level, SelfTest::check);
+            com.thaumaturgicconcilium.item.SoapSelfTest.run(level, SelfTest::check);
+            if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases")) {
+                com.thaumaturgicconcilium.compat.bases.link.cult.BasesCultSelfTest.run(level, SelfTest::check);
+            } else {
+                boolean gunner = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(ThaumaturgicConcilium.id("crimson_duelist"));
+                check("no_bases_no_gunners", !gunner, "crimson_duelist registered=" + gunner);
+                String raid = com.thaumaturgicconcilium.compat.bases.CrimsonRaid.selfTestStart(level, new BlockPos(0, 64, 0));
+                check("no_bases_no_raid", !raid.equals("up"), raid);
+            }
         } catch (Exception ex) {
             ThaumaturgicConcilium.LOG.error("SELFTEST FAIL crashed", ex);
         }

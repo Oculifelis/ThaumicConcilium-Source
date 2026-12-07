@@ -1,0 +1,159 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:loot_table",
+              "conditions": [
+                {
+                  "chance": {
+                    "type": "thaumaturge:by_difficulty",
+                    "default": 0.01,
+                    "values": {
+                      "hard": 0.05
+                    }
+                  },
+                  "condition": "minecraft:random_chance"
+                }
+              ],
+              "value": {
+                "pools": [
+                  {
+                    "bonus_rolls": 0.0,
+                    "entries": [
+                      {
+                        "type": "minecraft:loot_table",
+                        "value": {
+                          "pools": [
+                            {
+                              "bonus_rolls": 0.0,
+                              "entries": [
+                                {
+                                  "type": "minecraft:item",
+                                  "name": "thaumaturge:void_sword"
+                                }
+                              ],
+                              "rolls": 1.0
+                            },
+                            {
+                              "bonus_rolls": 0.0,
+                              "entries": [
+                                {
+                                  "type": "minecraft:item",
+                                  "name": "thaumaturge:crimson_robe_helm"
+                                }
+                              ],
+                              "rolls": 1.0
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "minecraft:item",
+                        "name": "thaumaturge:thaumium_sword",
+                        "weight": 2
+                      },
+                      {
+                        "type": "minecraft:loot_table",
+                        "value": {
+                          "pools": [
+                            {
+                              "bonus_rolls": 0.0,
+                              "entries": [
+                                {
+                                  "type": "minecraft:item",
+                                  "name": "thaumaturge:thaumium_sword"
+                                }
+                              ],
+                              "rolls": 1.0
+                            },
+                            {
+                              "bonus_rolls": 0.0,
+                              "entries": [
+                                {
+                                  "type": "minecraft:item",
+                                  "name": "thaumaturge:crimson_plate_helm"
+                                }
+                              ],
+                              "rolls": 1.0
+                            }
+                          ]
+                        },
+                        "weight": 2
+                      }
+                    ],
+                    "rolls": 1.0
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:loot_table",
+              "value": {
+                "pools": [
+                  {
+                    "bonus_rolls": 0.0,
+                    "entries": [
+                      {
+                        "type": "minecraft:item",
+                        "name": "thaumaturgicconcilium:crimson_sword"
+                      }
+                    ],
+                    "rolls": 1.0
+                  },
+                  {
+                    "bonus_rolls": 0.0,
+                    "entries": [
+                      {
+                        "type": "minecraft:item",
+                        "name": "thaumaturge:crimson_plate_helm"
+                      }
+                    ],
+                    "rolls": 1.0
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturge:crimson_plate_chest"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturge:crimson_plate_legs"
+        }
+      ],
+      "rolls": 1.0
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturge:crimson_boots"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "thaumaturge:equipment/cultist_knight"
+}

@@ -23,6 +23,7 @@ public final class TCClient {
     public static void init(IEventBus modBus) {
         modBus.addListener(TCClient::renderers);
         modBus.addListener(TCClient::blockTints);
+        modBus.addListener(TCClient::itemModelProperties);
         com.thaumaturgicconcilium.spell.client.TCSpellClient.init(modBus);
         com.thaumaturgicconcilium.mob.client.TCMobsClient.init(modBus);
         com.thaumaturgicconcilium.crimson.client.TCCrimsonClient.init(modBus);
@@ -35,6 +36,11 @@ public final class TCClient {
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TCRegistry.THROWN_BOTTLE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(TCRegistry.SHARD_POWDER.get(), NoopRenderer::new);
+    }
+
+    /** The Shard Mill model reads whether its hopper is open; the crank frame comes from minecraft:use_cycle. */
+    private static void itemModelProperties(net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent event) {
+        event.register(net.minecraft.resources.Identifier.fromNamespaceAndPath("thaumaturgicconcilium", "mill_open"), MillOpenProperty.MAP_CODEC);
     }
 
     private static void blockTints(RegisterColorHandlersEvent.BlockTintSources event) {

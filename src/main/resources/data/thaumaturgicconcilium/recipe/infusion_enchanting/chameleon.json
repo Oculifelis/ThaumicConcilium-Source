@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturgicconcilium:infusion_enchanting",
+  "enchantment": "thaumaturgicconcilium:chameleon",
+  "catalyst": "#thaumaturgicconcilium:enchantable/chameleon",
+  "components": [
+    "minecraft:enchanted_book",
+    "thaumaturge:quicksilver",
+    "thaumaturge:rare_earth"
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 60
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 60
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 20
+    }
+  ],
+  "instability": 2,
+  "research": {
+    "entry": "thaumaturgicconcilium:chameleon_infusion"
+  }
+}

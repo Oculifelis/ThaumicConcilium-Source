@@ -5,8 +5,8 @@
     "thaumaturgicconcilium:rifts",
     "thaumaturgicconcilium:dematerialization"
   ],
-  "column": 8,
-  "row": 2,
+  "column": 14,
+  "row": 6,
   "icons": [
     "thaumaturgicconcilium:vis_condenser"
   ],
@@ -51,5 +51,8 @@
       "amount": 4
     }
   ],
-  "complexity": 1
+  "complexity": 1,
+  "meta": [
+    "reverse"
+  ]
 }

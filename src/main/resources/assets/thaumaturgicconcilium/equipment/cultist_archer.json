@@ -1,0 +1,26 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "thaumaturgicconcilium:cultist_archer",
+        "dyeable": {
+          "color_when_undyed": -7460053
+        }
+      },
+      {
+        "texture": "thaumaturgicconcilium:cultist_archer_chain"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "thaumaturgicconcilium:cultist_archer",
+        "dyeable": {
+          "color_when_undyed": -7460053
+        }
+      },
+      {
+        "texture": "thaumaturgicconcilium:cultist_archer_chain"
+      }
+    ]
+  }
+}

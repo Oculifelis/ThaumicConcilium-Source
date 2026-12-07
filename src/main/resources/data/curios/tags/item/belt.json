@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "thaumaturgicconcilium:tight_belt"
+    "thaumaturgicconcilium:tight_belt",
+    "thaumaturgicconcilium:runic_girdle",
+    "thaumaturgicconcilium:runic_girdle_kinetic"
   ]
 }

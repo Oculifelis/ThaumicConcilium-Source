@@ -1,0 +1,9 @@
+{
+  "name": "Crimson Cult",
+  "description": "The cultists of the Crimson Rites.",
+  "color": "#8B1A1A",
+  "icon": "thaumaturgicconcilium:crimson_tower_shield",
+  "members": [
+    "#thaumaturgicconcilium:crimson_cult"
+  ]
+}

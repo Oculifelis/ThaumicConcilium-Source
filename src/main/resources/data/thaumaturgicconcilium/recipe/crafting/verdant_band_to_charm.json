@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_transmute",
+  "category": "misc",
+  "input": "thaumaturgicconcilium:verdant_band",
+  "material": "thaumaturge:salis_mundus",
+  "result": {
+    "id": "thaumaturge:verdant_charm"
+  }
+}

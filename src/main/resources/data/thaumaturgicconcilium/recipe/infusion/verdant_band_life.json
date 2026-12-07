@@ -1,0 +1,54 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 80
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 80
+    }
+  ],
+  "catalyst": "thaumaturgicconcilium:verdant_band",
+  "components": [
+    "minecraft:golden_apple",
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:victus"
+        }
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "minecraft:potion",
+      "components": {
+        "minecraft:potion_contents": {
+          "potion": "minecraft:strong_healing"
+        }
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:humanus"
+        }
+      }
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "thaumaturgicconcilium:verdant_bands"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:verdant_band",
+    "components": {
+      "thaumaturge:verdant_type": 1
+    }
+  }
+}

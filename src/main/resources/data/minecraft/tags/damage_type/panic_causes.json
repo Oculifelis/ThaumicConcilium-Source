@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "thaumaturgicconcilium:thaumaturgy",
+    "thaumaturgicconcilium:vis_discharge",
+    "thaumaturgicconcilium:shadowbeam",
+    "thaumaturgicconcilium:crimson_rite",
+    "thaumaturgicconcilium:smite",
+    "thaumaturgicconcilium:ember",
+    "thaumaturgicconcilium:arc_bolt",
+    "thaumaturgicconcilium:shade_touch",
+    "thaumaturgicconcilium:quicksilver_crush",
+    "thaumaturgicconcilium:chort_spit",
+    "thaumaturgicconcilium:quenching_splash",
+    "thaumaturgicconcilium:shield_spikes"
+  ]
+}

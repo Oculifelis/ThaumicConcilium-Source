@@ -5,8 +5,8 @@
     "thaumaturgicconcilium:crimson_annales",
     "thaumaturgicconcilium:brightest_one"
   ],
-  "column": -8,
-  "row": 8,
+  "column": 8,
+  "row": -4,
   "icons": [
     "thaumaturgicconcilium:textures/misc/pontifex.png"
   ],

@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "thaumaturgicconcilium:chests/crimson_avanpost"
+    }
+  ],
+  "table": "thaumaturgicconcilium:chests/crimson_regalia_avanpost"
+}

@@ -1,0 +1,56 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.distortion_pickaxe.title",
+  "parents": [
+    "thaumaturgicconcilium:crimson_heraldry",
+    "thaumaturge:elemental_tools"
+  ],
+  "column": -17,
+  "row": -8,
+  "icons": [
+    "thaumaturgicconcilium:distortion_pickaxe"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.distortion_pickaxe.stage_0",
+      "obtain": [
+        {
+          "items": [
+            "minecraft:obsidian"
+          ],
+          "amount": 1
+        },
+        {
+          "items": [
+            "thaumaturge:essentia_crystal"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.distortion_pickaxe.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:infusion/distortion_pickaxe"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "hidden"
+  ]
+}

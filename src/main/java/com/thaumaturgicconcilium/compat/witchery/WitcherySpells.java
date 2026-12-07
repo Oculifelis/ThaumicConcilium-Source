@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.compat.witchery;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
@@ -179,7 +180,7 @@ public final class WitcherySpells {
         float damage = infusion(player, WitcheryInfusions.INSTANCE.getLIGHT().get())
                 ? (float) (1.0 + Math.sqrt(pool(player, TTAspects.LUX)) * 2.5)
                 : level.getRandom().nextInt(30) + spellLevel * 2;
-        target.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
+        target.hurtServer(level, TCDamage.source(level, TCDamage.SMITE, player, player), damage);
     }
 
     private static void blind(ServerLevel level, ServerPlayer player, Vec3 look, int spellLevel) {

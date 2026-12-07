@@ -1,0 +1,58 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:mortuus",
+      "amount": 25
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 25
+    }
+  ],
+  "catalyst": "thaumaturge:thaumium_axe",
+  "components": [
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:aversio"
+        }
+      }
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:ignis"
+        }
+      }
+    },
+    "minecraft:fire_charge",
+    "thaumaturge:rare_earth",
+    "thaumaturgicconcilium:crimson_plate",
+    "thaumaturgicconcilium:crimson_plate"
+  ],
+  "instability": 4,
+  "research": {
+    "entry": "thaumaturgicconcilium:execution_axe"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:execution_axe",
+    "components": {
+      "minecraft:enchantments": {
+        "thaumaturgicconcilium:beheading": 2
+      }
+    }
+  }
+}

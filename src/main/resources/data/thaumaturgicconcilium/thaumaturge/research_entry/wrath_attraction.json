@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:destabilized_crystal"
   ],
-  "column": 0,
-  "row": 8,
+  "column": 17,
+  "row": 6,
   "icons": [
     "thaumaturge:focus_1"
   ],
@@ -28,9 +28,7 @@
     },
     {
       "text": "research.thaumaturgicconcilium.wrath_attraction.stage_1",
-      "recipes": [
-        "thaumaturgicconcilium:infusion/focus_wrath_attraction"
-      ]
+      "recipes": []
     }
   ],
   "note_aspects": [

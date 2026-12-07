@@ -14,7 +14,8 @@ import org.jspecify.annotations.Nullable;
  * The original's Samurai / Crimson Archer / Crimson Ranger attack behavior in one goal. The mob always faces its target. In
  * melee mode it drives straight at the target and strikes from two blocks; otherwise it keeps its distance (backing off
  * and strafing inside 85% of its range) and every {@code cooldown} ticks, with sight and in range, makes its ranged
- * attack. It gives up when the target is more than sqrt(2.5) ranges away.
+ * attack. A mob with {@link KitingMob#drawTicks()} draws its weapon first and shoots once it has held it that long.
+ * It gives up when the target is more than sqrt(2.5) ranges away.
  *
  * <p>Port fix: past 85% of its range the original kept pathing six blocks further away even when the target was out
  * of range, so a kiting mob ran off until it lost its target. Here it holds position inside its range and walks back
@@ -31,6 +32,14 @@ public class KitingAttackGoal extends Goal {
 
         /** Called each tick of melee mode before moving (the Samurai's speed bursts). */
         default void meleeTick(LivingEntity target, double horizontalDistSq) {
+        }
+
+        /**
+         * Ticks the mob holds its main-hand weapon drawn (in use, so clients see the bow pulled) before each ranged attack;
+         * 0 attacks at once.
+         */
+        default int drawTicks() {
+            return 0;
         }
     }
 
@@ -82,6 +91,7 @@ public class KitingAttackGoal extends Goal {
     public void stop() {
         target = null;
         attackTime = 0;
+        mob.stopUsingItem();
         mob.getNavigation().stop();
         mob.setAggressive(false);
     }
@@ -115,6 +125,9 @@ public class KitingAttackGoal extends Goal {
         seeTime = mob.getSensing().hasLineOfSight(t) ? seeTime + 1 : 0;
 
         if (kiter.meleeMode()) {
+            if (mob.isUsingItem()) {
+                mob.stopUsingItem();
+            }
             kiter.meleeTick(t, distSq);
             drive(-nx * DRIVE_SPEED, -nz * DRIVE_SPEED);
             mob.getNavigation().moveTo(t, 1.0);
@@ -150,9 +163,27 @@ public class KitingAttackGoal extends Goal {
         if (attackTime < cooldown) {
             attackTime++;
         }
-        if (seeTime > 0 && distSq <= maxSq && attackTime >= cooldown) {
-            kiter.kiteAttack(level, t);
-            attackTime = 0;
+        boolean canShoot = seeTime > 0 && distSq <= maxSq;
+        int draw = kiter.drawTicks();
+        if (draw <= 0) {
+            if (canShoot && attackTime >= cooldown) {
+                kiter.kiteAttack(level, t);
+                attackTime = 0;
+            }
+        } else if (!canShoot) {
+            if (mob.isUsingItem()) {
+                mob.stopUsingItem();
+            }
+        } else if (attackTime >= cooldown - draw) {
+            // draw the weapon for the last draw ticks of the cooldown; the shot waits until it has been held that long
+            if (!mob.isUsingItem()) {
+                mob.startUsingItem(InteractionHand.MAIN_HAND);
+            }
+            if (attackTime >= cooldown && mob.getTicksUsingItem() >= draw) {
+                mob.stopUsingItem();
+                kiter.kiteAttack(level, t);
+                attackTime = 0;
+            }
         }
     }
 

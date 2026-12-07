@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.boss;
 
+import com.thaumaturgicconcilium.TCDamage;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -65,7 +66,7 @@ public class PontifexHammerItem extends Item {
         float damage = (float) user.getAttributeValue(Attributes.ATTACK_DAMAGE);
         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(6.0, 2.0, 6.0),
                 e -> e != user && e.isAlive())) {
-            if (e.hurtServer(server, server.damageSources().indirectMagic(user, user), damage)) {
+            if (e.hurtServer(server, TCDamage.source(server, TCDamage.CRIMSON_RITE, user, user), damage)) {
                 stack.hurtAndBreak(2, user, user.getUsedItemHand());
                 user.heal(2.0F);
             }

@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.compat.witchery;
 
+import com.thaumaturgicconcilium.TCDamage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -69,7 +70,7 @@ public class ChortSpitEntity extends ThrowableItemProjectile {
         if (level() instanceof ServerLevel level && getOwner() instanceof LivingEntity thrower) {
             float damage = thrower.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)
                     ? (float) thrower.getAttributeValue(Attributes.ATTACK_DAMAGE) : 1.0F;
-            hit.getEntity().hurtServer(level, damageSources().thrown(this, thrower), damage);
+            hit.getEntity().hurtServer(level, TCDamage.source(level(), TCDamage.CHORT_SPIT, this, thrower), damage);
         }
     }
 

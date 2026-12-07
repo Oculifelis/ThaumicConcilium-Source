@@ -9,15 +9,20 @@ displayName="${mod_name}"
 logoFile="thaumaturgicconcilium_logo.png"
 logoBlur=false
 authors="Oculifelis"
-credits="Original Thaumic Concilium by Ilya3000 (Ilya3point999K) and BreadX22, for Thaumcraft 4 (1.7.10), released as CC0. Thaumaturge by Leclowndu93150 and contributors. Ported to Thaumaturge by Oculifelis."
+credits="Original Thaumic Concilium by Ilya3000 (Ilya3point999K) and BreadX22, for Thaumcraft 4 (1.7.10), released as CC0. The Crimson Cult content follows New Crimson Revelations by IcarussOne, ACGaming, PessiMysterio, fakeginkgo and John_Carver, after Crimson Revelations by MobiusFlip. It is rebuilt in new code, and none of New Crimson Revelations' files are used. Thaumaturge by Leclowndu93150, with art by Atomizate and zozozrob. Thaumcraft by Azanor. Caster's Gauntlet textures used with the permission of Bocha9031. The Terra-Cast Gem, Crimson Cloth and Crimson Cult core sprites are recoloured from Malcolm Riley's unused-textures (https://github.com/malcolmriley/unused-textures), under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Ported to Thaumaturge by Oculifelis. The code and Oculifelis's own art are under LGPL-3.0-or-later. Parts from the original Thaumic Concilium stay CC0 1.0. Textures based on Thaumaturge, Thaumcraft, Minecraft, Caster's Gauntlet or Create Alloyed art belong to their owners and are not covered by the LGPL. CREDITS.md lists each file and its licence."
 description='''
 Thaumaturgic Concilium: Thaumic Concilium, ported to Thaumaturge for NeoForge 26.1.2.
 Thirteen new spell effects from the thaumaturges' foci, Destabilized Crystals and polishment, Shard Mills that grind vis crystals and sin shards into living powder, warp-bound trinkets, runic windings, the Dump Jackboots and the Thaumaturge Drum.
+Also the Crimson Cult's gear, archers, enchantments, dark foci and golem materials, runic baubles, scribing tools, the Thaumaturge villager and the Overgrown Taintacle.
 '''
 
 # Dev test clients only: opens the window without focus when -Dthaumaturgicconcilium.autotest is set.
 [[mixins]]
 config="thaumaturgicconcilium.mixins.json"
+
+# Caster's Gauntlet hooks; its plugin skips them when that mod is absent.
+[[mixins]]
+config="thaumaturgicconcilium.compat.mixins.json"
 
 [[dependencies.${mod_id}]]
     modId="neoforge"
@@ -55,3 +60,28 @@ config="thaumaturgicconcilium.mixins.json"
     versionRange="[0.7.2,)"
     ordering="AFTER"
     side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="fundamentum"
+    type="required"
+    versionRange="${fundamentum_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="casters_gauntlet"
+    type="optional"
+    versionRange="[1.2.0,)"
+    ordering="AFTER"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="sanguinerevelations"
+    type="incompatible"
+    reason="Its Crimson Cult gear, runic baubles and scribing tools are part of Thaumaturgic Concilium now."
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[29,)"
+    ordering="NONE"
+    side="CLIENT"

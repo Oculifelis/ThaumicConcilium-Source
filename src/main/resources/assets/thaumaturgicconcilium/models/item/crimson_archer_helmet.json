@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/leather_helmet",
+    "layer1": "thaumaturgicconcilium:item/crimson_archer_helmet_overlay"
+  }
+}

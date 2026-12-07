@@ -1,0 +1,38 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.focus_punch.title",
+  "parents": [
+    "thaumaturgicconcilium:dark_auromancy"
+  ],
+  "column": 1,
+  "row": -10,
+  "icons": [
+    "focus:thaumaturgicconcilium:punch"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.focus_punch.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "required_research": [
+        "thaumaturge:scanned/aspect/thaumaturge/humanus"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:motus",
+      "amount": 3
+    }
+  ],
+  "complexity": 2
+}

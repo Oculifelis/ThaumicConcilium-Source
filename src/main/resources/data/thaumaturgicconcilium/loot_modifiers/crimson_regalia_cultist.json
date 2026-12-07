@@ -1,0 +1,19 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturge:entities/cultist_ranger"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturge:entities/cultist_ranger_captain"
+        }
+      ]
+    }
+  ],
+  "table": "thaumaturgicconcilium:entities/crimson_regalia_cultist"
+}

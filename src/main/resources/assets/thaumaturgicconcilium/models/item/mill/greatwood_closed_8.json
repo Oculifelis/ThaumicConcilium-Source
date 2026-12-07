@@ -1,0 +1,7 @@
+{
+  "parent": "thaumaturgicconcilium:item/mill/closed_8",
+  "textures": {
+    "mill": "thaumaturgicconcilium:item/mill/greatwood",
+    "particle": "thaumaturgicconcilium:item/greatwood_shard_mill"
+  }
+}

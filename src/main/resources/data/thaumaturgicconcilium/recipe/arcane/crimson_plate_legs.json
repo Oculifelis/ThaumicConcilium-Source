@@ -1,0 +1,21 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "P": "thaumaturgicconcilium:crimson_plate",
+    "B": "thaumaturge:girdle_mundane"
+  },
+  "pattern": [
+    "PBP",
+    "P P",
+    "P P"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:basic_crimson_armory",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturge:crimson_plate_legs"
+  },
+  "vis": 40
+}

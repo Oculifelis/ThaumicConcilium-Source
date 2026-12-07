@@ -28,6 +28,6 @@
   ],
   "icon": "thaumaturgicconcilium:textures/misc/category_icon.png",
   "index": 10,
-  "overlay_background": "thaumaturge:textures/gui/gui_research_back_over.png",
+  "overlay_background": "thaumaturgicconcilium:textures/gui/research_back_over.png",
   "required_research": "thaumaturge:first_steps"
 }

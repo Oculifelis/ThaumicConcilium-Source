@@ -153,7 +153,9 @@ public final class SpotlightEffect extends AbstractEffectBehavior {
             session.onRelease(s -> {
                 int ticks = Math.round(cooldown + cooldownPerTick * s.held(player.level().getGameTime()));
                 CasterManager.startCooldown(player, ticks);
-                player.getCooldowns().addCooldown(player.getMainHandItem(), ticks);
+                // The item cooldown goes on the caster actually cast from (a wand or Caster's Gauntlet, either hand).
+                net.minecraft.world.item.ItemStack castFrom = com.leclowndu93150.thaumaturge.content.spell.casting.CasterHands.held(player);
+                player.getCooldowns().addCooldown(castFrom.isEmpty() ? player.getMainHandItem() : castFrom, ticks);
             });
         }
         if (session.due("hum", SpellUtil.pulseTicks(ctx), humInterval) > 0) {

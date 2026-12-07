@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "thaumaturgicconcilium:crimson_paladin"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "thaumaturgicconcilium:crimson_paladin"
+      }
+    ]
+  }
+}

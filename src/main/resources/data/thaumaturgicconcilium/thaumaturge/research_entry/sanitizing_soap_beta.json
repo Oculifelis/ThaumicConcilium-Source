@@ -1,0 +1,45 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.sanitizing_soap_beta.title",
+  "parents": [
+    "thaumaturgicconcilium:sanitizing_soap_alpha"
+  ],
+  "column": 29,
+  "row": 2,
+  "icons": [
+    "thaumaturgicconcilium:sanitizing_soap_beta"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.sanitizing_soap_beta.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:alchemy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.sanitizing_soap_beta.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:crucible/sanitizing_soap_beta"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 1
+    }
+  ],
+  "complexity": 2
+}

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "casters_gauntlet"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "crystals": [],
+  "ingredients": [
+    "thaumaturgicconcilium:focus_setting_crimson",
+    "thaumaturgicconcilium:finger_caps_crimson",
+    "casters_gauntlet:magic_circuit_inlay_obsidian",
+    "minecraft:leather"
+  ],
+  "research": {
+    "entry": "casters_gauntlet:inlay_obsidian"
+  },
+  "result": {
+    "id": "casters_gauntlet:casters_gauntlet_basic",
+    "count": 1,
+    "components": {
+      "thaumaturge:wand_parts": {
+        "cap": "thaumaturgicconcilium:crimson",
+        "rod": "casters_gauntlet:obsidian"
+      }
+    }
+  },
+  "vis": 108
+}

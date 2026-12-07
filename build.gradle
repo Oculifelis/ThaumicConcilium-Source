@@ -16,7 +16,14 @@ repositories {
     flatDir { dirs 'libs' }
 }
 
+// Fundamentum is required (the Crimson Cult faction and the tower shield's provoke). Its jar goes in libs/, not committed.
+def fundamentumJar = file("libs/${fundamentum_file}")
+if (!fundamentumJar.exists()) {
+    throw new GradleException("Thaumaturgic Concilium needs libs/${fundamentum_file} (Fundamentum) to build.")
+}
+
 dependencies {
+    implementation files(fundamentumJar)
     // Local copies of the jars installed in the Simply NeoForged instance (not committed, see libs/README.md).
     implementation files('libs/thaumaturge-26.1.2-NeoForge-1.1.0.jar')
     // Thaumic Concilium needs our Thaumic Tinkerer and Forsaken Magic ports (the original required both).
@@ -24,6 +31,12 @@ dependencies {
     implementation files('libs/forsakenmagic-26.1.2-0.12.0.jar')
     // JEI is optional: compat/TCJeiPlugin only loads when JEI finds it.
     compileOnly files('libs/jei-26.1.2-common-api-29.47.0.111.jar')
+    // Caster's Gauntlet (All Rights Reserved): compile-only for the optional compat, never shipped or committed.
+    // -Pcg=1 also puts it on the dev runs, to test the gauntlet bonus and its crimson gauntlet recipes.
+    compileOnly files('libs/casters_gauntlet-26.1.2-1.2.1.jar')
+    if (project.hasProperty('cg') && file('libs/casters_gauntlet-26.1.2-1.2.1.jar').exists()) {
+        runtimeOnly files('libs/casters_gauntlet-26.1.2-1.2.1.jar')
+    }
     implementation files('libs/curios-neoforge-15.0.0+26.1.2.jar')
     runtimeOnly files('libs/lithostitched-1.8.1-neoforge-26.1.jar')
     // Phase 4 partner mods: compiled against, never required (all compat is behind mod_loaded). -Ppartners=1 also puts
@@ -32,6 +45,9 @@ dependencies {
     if (project.hasProperty('partners')) {
         runtimeOnly fileTree(dir: 'libs/partners', include: '*.jar')
         runtimeOnly fileTree(dir: 'libs/partners/deps', include: '*.jar')
+    } else if (project.hasProperty('bases')) {
+        // -Pbases=1: only Thaumic Bases on the runs, for the cult's gunners and the Crimson Raid
+        runtimeOnly fileTree(dir: 'libs/partners', include: 'thaumaturgicbases-*.jar')
     }
 }
 
@@ -43,9 +59,15 @@ neoForge {
             client()
             gameDirectory = project.file('run/client')
             jvmArgument '-Xmx3G'
+            // Development-only: the dev client never opens an audio device (SoundEngineNoAudioMixin)
+            systemProperty 'thaumaturgicconcilium.noaudio', 'true'
             // Development-only automated client check: tools/run_client_test.sh (./gradlew runClient -Pautotest=1)
             if (project.hasProperty('autotest')) {
                 systemProperty 'thaumaturgicconcilium.autotest', project.property('autotest').toString()
+            }
+            // The cult content's automated client check (cult/client/CRClientAutotest): -Pcultautotest=1
+            if (project.hasProperty('cultautotest')) {
+                systemProperty 'thaumaturgicconcilium.cult_autotest', project.property('cultautotest').toString()
             }
         }
         server {
@@ -53,6 +75,14 @@ neoForge {
             gameDirectory = project.file('run/server')
             programArgument '--nogui'
             systemProperty 'thaumaturgicconcilium.selftest', 'true'
+            // Development-only headless check of the cult content: -Pcompatcheck=<out.json> (cult/CRCompatCheck)
+            // Development-only: -Pselftesthalt stops the server once the timed self tests (Crimson provoke) are over
+            if (project.hasProperty('selftesthalt')) {
+                systemProperty 'thaumaturgicconcilium.selftest.halt', 'true'
+            }
+            if (project.hasProperty('compatcheck')) {
+                systemProperty 'thaumaturgicconcilium.cult_compatcheck', project.property('compatcheck').toString()
+            }
         }
         configureEach {
             systemProperty 'forge.logging.markers', ''
@@ -77,6 +107,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             mod_license              : mod_license,
             mod_version              : mod_version,
             thaumaturge_version_range: thaumaturge_version_range,
+            fundamentum_version_range: fundamentum_version_range,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
@@ -90,4 +121,22 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// LGPL-3.0-or-later: the licence text, the GPL it builds on and the credits ship in the jar's META-INF, the CC0 text in
+// META-INF/licenses
+tasks.named('jar') {
+    from([file('LICENSE'), file('COPYING'), file('CREDITS.md')]) {
+        into 'META-INF'
+    }
+    from('licenses') {
+        into 'META-INF/licenses'
+    }
+}
+
 apply from: "gradle/oldns-check.gradle"
+
+// Release jar name, the same format for every mod and MC version: <modid>-<mc>-<version>.jar
+afterEvaluate {
+    def releaseVersion = project.version.toString().replaceFirst(/\+(?:mc)?\d+(?:\.\d+)*/, '').replaceFirst(/-(?:neoforge|forge|fabric)$/, '')
+    def releaseJar = ['remapJar', 'reobfJar', 'jar'].collect { tasks.findByName(it) }.find { it instanceof AbstractArchiveTask }
+    if (releaseJar != null) releaseJar.archiveFileName.set("${project.mod_id}-${project.minecraft_version}-${releaseVersion}.jar")
+}

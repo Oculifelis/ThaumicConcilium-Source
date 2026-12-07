@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.boss;
 
+import com.thaumaturgicconcilium.TCDamage;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.Direction;
@@ -38,7 +39,7 @@ public final class Shadowbeam {
             AABB box = new AABB(pos, next).inflate(0.15);
             for (Entity e : level.getEntities(caster, box, e -> e instanceof LivingEntity && e.isAlive())) {
                 if (hit.add(e)) {
-                    e.hurtServer(level, level.damageSources().indirectMagic(caster, caster), 8.0F + potency);
+                    e.hurtServer(level, TCDamage.source(level, TCDamage.SHADOWBEAM, caster, caster), 8.0F + potency);
                 }
             }
             if (block.getType() == HitResult.Type.BLOCK) {

@@ -20,13 +20,14 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 /**
- * Builds before the rename used the mod id "thaumicconcilium". Two things keep those worlds loading:
+ * Builds before the 2026-11-14 rename used the mod id "thaumicconcilium". Two things keep those worlds loading:
  * <ul>
  * <li>Every entry we register (blocks, items, block entities, entities, data components, attachments, menus, sounds...)
- * gets a registry alias from its old id, so chunks, inventories and saved data resolve to the new one.</li>
+ * gets a registry alias from the old id, so chunks, inventories and saved data resolve to the new one.</li>
  * <li>Research and research points saved under the old namespace move to the new ids when a player logs in.</li>
  * </ul>
- * Datapack registry entries (enchantments, spell parts, worldgen) were renamed outright; they have no aliases.
+ * Datapack registry entries (enchantments, spell parts, villager trades, worldgen) cannot be aliased; they were
+ * renamed outright.
  */
 public final class LegacyIds {
     private LegacyIds() {}
@@ -79,14 +80,17 @@ public final class LegacyIds {
             }
         }
         if (bad.isEmpty() && ok > 0) {
-            ThaumaturgicConcilium.LOG.info("LEGACY ALIAS PASS: {} old item and block ids resolve", ok);
+            ThaumaturgicConcilium.LOG.info("LEGACY ALIAS PASS: {} old thaumicconcilium item and block ids resolve", ok);
         } else {
             ThaumaturgicConcilium.LOG.error("LEGACY ALIAS FAIL: {} ok, unresolved {}", ok, bad);
         }
     }
 
     private static Identifier renamed(Identifier old) {
-        return old.getNamespace().equals(ThaumaturgicConcilium.LEGACY_MODID) ? ThaumaturgicConcilium.id(old.getPath().replace(ThaumaturgicConcilium.LEGACY_MODID, ThaumaturgicConcilium.MODID)) : null;
+        if (old.getNamespace().equals(ThaumaturgicConcilium.LEGACY_MODID)) {
+            return ThaumaturgicConcilium.id(old.getPath().replace(ThaumaturgicConcilium.LEGACY_MODID, ThaumaturgicConcilium.MODID));
+        }
+        return null;
     }
 
     private static void migrateKnowledge(PlayerEvent.PlayerLoggedInEvent event) {
@@ -129,11 +133,16 @@ public final class LegacyIds {
             knowledge.removeResearch(old);
             moved++;
         }
-        // Research points are kept per category; the category was thaumicconcilium:concilium.
-        ResourceKey<IResearchCategory> oldCategory = ResourceKey.create(IResearchCategory.REGISTRY_KEY,
-                Identifier.fromNamespaceAndPath(ThaumaturgicConcilium.LEGACY_MODID, "concilium"));
-        ResourceKey<IResearchCategory> newCategory = ResourceKey.create(IResearchCategory.REGISTRY_KEY,
+        // Research points are kept per category: thaumicconcilium:concilium.
+        moved += moveCategory(knowledge, Identifier.fromNamespaceAndPath(ThaumaturgicConcilium.LEGACY_MODID, "concilium"),
                 ThaumaturgicConcilium.id("concilium"));
+        return moved;
+    }
+
+    private static int moveCategory(IPlayerKnowledge knowledge, Identifier from, Identifier to) {
+        ResourceKey<IResearchCategory> oldCategory = ResourceKey.create(IResearchCategory.REGISTRY_KEY, from);
+        ResourceKey<IResearchCategory> newCategory = ResourceKey.create(IResearchCategory.REGISTRY_KEY, to);
+        int moved = 0;
         for (KnowledgeType type : KnowledgeType.values()) {
             int raw = knowledge.rawKnowledge(type, oldCategory);
             if (raw > 0) {

@@ -2,8 +2,8 @@
   "category": "thaumaturgicconcilium:concilium",
   "name": "research.thaumaturgicconcilium.rifts.title",
   "parents": [],
-  "column": 9,
-  "row": 0,
+  "column": 13,
+  "row": -2,
   "meta": [
     "round",
     "hidden"

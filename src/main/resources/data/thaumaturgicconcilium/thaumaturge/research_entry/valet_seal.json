@@ -6,8 +6,8 @@
     "thaumaturge:seal_use",
     "thaumaturge:arcane_ear"
   ],
-  "column": -18,
-  "row": -1,
+  "column": -16,
+  "row": 2,
   "icons": [
     "thaumaturgicconcilium:valet_seal"
   ],

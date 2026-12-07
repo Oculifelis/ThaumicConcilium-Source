@@ -1,0 +1,7 @@
+{
+  "faction": "thaumaturgicconcilium:crimson_cult",
+  "item": "thaumaturgicconcilium:crimson_tower_shield",
+  "when": "blocking",
+  "radius": 16,
+  "linger_seconds": 5
+}

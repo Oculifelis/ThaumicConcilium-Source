@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "thaumaturgicconcilium:item/crimson_archer_leggings",
+    "tints": [
+      {
+        "type": "minecraft:dye",
+        "default": -7460053
+      }
+    ]
+  }
+}

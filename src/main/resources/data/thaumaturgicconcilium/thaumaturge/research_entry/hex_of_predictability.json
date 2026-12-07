@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:vis_condenser"
   ],
-  "column": 10,
-  "row": 2,
+  "column": 14,
+  "row": 8,
   "icons": [
     "thaumaturgicconcilium:textures/research/hex.png"
   ],

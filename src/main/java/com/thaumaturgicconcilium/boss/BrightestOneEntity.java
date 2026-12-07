@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.boss;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
@@ -379,7 +380,7 @@ public class BrightestOneEntity extends Monster implements ChargedWispTarget, co
         if (type.equals(TTAspects.AER)) {
             if (random.nextInt(10) % 2 == 0) {
                 zap(level, target);
-                target.hurtServer(level, damageSources().mobAttack(this), damage);
+                target.hurtServer(level, TCDamage.source(level(), TCDamage.ARC_BOLT, this, this), damage);
             } else {
                 continuousAttack = true;
             }
@@ -404,7 +405,7 @@ public class BrightestOneEntity extends Monster implements ChargedWispTarget, co
                 PortableHoles.open(level, floor, Direction.UP, 33, 120);
             } else {
                 zap(level, target);
-                target.hurtServer(level, damageSources().fellOutOfWorld(), damage / 4.0F);
+                target.hurtServer(level, TCDamage.source(level(), TCDamage.VOID_TOUCH, this, this), damage / 4.0F);
             }
         } else if (type.equals(TTAspects.TENEBRAE)) {
             if (random.nextInt(10) % 2 == 0) {

@@ -1,0 +1,57 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.primordial_scribing_tools.title",
+  "parents": [
+    "thaumaturgicconcilium:knowledge_scribing_tools",
+    "thaumaturgicconcilium:sanitation_scribing_tools",
+    "thaumaturge:primordial_pearl"
+  ],
+  "column": -7,
+  "row": -12,
+  "icons": [
+    "thaumaturgicconcilium:primordial_scribing_tools"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.primordial_scribing_tools.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.primordial_scribing_tools.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:infusion/primordial_scribing_tools"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:cognitio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:vacuos",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    }
+  ],
+  "complexity": 3,
+  "meta": [
+    "round",
+    "hidden",
+    "reverse"
+  ]
+}

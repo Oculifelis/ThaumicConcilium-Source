@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "thaumaturgicconcilium:thaumaturgy",
+    "thaumaturgicconcilium:vis_discharge",
+    "thaumaturgicconcilium:shadowbeam",
+    "thaumaturgicconcilium:crimson_rite",
+    "thaumaturgicconcilium:smite",
+    "thaumaturgicconcilium:void_touch"
+  ]
+}

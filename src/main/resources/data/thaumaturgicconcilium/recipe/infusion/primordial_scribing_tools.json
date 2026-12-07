@@ -1,0 +1,46 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 75
+    }
+  ],
+  "catalyst": "thaumaturge:scribing_tools",
+  "components": [
+    "thaumaturge:primordial_pearl",
+    "thaumaturge:void_seed",
+    "thaumaturge:void_seed",
+    "thaumaturgicconcilium:knowledge_scribing_tools",
+    "thaumaturgicconcilium:sanitation_scribing_tools",
+    "thaumaturge:void_seed",
+    "thaumaturge:void_seed"
+  ],
+  "instability": 10,
+  "research": {
+    "entry": "thaumaturgicconcilium:primordial_scribing_tools"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:primordial_scribing_tools"
+  }
+}

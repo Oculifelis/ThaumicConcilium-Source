@@ -28,8 +28,10 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -38,19 +40,25 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Crimson Archer: a crimson cultist bowman (25 HP) that regenerates, keeps its distance and looses a "primal" arrow
- * every second. Guards the Crimson Avanpost. Without a bow it rushes in to melee.
+ * Crimson Archer: a crimson cultist (25 HP) that regenerates, keeps its distance and every two seconds draws its bow
+ * for a second, then looses a "primal" arrow. Guards the Crimson Avanpost. A crossbow given by a data pack fires at
+ * once without the draw; without a bow or crossbow it rushes in to melee.
  *
  * <p>Thaumaturge has no primal arrows, so each shot is a vanilla arrow carrying one of six primal tricks picked at
  * random (the original's {@code EntityPrimalArrow} type 0-5): aer levitates, ignis burns, aqua slows, terra hits
- * harder, ordo weakens, perditio withers. The bow's own enchantments (Power, Punch, Flame) apply as usual.
+ * harder, ordo weakens, perditio withers. The weapon's own enchantments apply as usual.
  */
 public class CrimsonArcher extends EntityCultist implements KitingAttackGoal.KitingMob {
     private static final ResourceKey<LootTable> EQUIPMENT = ResourceKey.create(Registries.LOOT_TABLE, ThaumaturgicConcilium.id("equipment/crimson_archer"));
+    static final int SHOT_COOLDOWN = 40;
+    /** Ticks the bow is held drawn before each shot (a skeleton's full draw). */
+    static final int DRAW_TICKS = 20;
+    static final int HOUND_LEASH = 16;
 
     /**
-     * Archers waiting to be called in around this one (the Avanpost's 0-4 surface archers). The structure template
-     * puts {@code "thaumaturgicconcilium:escorts": 1b} on one of its archers; on its first server tick it rolls the count.
+     * Escorts waiting to be called in around this one: the Avanpost's 0-4 surface archers and its pack of 2-3
+     * Crimson Hounds. The structure template puts {@code "thaumaturgicconcilium:escorts": 1b} on one of its
+     * archers; on its first server tick it rolls the counts.
      */
     private boolean escorts;
 
@@ -66,7 +74,7 @@ public class CrimsonArcher extends EntityCultist implements KitingAttackGoal.Kit
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(2, new KitingAttackGoal(this, 20, 20.0F));
+        goalSelector.addGoal(2, new KitingAttackGoal(this, SHOT_COOLDOWN, 20.0F));
         goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.6));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -81,7 +89,7 @@ public class CrimsonArcher extends EntityCultist implements KitingAttackGoal.Kit
         return EQUIPMENT;
     }
 
-    /** The original's bow enchanting: 25% x local difficulty for a level 5 + difficulty x 0-17 enchantment. */
+    /** The original's weapon enchanting: 25% x local difficulty for a level 5 + difficulty x 0-17 enchantment. */
     @Override
     protected void populateDefaultEquipmentEnchantments(ServerLevelAccessor level, RandomSource random, DifficultyInstance difficulty) {
         enchantSpawnedWeapon(level, random, difficulty);
@@ -104,13 +112,27 @@ public class CrimsonArcher extends EntityCultist implements KitingAttackGoal.Kit
         }
     }
 
-    /** 0-4 more archers on the surface within 8 blocks, persistent like the tower's own. */
+    /**
+     * 0-4 more archers on the surface within 8 blocks, persistent like the tower's own, and a pack of 2-3 hounds
+     * kept within 16 blocks of the tower.
+     */
     private void callEscorts(ServerLevel level) {
+        int hounds = 2 + getRandom().nextInt(2);
+        for (int i = 0; i < hounds; i++) {
+            BlockPos top = surface(level);
+            CrimsonHound hound = TCCrimson.CRIMSON_HOUND.get().create(level, EntitySpawnReason.STRUCTURE);
+            if (hound == null) {
+                continue;
+            }
+            hound.snapTo(top.getX() + 0.5, top.getY(), top.getZ() + 0.5, getRandom().nextFloat() * 360.0F, 0.0F);
+            hound.finalizeSpawn(level, level.getCurrentDifficultyAt(top), EntitySpawnReason.STRUCTURE, null);
+            hound.setPersistenceRequired();
+            hound.setHomeTo(new BlockPos(getBlockX(), top.getY(), getBlockZ()), HOUND_LEASH);
+            level.addFreshEntity(hound);
+        }
         int n = getRandom().nextInt(5);
         for (int i = 0; i < n; i++) {
-            int x = getBlockX() - 8 + getRandom().nextInt(16);
-            int z = getBlockZ() - 8 + getRandom().nextInt(16);
-            BlockPos top = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, getBlockY(), z));
+            BlockPos top = surface(level);
             CrimsonArcher archer = TCCrimson.CRIMSON_ARCHER.get().create(level, EntitySpawnReason.STRUCTURE);
             if (archer == null) {
                 continue;
@@ -122,15 +144,30 @@ public class CrimsonArcher extends EntityCultist implements KitingAttackGoal.Kit
         }
     }
 
-    @Override
-    public boolean meleeMode() {
-        return !(getMainHandItem().getItem() instanceof BowItem);
+    /** A random surface spot within 8 blocks. */
+    private BlockPos surface(ServerLevel level) {
+        int x = getBlockX() - 8 + getRandom().nextInt(16);
+        int z = getBlockZ() - 8 + getRandom().nextInt(16);
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, getBlockY(), z));
     }
 
     @Override
+    public boolean meleeMode() {
+        return !(getMainHandItem().getItem() instanceof ProjectileWeaponItem);
+    }
+
+    /** The bow is drawn before each shot; a crossbow fires at once. */
+    @Override
+    public int drawTicks() {
+        return getMainHandItem().getItem() instanceof BowItem ? DRAW_TICKS : 0;
+    }
+
+    /** Looses an arrow from the held bow (or a bolt from a crossbow); the arrow records the weapon it came from. */
+    @Override
     public void kiteAttack(ServerLevel level, LivingEntity target) {
-        ItemStack bow = getMainHandItem();
-        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, new ItemStack(Items.ARROW), 1.0F, bow);
+        ItemStack weapon = getMainHandItem();
+        boolean crossbow = weapon.getItem() instanceof CrossbowItem;
+        AbstractArrow arrow = ProjectileUtil.getMobArrow(this, new ItemStack(Items.ARROW), 1.0F, weapon);
         int type = getRandom().nextInt(6);
         arrow.setBaseDamage(2.0 + getRandom().nextInt(8) + (type == 3 ? 1.0 : 0.0));
         primal(arrow, type);
@@ -138,8 +175,14 @@ public class CrimsonArcher extends EntityCultist implements KitingAttackGoal.Kit
         double dz = target.getZ() + target.getDeltaMovement().z - getZ();
         double dy = target.getY(0.3333) - arrow.getY();
         double flat = Math.sqrt(dx * dx + dz * dz);
-        arrow.shoot(dx, dy + flat * 0.06, dz, 2.5F, 1.5F);
-        playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
+        if (crossbow) {
+            arrow.setSoundEvent(SoundEvents.CROSSBOW_HIT);
+            arrow.shoot(dx, dy + flat * 0.04, dz, 3.2F, 1.0F);
+            playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
+        } else {
+            arrow.shoot(dx, dy + flat * 0.06, dz, 2.5F, 1.5F);
+            playSound(SoundEvents.ARROW_SHOOT, 1.0F, 1.0F / (getRandom().nextFloat() * 0.4F + 0.8F));
+        }
         level.addFreshEntity(arrow);
     }
 

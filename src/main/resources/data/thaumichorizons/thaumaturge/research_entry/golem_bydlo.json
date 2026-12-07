@@ -12,8 +12,8 @@
     "thaumichorizons:golem_powder",
     "thaumaturge:golem_fetter"
   ],
-  "column": 15,
-  "row": 5,
+  "column": -9,
+  "row": 6,
   "icons": [
     "thaumaturgicconcilium:textures/research/golem_bydlo.png"
   ],

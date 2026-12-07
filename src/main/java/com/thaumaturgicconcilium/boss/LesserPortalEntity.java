@@ -6,6 +6,8 @@ import com.leclowndu93150.thaumaturge.registry.TTEntities;
 import com.leclowndu93150.thaumaturge.registry.TTSounds;
 import com.thaumaturgicconcilium.crimson.TCCrimson;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -33,8 +35,9 @@ import org.jspecify.annotations.Nullable;
  * portal) spends stage 13 on the Crimson Pontifex instead, and closes. Touching it zaps for 8; it bursts (power 2, no
  * block damage) when it dies.
  *
- * <p>Minions: Thaumaturge's cultist knight and cleric, and the Concilium's Crimson Paladin, Archer and Ranger, one in
- * five each.
+ * <p>Minions: one at random from the entity tag {@code thaumaturgicconcilium:lesser_portal_minions} (Thaumaturge's
+ * cultist knight and cleric, and the Concilium's Crimson Paladin, Archer, Ranger and Standard-Bearer). Without
+ * the tag it falls back to the first five, one in five each.
  */
 public class LesserPortalEntity extends Monster {
     private static final float TOUCH_DAMAGE = 8.0F;
@@ -160,6 +163,16 @@ public class LesserPortalEntity extends Monster {
     }
 
     private @Nullable Mob rollMinion(ServerLevel level) {
+        var pick = BuiltInRegistries.ENTITY_TYPE.getRandomElementOf(TCCrimson.LESSER_PORTAL_MINIONS, random);
+        if (pick.isPresent()) {
+            Entity e = pick.get().value().create(level, EntitySpawnReason.MOB_SUMMONED);
+            if (e instanceof Mob mob) {
+                return mob;
+            }
+            if (e != null) {
+                e.discard();
+            }
+        }
         EntityType<? extends Mob> type = switch (random.nextInt(5)) {
             case 0 -> TTEntities.CULTIST_KNIGHT.get();
             case 1 -> TTEntities.CULTIST_CLERIC.get();

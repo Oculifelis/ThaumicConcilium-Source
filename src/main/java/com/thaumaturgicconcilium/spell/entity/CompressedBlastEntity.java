@@ -207,7 +207,9 @@ public class CompressedBlastEntity extends Entity implements GlowingOrb {
 
     @Override
     protected void readAdditionalSaveData(ValueInput in) {
-        blast = in.read(Blast.CODEC).orElse(blast);
+        if (in.getInt("life").isPresent()) { // a summoned blast carries no data and keeps the default
+            blast = in.read(Blast.CODEC).orElse(blast);
+        }
         age = in.getIntOr("age", 0);
         owner = in.read("owner", UUIDUtil.CODEC);
         entityData.set(FIREWORK, in.read("firework", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY));

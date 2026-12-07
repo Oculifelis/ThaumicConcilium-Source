@@ -1,6 +1,291 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "thaumaturgicconcilium:item/greatwood_shard_mill"
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:condition",
+          "property": "thaumaturgicconcilium:mill_open",
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "thaumaturgicconcilium:item/mill/greatwood_open_0"
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "thaumaturgicconcilium:item/mill/greatwood_closed_0"
+          }
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "property": "thaumaturgicconcilium:mill_open",
+      "on_true": {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "thaumaturgicconcilium:item/mill/greatwood_open_0"
+        },
+        "on_true": {
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:use_cycle",
+          "period": 16,
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_0"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_1"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_3"
+              }
+            },
+            {
+              "threshold": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_4"
+              }
+            },
+            {
+              "threshold": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_5"
+              }
+            },
+            {
+              "threshold": 6,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_6"
+              }
+            },
+            {
+              "threshold": 7,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_7"
+              }
+            },
+            {
+              "threshold": 8,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_8"
+              }
+            },
+            {
+              "threshold": 9,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_9"
+              }
+            },
+            {
+              "threshold": 10,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_10"
+              }
+            },
+            {
+              "threshold": 11,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_11"
+              }
+            },
+            {
+              "threshold": 12,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_12"
+              }
+            },
+            {
+              "threshold": 13,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_13"
+              }
+            },
+            {
+              "threshold": 14,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_14"
+              }
+            },
+            {
+              "threshold": 15,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_open_15"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "thaumaturgicconcilium:item/mill/greatwood_open_0"
+          }
+        }
+      },
+      "on_false": {
+        "type": "minecraft:condition",
+        "property": "minecraft:using_item",
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "thaumaturgicconcilium:item/mill/greatwood_closed_0"
+        },
+        "on_true": {
+          "type": "minecraft:range_dispatch",
+          "property": "minecraft:use_cycle",
+          "period": 16,
+          "entries": [
+            {
+              "threshold": 0,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_0"
+              }
+            },
+            {
+              "threshold": 1,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_1"
+              }
+            },
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_3"
+              }
+            },
+            {
+              "threshold": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_4"
+              }
+            },
+            {
+              "threshold": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_5"
+              }
+            },
+            {
+              "threshold": 6,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_6"
+              }
+            },
+            {
+              "threshold": 7,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_7"
+              }
+            },
+            {
+              "threshold": 8,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_8"
+              }
+            },
+            {
+              "threshold": 9,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_9"
+              }
+            },
+            {
+              "threshold": 10,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_10"
+              }
+            },
+            {
+              "threshold": 11,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_11"
+              }
+            },
+            {
+              "threshold": 12,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_12"
+              }
+            },
+            {
+              "threshold": 13,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_13"
+              }
+            },
+            {
+              "threshold": 14,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_14"
+              }
+            },
+            {
+              "threshold": 15,
+              "model": {
+                "type": "minecraft:model",
+                "model": "thaumaturgicconcilium:item/mill/greatwood_closed_15"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "thaumaturgicconcilium:item/mill/greatwood_closed_0"
+          }
+        }
+      }
+    }
   }
 }

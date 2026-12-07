@@ -1,0 +1,59 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.verdant_bands.title",
+  "parents": [
+    "thaumaturge:verdant_charms",
+    "thaumaturgicconcilium:special_runic_baubles"
+  ],
+  "column": 16,
+  "row": -6,
+  "icons": [
+    "thaumaturgicconcilium:verdant_band"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.verdant_bands.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.verdant_bands.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:infusion/verdant_band",
+        "thaumaturgicconcilium:infusion/verdant_band_life",
+        "thaumaturgicconcilium:infusion/verdant_band_sustain",
+        "thaumaturgicconcilium:crafting/verdant_charm_to_band",
+        "thaumaturgicconcilium:crafting/verdant_band_to_charm"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 2
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "round",
+    "hidden"
+  ]
+}

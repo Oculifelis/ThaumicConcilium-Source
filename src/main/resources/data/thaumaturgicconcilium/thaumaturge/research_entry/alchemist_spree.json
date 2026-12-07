@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:ring_of_blustering_light"
   ],
-  "column": -12,
-  "row": 11,
+  "column": 3,
+  "row": 10,
   "icons": [
     "thaumaturge:focus_1"
   ],
@@ -27,9 +27,7 @@
     },
     {
       "text": "research.thaumaturgicconcilium.alchemist_spree.stage_1",
-      "recipes": [
-        "thaumaturgicconcilium:infusion/focus_alchemist_spree"
-      ]
+      "recipes": []
     }
   ],
   "note_aspects": [

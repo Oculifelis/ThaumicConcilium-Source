@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.spell.entity;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
 import com.leclowndu93150.thaumaturge.api.warp.WarpType;
 import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
@@ -223,7 +224,7 @@ public class ConcentratedWarpChargeEntity extends Entity implements GlowingOrb {
         if (damage <= 0) {
             return;
         }
-        DamageSource source = level.damageSources().indirectMagic(this, master);
+        DamageSource source = TCDamage.source(level, TCDamage.THAUMATURGY, this, master);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox(), Entity::isAlive)) {
             if (victim instanceof WarpChargeImmune || (victim == master && !charge.byForce())) {
                 continue;

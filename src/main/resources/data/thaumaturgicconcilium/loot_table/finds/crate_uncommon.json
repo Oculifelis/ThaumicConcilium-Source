@@ -1,0 +1,44 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_ranger_helmet",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_ranger_chestplate",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_ranger_leggings",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_cloth",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_plate",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:protection_ring",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 112
+        }
+      ]
+    }
+  ]
+}

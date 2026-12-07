@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.mob;
 
+import com.thaumaturgicconcilium.TCDamage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,7 +42,7 @@ public class EmberEntity extends Fireball {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         if (level() instanceof ServerLevel level) {
-            hit.getEntity().hurtServer(level, damageSources().fireball(this, getOwner()), DAMAGE);
+            hit.getEntity().hurtServer(level, TCDamage.source(level(), TCDamage.EMBER, this, getOwner()), DAMAGE);
         }
     }
 

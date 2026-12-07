@@ -1,0 +1,11 @@
+{
+  "type": "thaumaturgicconcilium:research_smithing",
+  "base": "thaumaturgicconcilium:crimson_cult_shield",
+  "addition": "thaumaturge:curio_rites",
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_tower_shield"
+  },
+  "research": {
+    "entry": "thaumaturge:crimson_rites"
+  }
+}

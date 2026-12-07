@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
-    "thaumaturgicconcilium:ring_of_blustering_light"
+    "thaumaturgicconcilium:ring_of_blustering_light",
+    "thaumaturgicconcilium:protection_ring",
+    "thaumaturgicconcilium:runic_ring",
+    "thaumaturgicconcilium:runic_ring_charged",
+    "thaumaturgicconcilium:runic_ring_regen",
+    "thaumaturgicconcilium:verdant_band"
   ]
 }
