@@ -1,0 +1,57 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.crimson_heraldry.title",
+  "parents": [
+    "thaumaturgicconcilium:crimson_cloth"
+  ],
+  "column": -9,
+  "row": -6,
+  "icons": [
+    "thaumaturgicconcilium:embellished_crimson_fabric"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.crimson_heraldry.stage_0",
+      "obtain": [
+        {
+          "items": [
+            "thaumaturgicconcilium:crimson_cloth"
+          ],
+          "amount": 1
+        },
+        {
+          "items": [
+            "thaumaturgicconcilium:crimson_plate"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.crimson_heraldry.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:arcane/embellished_crimson_fabric",
+        "thaumaturgicconcilium:arcane/crimson_cult_banner"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 3
+    }
+  ],
+  "complexity": 1,
+  "meta": [
+    "round",
+    "hidden"
+  ]
+}

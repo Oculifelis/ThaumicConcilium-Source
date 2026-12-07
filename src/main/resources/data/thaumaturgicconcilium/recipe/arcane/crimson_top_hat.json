@@ -1,0 +1,50 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:aer",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:terra",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:aqua",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 1
+    },
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 1
+    }
+  ],
+  "key": {
+    "X": {
+      "item": "thaumaturgicconcilium:crimson_cloth"
+    },
+    "O": {
+      "item": "thaumaturge:golem_top_hat"
+    }
+  },
+  "pattern": [
+    " X ",
+    "XOX",
+    " X "
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:crimson_top_hat",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_top_hat"
+  },
+  "vis": 40
+}

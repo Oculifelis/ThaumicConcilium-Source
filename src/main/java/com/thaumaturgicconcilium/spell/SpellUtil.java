@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.spell;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.spell.CastStyle;
 import com.leclowndu93150.thaumaturge.api.spell.Spell;
 import com.leclowndu93150.thaumaturge.api.spell.SpellNode;
@@ -192,7 +193,7 @@ public final class SpellUtil {
 
     /** Magic damage from the caster (indirect when a carrier dealt it). */
     public static DamageSource magic(Level level, @Nullable Entity direct, @Nullable Entity owner) {
-        return owner == null ? level.damageSources().magic() : level.damageSources().indirectMagic(direct == null ? owner : direct, owner);
+        return owner == null ? TCDamage.source(level, TCDamage.VIS_DISCHARGE) : TCDamage.source(level, TCDamage.THAUMATURGY, direct == null ? owner : direct, owner);
     }
 
     /**

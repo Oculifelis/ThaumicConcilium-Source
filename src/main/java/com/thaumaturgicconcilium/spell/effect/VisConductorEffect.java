@@ -35,7 +35,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Vis Conductor (and Wisp Launcher, Dematerialization).
  *
- * <p>Conductor: the first pulse aimed at a Destabilized Crystal within {@code reach} locks onto it (see
+ * <p>Conductor: the first pulse aimed at a Destabilized Crystal within {@code bind_reach} (10, as TC4's
+ * {@code BlockUtils.getTargetBlock}) locks onto it (see
  * {@link ConductorLock}); while held within {@code reach} it drains {@code drain + drain_per_potency * potency} charge
  * every {@code step_ticks} ticks. Letting go with nothing living in the aim (within {@code aim_reach}) blows the crystal
  * up (strength {@code explosion}; block damage follows mobGriefing). Dematerialization aimed at a creature instead
@@ -57,7 +58,8 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
             Codec.FLOAT.optionalFieldOf("explosion", 2.0F).forGetter(e -> e.explosion),
             Codec.FLOAT.optionalFieldOf("demat_divisor", 6.0F).forGetter(e -> e.dematDivisor),
             Wisp.CODEC.forGetter(e -> e.wisp),
-            ResourceLocation.CODEC.optionalFieldOf("sound").forGetter(e -> e.sound)).apply(i, VisConductorEffect::new));
+            ResourceLocation.CODEC.optionalFieldOf("sound").forGetter(e -> e.sound),
+            Codec.DOUBLE.optionalFieldOf("bind_reach", 10.0).forGetter(e -> e.bindReach)).apply(i, VisConductorEffect::new));
 
     /** Wisp Launcher's settings. */
     public record Wisp(double reach, double holdAhead, double holdUp, double launchDistSq, double speed, int life, int lifeRandom, int lifePerExtend,
@@ -85,9 +87,10 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
     private final float dematDivisor;
     private final Wisp wisp;
     private final Optional<ResourceLocation> sound;
+    private final double bindReach;
 
     public VisConductorEffect(boolean wispLauncher, boolean dematerialize, double reach, int drain, float drainPerPotency, int stepTicks, double aimReach,
-            float explosion, float dematDivisor, Wisp wisp, Optional<ResourceLocation> sound) {
+            float explosion, float dematDivisor, Wisp wisp, Optional<ResourceLocation> sound, double bindReach) {
         this.wispLauncher = wispLauncher;
         this.dematerialize = dematerialize;
         this.reach = reach;
@@ -99,6 +102,7 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
         this.dematDivisor = dematDivisor;
         this.wisp = wisp;
         this.sound = sound;
+        this.bindReach = bindReach;
     }
 
     @Override
@@ -142,7 +146,7 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
             session.onRelease(s -> release(player, potency));
         }
         if (lock.isEmpty()) {
-            Optional<BlockHitResult> hit = SpellUtil.block(ctx, target, reach);
+            Optional<BlockHitResult> hit = SpellUtil.block(ctx, target, bindReach);
             if (hit.isEmpty()) {
                 return;
             }

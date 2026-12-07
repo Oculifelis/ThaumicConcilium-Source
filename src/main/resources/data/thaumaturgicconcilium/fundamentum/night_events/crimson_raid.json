@@ -1,0 +1,68 @@
+{
+  "chance": 0.04,
+  "min_day": 10,
+  "cooldown": 10,
+  "requires": [
+    "thaumaturgicconcilium:cultist_slain"
+  ],
+  "fog": {
+    "color": "#8C1018",
+    "strength": 0.4
+  },
+  "sky": {
+    "color": "#8C1018",
+    "strength": 0.25
+  },
+  "title": {
+    "title": "event.thaumaturgicconcilium.crimson_raid",
+    "subtitle": "event.thaumaturgicconcilium.crimson_raid.sub",
+    "color": "#C8202C"
+  },
+  "minimum_warp": 30,
+  "first_wave_delay": 200,
+  "wave_time": 3600,
+  "spawn_min": 24,
+  "spawn_max": 40,
+  "waves": [
+    [
+      {
+        "entity": "thaumaturge:cultist_knight",
+        "count": 4
+      }
+    ],
+    [
+      {
+        "entity": "thaumaturge:cultist_knight",
+        "count": 3
+      },
+      {
+        "entity": "thaumaturge:cultist_cleric",
+        "count": 2
+      },
+      {
+        "entity": "thaumaturge:cultist_ranger",
+        "count": 2
+      }
+    ],
+    [
+      {
+        "entity": "thaumaturge:cultist_knight",
+        "count": 3
+      },
+      {
+        "entity": "thaumaturge:cultist_cleric",
+        "count": 2
+      },
+      {
+        "entity": "thaumaturge:cultist_ranger",
+        "count": 2
+      },
+      {
+        "entity": "thaumaturgicconcilium:crimson_bloodletter",
+        "count": 1,
+        "per_player": true,
+        "max": 2
+      }
+    ]
+  ]
+}

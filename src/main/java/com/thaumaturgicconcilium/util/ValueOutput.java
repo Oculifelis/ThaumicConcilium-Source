@@ -9,6 +9,10 @@ import net.minecraft.nbt.NbtOps;
 
 /** Write side of a saved CompoundTag. */
 public record ValueOutput(CompoundTag tag, HolderLookup.Provider registries) {
+    public void putLong(String key, long value) {
+        tag.putLong(key, value);
+    }
+
     public void putInt(String key, int value) {
         tag.putInt(key, value);
     }

@@ -1,0 +1,18 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 5
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:stone_arcane"
+  },
+  "research": {
+    "entry": "thaumaturgicconcilium:ancient_stone"
+  },
+  "result": {
+    "id": "thaumaturge:stone_ancient"
+  }
+}

@@ -10,8 +10,8 @@
   "parents": [
     "thaumaturgicconcilium:thaumaturges"
   ],
-  "column": -6,
-  "row": -3,
+  "column": -24,
+  "row": 2,
   "icons": [
     "thaumaturgicconcilium:textures/research/burned_witch.png"
   ],

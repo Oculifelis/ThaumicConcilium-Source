@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:thaumaturges"
   ],
-  "column": -5,
-  "row": -2,
+  "column": -25,
+  "row": 2,
   "icons": [
     "thaumaturgicconcilium:quicksilver_crucible"
   ],

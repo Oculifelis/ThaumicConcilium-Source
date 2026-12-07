@@ -1,0 +1,54 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.crimson_blade.title",
+  "parents": [
+    "thaumaturgicconcilium:basic_crimson_weaponry",
+    "thaumaturge:base_eldritch"
+  ],
+  "column": -9,
+  "row": -12,
+  "icons": [
+    "thaumaturge:crimson_blade"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.crimson_blade.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.crimson_blade.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:infusion/crimson_blade"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:mortuus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 3
+    }
+  ],
+  "complexity": 3,
+  "meta": [
+    "hidden"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "casters_gauntlet"
+    }
+  ],
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "N": {
+      "tag": "c:nuggets/gold"
+    },
+    "C": {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    }
+  },
+  "research": {
+    "entry": "thaumaturgicconcilium:fittings_crimson"
+  },
+  "vis": 9,
+  "pattern": [
+    " N ",
+    "NCN",
+    " N "
+  ],
+  "result": {
+    "id": "thaumaturgicconcilium:focus_setting_crimson"
+  }
+}

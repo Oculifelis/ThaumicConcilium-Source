@@ -1,0 +1,29 @@
+{
+  "aspect": "thaumaturge:vitium",
+  "behavior": {
+    "type": "thaumaturgicconcilium:taint_poison"
+  },
+  "color": 10354925,
+  "complexity": 2,
+  "fx": "thaumaturge:flux",
+  "icon": "thaumaturgicconcilium:textures/foci/taint_poison.png",
+  "research": {
+    "entry": "thaumaturgicconcilium:focus_taint_poison"
+  },
+  "settings": [
+    {
+      "key": "power",
+      "min": 1,
+      "max": 5,
+      "default": 1,
+      "complexity": 3.0
+    },
+    {
+      "key": "duration",
+      "min": 1,
+      "max": 10,
+      "default": 3,
+      "complexity": 1.0
+    }
+  ]
+}

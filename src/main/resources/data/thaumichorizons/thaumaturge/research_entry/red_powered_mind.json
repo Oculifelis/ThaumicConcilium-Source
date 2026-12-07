@@ -17,8 +17,8 @@
     "thaumaturge:base_eldritch",
     "thaumaturge:jar_brain"
   ],
-  "column": 17,
-  "row": 4,
+  "column": -10,
+  "row": 6,
   "icons": [
     "thaumaturgicconcilium:textures/research/red_powered_mind.png"
   ],

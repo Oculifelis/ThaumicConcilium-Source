@@ -1,0 +1,56 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 40
+    },
+    {
+      "aspect": "thaumaturge:instrumentum",
+      "amount": 40
+    },
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 40
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:thaumium_pickaxe"
+  },
+  "components": [
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:vitium"
+        }
+      }
+    },
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:vitium"
+        }
+      }
+    },
+    {
+      "tag": "c:gems/quicksilver"
+    },
+    {
+      "item": "thaumaturge:rare_earth"
+    },
+    {
+      "item": "thaumaturge:log_greatwood"
+    }
+  ],
+  "instability": 1,
+  "research": {
+    "entry": "thaumaturgicconcilium:distortion_pickaxe"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:distortion_pickaxe"
+  }
+}

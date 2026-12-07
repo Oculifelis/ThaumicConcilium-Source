@@ -1,0 +1,29 @@
+{
+  "type": "thaumaturgicconcilium:infusion_enchanting",
+  "enchantment": "thaumaturgicconcilium:beheading",
+  "catalyst": {
+    "tag": "minecraft:enchantable/sharp_weapon"
+  },
+  "components": [
+    {
+      "item": "minecraft:enchanted_book"
+    },
+    {
+      "item": "minecraft:skeleton_skull"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 60
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 60
+    }
+  ],
+  "instability": 2,
+  "research": {
+    "entry": "thaumaturgicconcilium:beheading_infusion"
+  }
+}

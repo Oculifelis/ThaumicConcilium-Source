@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:material_peeler"
   ],
-  "column": -8,
-  "row": 12,
+  "column": 7,
+  "row": -8,
   "icons": [
     "thaumaturgicconcilium:flesh_crucible"
   ],

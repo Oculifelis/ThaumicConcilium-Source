@@ -68,14 +68,31 @@ public class ShardMillItem extends Item {
             if (!level.isClientSide()) {
                 stack.set(TCRegistry.MILL_CHARGE.get(), c.withOpen(!c.open()));
                 level.playSound(null, player.blockPosition(), TCRegistry.SOUND_CLACK.get(), SoundSource.PLAYERS, 0.8F, 1.0F);
+                tell(player, c.open() ? "mill_closed" : "mill_open");
             }
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand));
         }
-        if (c.open() ? c.ticks() > 0 || findCrystal(player).isEmpty() : c.ticks() <= 0) {
+        String why = c.open() ? (c.ticks() > 0 ? "mill_full" : findCrystal(player).isEmpty() ? "mill_no_crystal" : null)
+                : (c.ticks() <= 0 ? "mill_empty" : null);
+        if (why != null) {
+            if (!level.isClientSide()) {
+                tell(player, why);
+            }
             return new InteractionResultHolder<>(InteractionResult.PASS, player.getItemInHand(hand));
         }
         player.startUsingItem(hand);
         return new InteractionResultHolder<>(InteractionResult.CONSUME, player.getItemInHand(hand));
+    }
+
+    /** Action-bar line, so the player sees the hopper state and why a use did nothing. */
+    private static void tell(Player player, String key) {
+        player.displayClientMessage(Component.translatable("message.thaumaturgicconcilium." + key), true);
+    }
+
+    /** Only a different item re-equips; the charge ticking down while spraying must not bob the mill every tick. */
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
     @Override
@@ -85,7 +102,7 @@ public class ShardMillItem extends Item {
 
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
-        return UseAnim.BOW;
+        return UseAnim.NONE;
     }
 
     @Override

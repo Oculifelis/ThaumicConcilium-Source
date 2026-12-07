@@ -1,0 +1,63 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:mortuus",
+      "amount": 75
+    },
+    {
+      "aspect": "thaumaturge:vinculum",
+      "amount": 25
+    },
+    {
+      "aspect": "thaumaturge:desiderium",
+      "amount": 25
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:void_sword"
+  },
+  "components": [
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:aversio"
+        }
+      }
+    },
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:mortuus"
+        }
+      }
+    },
+    {
+      "tag": "c:plates/void_metal"
+    },
+    {
+      "tag": "c:plates/void_metal"
+    },
+    {
+      "item": "thaumaturgicconcilium:crimson_cloth"
+    },
+    {
+      "item": "thaumaturgicconcilium:crimson_cloth"
+    }
+  ],
+  "instability": 7,
+  "research": {
+    "entry": "thaumaturgicconcilium:crimson_blade"
+  },
+  "result": {
+    "id": "thaumaturge:crimson_blade"
+  }
+}

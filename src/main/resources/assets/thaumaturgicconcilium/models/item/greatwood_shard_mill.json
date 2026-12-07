@@ -1,6 +1,233 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "thaumaturgicconcilium:item/mill/closed_0",
   "textures": {
-    "layer0": "thaumaturgicconcilium:item/greatwood_shard_mill"
-  }
+    "mill": "thaumaturgicconcilium:item/mill/greatwood",
+    "particle": "thaumaturgicconcilium:item/greatwood_shard_mill"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.0
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_0"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.0625
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_1"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.125
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_2"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.1875
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_3"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.25
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_4"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.3125
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_5"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.375
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_6"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.4375
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_7"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.5
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_8"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.5625
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_9"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.625
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_10"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.6875
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_11"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.75
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_12"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.8125
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_13"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.875
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_14"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 0.0,
+        "thaumaturgicconcilium:mill_crank": 0.9375
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_closed_15"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.0
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_0"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.0625
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_1"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.125
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_2"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.1875
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_3"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.25
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_4"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.3125
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_5"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.375
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_6"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.4375
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_7"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.5
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_8"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.5625
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_9"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.625
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_10"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.6875
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_11"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.75
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_12"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.8125
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_13"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.875
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_14"
+    },
+    {
+      "predicate": {
+        "thaumaturgicconcilium:mill_open": 1.0,
+        "thaumaturgicconcilium:mill_crank": 0.9375
+      },
+      "model": "thaumaturgicconcilium:item/mill/greatwood_open_15"
+    }
+  ]
 }

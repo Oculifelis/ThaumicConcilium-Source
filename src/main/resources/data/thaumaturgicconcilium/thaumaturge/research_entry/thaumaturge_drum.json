@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:vis_conductor"
   ],
-  "column": -6,
-  "row": 7,
+  "column": 6,
+  "row": 4,
   "icons": [
     "thaumaturgicconcilium:thaumaturge_drum"
   ],

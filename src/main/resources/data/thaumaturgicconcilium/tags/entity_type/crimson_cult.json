@@ -1,0 +1,48 @@
+{
+  "values": [
+    {
+      "id": "thaumaturge:cultist_knight",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:cultist_cleric",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:cultist_ranger",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:cultist_ranger_captain",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:cultist_leader",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:crimson_duelist",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:crimson_seer",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:crimson_bloodletter",
+      "required": false
+    },
+    "thaumaturgicconcilium:crimson_paladin",
+    "thaumaturgicconcilium:crimson_archer",
+    "thaumaturgicconcilium:crimson_ranger",
+    "thaumaturgicconcilium:crimson_standard_bearer",
+    "thaumaturgicconcilium:crimson_hound",
+    "thaumaturgicconcilium:crimson_ritualist",
+    "thaumaturgicconcilium:crimson_hexer",
+    "thaumaturgicconcilium:crimson_summoner",
+    "thaumaturgicconcilium:crimson_shade",
+    "thaumaturgicconcilium:crimson_high_priest",
+    "thaumaturgicconcilium:crimson_bulwark",
+    "thaumaturgicconcilium:crimson_pontifex"
+  ]
+}

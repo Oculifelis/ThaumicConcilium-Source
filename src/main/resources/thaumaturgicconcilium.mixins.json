@@ -4,9 +4,15 @@
   "package": "com.thaumaturgicconcilium.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "EtherealPlayerMixin"
+    "CultistPortalsMixin",
+    "EtherealPlayerMixin",
+    "InfusionMatcherMixin",
+    "SmithingMenuMixin"
   ],
-  "client": [],
+  "client": [
+    "client.ResearchBackgroundMixin",
+    "client.SoundEngineNoAudioMixin"
+  ],
   "server": [],
   "injectors": {
     "defaultRequire": 1

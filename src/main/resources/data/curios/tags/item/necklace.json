@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "thaumaturgicconcilium:burdening_amulet"
+    "thaumaturgicconcilium:burdening_amulet",
+    "thaumaturgicconcilium:runic_amulet",
+    "thaumaturgicconcilium:runic_amulet_emergency"
   ]
 }

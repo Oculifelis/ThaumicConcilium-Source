@@ -6,11 +6,15 @@ import com.mojang.serialization.Codec;
 import com.thaumaturgicconcilium.TCRegistry;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import java.util.function.Supplier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.ShieldItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -20,6 +24,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -34,13 +39,20 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * The crimson half of Thaumic Concilium's mobs: the Paranoid Warrior (TC4 "Samurai", Tainted Magic in the original),
  * the Crimson Paladin, Archer and Ranger, the Paladin's Ethereal Shackles and Crimson Orb, and the "chained" state the
  * shackles put on a player. The Crimson Avanpost tower is pure data (jigsaw structure written by tools/gen_crimson.py);
- * its extra archers come from {@link CrimsonArcher}'s escort hook.
+ * its extra archers and hound pack come from {@link CrimsonArcher}'s escort hook.
+ *
+ * <p>The support cultists (Standard-Bearer, Hound, Ritualist, Hexer) work on the whole cult: every entity in
+ * {@link #CRIMSON_CULT} (a datapack tag) counts as a member.
  */
 public final class TCCrimson {
     private static final String MODID = ThaumaturgicConcilium.MODID;
 
+    /** Client handler for a landed Bulwark cast (set by the client setup; does nothing on a server). */
+    public static java.util.function.Consumer<BulwarkCastPayload> CAST_HANDLER = p -> {
+    };
     public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(Registries.ENTITY_TYPE, MODID);
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static final DeferredRegister<MobEffect> MOB_EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, MODID);
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS = DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, MODID);
 
     // ---- mobs ----
@@ -57,6 +69,31 @@ public final class TCCrimson {
             () -> EntityType.Builder.<CrimsonRanger>of(CrimsonRanger::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
                     .clientTrackingRange(8).build(key("crimson_ranger")));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonStandardBearer>> CRIMSON_STANDARD_BEARER = ENTITIES.register("crimson_standard_bearer",
+            () -> EntityType.Builder.<CrimsonStandardBearer>of(CrimsonStandardBearer::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_standard_bearer")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonHound>> CRIMSON_HOUND = ENTITIES.register("crimson_hound",
+            () -> EntityType.Builder.<CrimsonHound>of(CrimsonHound::new, MobCategory.MONSTER).sized(0.6F, 0.85F)
+                    .clientTrackingRange(10).build(key("crimson_hound")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonRitualist>> CRIMSON_RITUALIST = ENTITIES.register("crimson_ritualist",
+            () -> EntityType.Builder.<CrimsonRitualist>of(CrimsonRitualist::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_ritualist")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonHexer>> CRIMSON_HEXER = ENTITIES.register("crimson_hexer",
+            () -> EntityType.Builder.<CrimsonHexer>of(CrimsonHexer::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_hexer")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonSummoner>> CRIMSON_SUMMONER = ENTITIES.register("crimson_summoner",
+            () -> EntityType.Builder.<CrimsonSummoner>of(CrimsonSummoner::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_summoner")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonShade>> CRIMSON_SHADE = ENTITIES.register("crimson_shade",
+            () -> EntityType.Builder.<CrimsonShade>of(CrimsonShade::new, MobCategory.MONSTER).sized(0.6F, 1.6F).fireImmune()
+                    .clientTrackingRange(8).build(key("crimson_shade")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonHighPriest>> CRIMSON_HIGH_PRIEST = ENTITIES.register("crimson_high_priest",
+            () -> EntityType.Builder.<CrimsonHighPriest>of(CrimsonHighPriest::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_high_priest")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonBulwark>> CRIMSON_BULWARK = ENTITIES.register("crimson_bulwark",
+            () -> EntityType.Builder.<CrimsonBulwark>of(CrimsonBulwark::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_bulwark")));
+
     // ---- projectiles ----
     public static final DeferredHolder<EntityType<?>, EntityType<EtherealShacklesEntity>> ETHEREAL_SHACKLES = ENTITIES.register("ethereal_shackles",
             () -> EntityType.Builder.<EtherealShacklesEntity>of(EtherealShacklesEntity::new, MobCategory.MISC).sized(0.25F, 0.25F)
@@ -70,6 +107,37 @@ public final class TCCrimson {
     public static final DeferredItem<SpawnEggItem> CRIMSON_PALADIN_SPAWN_EGG = egg("crimson_paladin_spawn_egg", CRIMSON_PALADIN);
     public static final DeferredItem<SpawnEggItem> CRIMSON_ARCHER_SPAWN_EGG = egg("crimson_archer_spawn_egg", CRIMSON_ARCHER);
     public static final DeferredItem<SpawnEggItem> CRIMSON_RANGER_SPAWN_EGG = egg("crimson_ranger_spawn_egg", CRIMSON_RANGER);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_STANDARD_BEARER_SPAWN_EGG = egg("crimson_standard_bearer_spawn_egg", CRIMSON_STANDARD_BEARER);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_HOUND_SPAWN_EGG = egg("crimson_hound_spawn_egg", CRIMSON_HOUND);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_RITUALIST_SPAWN_EGG = egg("crimson_ritualist_spawn_egg", CRIMSON_RITUALIST);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_HEXER_SPAWN_EGG = egg("crimson_hexer_spawn_egg", CRIMSON_HEXER);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_SUMMONER_SPAWN_EGG = egg("crimson_summoner_spawn_egg", CRIMSON_SUMMONER);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_SHADE_SPAWN_EGG = egg("crimson_shade_spawn_egg", CRIMSON_SHADE);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_HIGH_PRIEST_SPAWN_EGG = egg("crimson_high_priest_spawn_egg", CRIMSON_HIGH_PRIEST);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_BULWARK_SPAWN_EGG = egg("crimson_bulwark_spawn_egg", CRIMSON_BULWARK);
+
+    // ---- gear ----
+    /**
+     * The Bulwark's shield; blocks like the vanilla shield (90 degrees each side, 0.25 s to raise, axes knock it down).
+     * Its guard effects are data, see {@link CrimsonShields}.
+     */
+    public static final DeferredItem<ShieldItem> CRIMSON_CULT_SHIELD = shield("crimson_cult_shield", 336);
+    /** The smithing upgrade of the Crimson Cult Shield, with double its durability. */
+    public static final DeferredItem<ShieldItem> CRIMSON_TOWER_SHIELD = shield("crimson_tower_shield", 672);
+
+    // ---- effects (see CrimsonEffects) ----
+    public static final DeferredHolder<MobEffect, MobEffect> CRIMSON_BANNER = MOB_EFFECTS.register("crimson_banner", CrimsonEffects::banner);
+    public static final DeferredHolder<MobEffect, MobEffect> CRIMSON_WARD = MOB_EFFECTS.register("crimson_ward", CrimsonEffects::ward);
+
+    // ---- tags ----
+    /** Every mob the banner, ward and hounds treat as one of the cult. */
+    public static final TagKey<EntityType<?>> CRIMSON_CULT = TagKey.create(Registries.ENTITY_TYPE, ThaumaturgicConcilium.id("crimson_cult"));
+    /** What a Lesser Crimson Portal calls through, one picked at random per minion. */
+    public static final TagKey<EntityType<?>> LESSER_PORTAL_MINIONS = TagKey.create(Registries.ENTITY_TYPE, ThaumaturgicConcilium.id("lesser_portal_minions"));
+    /** Fallen members a Crimson High Priest can raise. */
+    public static final TagKey<EntityType<?>> HIGH_PRIEST_REVIVES = TagKey.create(Registries.ENTITY_TYPE, ThaumaturgicConcilium.id("high_priest_revives"));
+    /** Casters a Crimson Bulwark guards. */
+    public static final TagKey<EntityType<?>> BULWARK_CHARGES = TagKey.create(Registries.ENTITY_TYPE, ThaumaturgicConcilium.id("bulwark_charges"));
 
     // ---- attachments ----
     /**
@@ -77,6 +145,12 @@ public final class TCCrimson {
      * end time so it never needs ticking; synced so the client also blocks the hands and hides them.
      */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> CHAINED_UNTIL = ATTACHMENTS.register("chained_until",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("until").codec()).sync(ByteBufCodecs.VAR_LONG).build());
+    /**
+     * Game time until which a Crimson Bulwark's Strength lasts on a cultist, synced so the client can draw its red glow
+     * ({@code EmpoweredGlowLayer}). Cleared when the Strength is taken away early.
+     */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> EMPOWERED_UNTIL = ATTACHMENTS.register("empowered_until",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("until").codec()).sync(ByteBufCodecs.VAR_LONG).build());
 
     private TCCrimson() {
@@ -88,6 +162,13 @@ public final class TCCrimson {
 
     private static DeferredItem<SpawnEggItem> egg(String name, Supplier<? extends EntityType<?>> type) {
         DeferredItem<SpawnEggItem> item = ITEMS.registerItem(name, p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem((Supplier) type, 0xFFFFFF, 0xFFFFFF, p));
+        TCRegistry.addToTab(item);
+        return item;
+    }
+
+    private static DeferredItem<ShieldItem> shield(String name, int durability) {
+        // 1.21.1 shields block by class: the vanilla shield's 90 degrees, 5-tick raise and damage rules
+        DeferredItem<ShieldItem> item = ITEMS.registerItem(name, p -> new ShieldItem(p.durability(durability)));
         TCRegistry.addToTab(item);
         return item;
     }
@@ -113,15 +194,27 @@ public final class TCCrimson {
         return id.getNamespace().equals(MODID) && id.getPath().equals("crimson_pontifex");
     }
 
+    /** A cultist by class, or anything a datapack adds to {@link #CRIMSON_CULT}. */
+    public static boolean isCultMember(Entity e) {
+        return isCultist(e) || e.getType().is(CRIMSON_CULT);
+    }
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
         ATTACHMENTS.register(modBus);
+        MOB_EFFECTS.register(modBus);
+        CrimsonEffects.register(NeoForge.EVENT_BUS);
+        CrimsonHighPriest.register(NeoForge.EVENT_BUS);
+        CrimsonBulwark.register(NeoForge.EVENT_BUS);
         modBus.addListener(TCCrimson::attributes);
         modBus.addListener(TCCrimson::spawnPlacements);
         modBus.addListener((DataPackRegistryEvent.NewRegistry e) -> e.dataPackRegistry(ParanoidWarriorVariant.REGISTRY_KEY,
                 ParanoidWarriorVariant.CODEC));
         Chains.register(NeoForge.EVENT_BUS);
+        CrimsonShields.register(modBus, NeoForge.EVENT_BUS);
+        modBus.addListener((RegisterPayloadHandlersEvent e) -> e.registrar("1").playToClient(BulwarkCastPayload.TYPE, BulwarkCastPayload.STREAM_CODEC,
+                (payload, context) -> CAST_HANDLER.accept(payload)));
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
@@ -129,6 +222,14 @@ public final class TCCrimson {
         event.put(CRIMSON_PALADIN.get(), CrimsonPaladin.createAttributes().build());
         event.put(CRIMSON_ARCHER.get(), CrimsonArcher.createAttributes().build());
         event.put(CRIMSON_RANGER.get(), CrimsonRanger.createAttributes().build());
+        event.put(CRIMSON_STANDARD_BEARER.get(), CrimsonStandardBearer.createAttributes().build());
+        event.put(CRIMSON_HOUND.get(), CrimsonHound.createAttributes().build());
+        event.put(CRIMSON_RITUALIST.get(), CrimsonRitualist.createAttributes().build());
+        event.put(CRIMSON_HEXER.get(), CrimsonHexer.createAttributes().build());
+        event.put(CRIMSON_SUMMONER.get(), CrimsonSummoner.createAttributes().build());
+        event.put(CRIMSON_SHADE.get(), CrimsonShade.createAttributes().build());
+        event.put(CRIMSON_HIGH_PRIEST.get(), CrimsonHighPriest.createAttributes().build());
+        event.put(CRIMSON_BULWARK.get(), CrimsonBulwark.createAttributes().build());
     }
 
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -136,6 +237,13 @@ public final class TCCrimson {
         place(event, CRIMSON_PALADIN.get());
         place(event, CRIMSON_ARCHER.get());
         place(event, CRIMSON_RANGER.get());
+        place(event, CRIMSON_STANDARD_BEARER.get());
+        place(event, CRIMSON_HOUND.get());
+        place(event, CRIMSON_RITUALIST.get());
+        place(event, CRIMSON_HEXER.get());
+        place(event, CRIMSON_SUMMONER.get());
+        place(event, CRIMSON_HIGH_PRIEST.get());
+        place(event, CRIMSON_BULWARK.get());
     }
 
     private static <T extends Monster> void place(RegisterSpawnPlacementsEvent event, EntityType<T> type) {

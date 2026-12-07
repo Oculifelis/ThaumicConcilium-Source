@@ -3,6 +3,7 @@ package com.thaumaturgicconcilium.client;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.thaumaturgicconcilium.TCRegistry;
 import com.thaumaturgicconcilium.block.DestabilizedCrystalBlockEntity;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -23,6 +24,7 @@ public final class TCClient {
         modBus.addListener(TCClient::renderers);
         modBus.addListener(TCClient::blockTints);
         modBus.addListener(TCClient::itemTints);
+        modBus.addListener(TCClient::itemProperties);
         com.thaumaturgicconcilium.spell.client.TCSpellClient.init(modBus);
         com.thaumaturgicconcilium.mob.client.TCMobsClient.init(modBus);
         com.thaumaturgicconcilium.crimson.client.TCCrimsonClient.init(modBus);
@@ -35,6 +37,24 @@ public final class TCClient {
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TCRegistry.THROWN_BOTTLE.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(TCRegistry.SHARD_POWDER.get(), NoopRenderer::new);
+    }
+
+    /** The Shard Mill model picks the open or closed hopper and, while the mill is used, a crank frame (16 per turn). */
+    private static void itemProperties(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            for (var mill : List.of(TCRegistry.GREATWOOD_SHARD_MILL.get(), TCRegistry.SILVERWOOD_SHARD_MILL.get())) {
+                net.minecraft.client.renderer.item.ItemProperties.register(mill,
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("thaumaturgicconcilium", "mill_open"),
+                        (stack, level, owner, seed) -> {
+                            var charge = stack.get(TCRegistry.MILL_CHARGE.get());
+                            return charge != null && charge.open() ? 1F : 0F;
+                        });
+                net.minecraft.client.renderer.item.ItemProperties.register(mill,
+                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("thaumaturgicconcilium", "mill_crank"),
+                        (stack, level, owner, seed) -> owner != null && owner.isUsingItem() && owner.getUseItem() == stack
+                                ? (owner.getUseItemRemainingTicks() % 16) / 16F : 0F);
+            }
+        });
     }
 
     private static void blockTints(RegisterColorHandlersEvent.Block event) {

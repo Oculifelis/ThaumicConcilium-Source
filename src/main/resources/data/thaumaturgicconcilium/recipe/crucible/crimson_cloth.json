@@ -1,0 +1,22 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:fabrico",
+      "amount": 8
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:fabric"
+  },
+  "research": {
+    "entry": "thaumaturgicconcilium:crimson_cloth"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_cloth"
+  }
+}

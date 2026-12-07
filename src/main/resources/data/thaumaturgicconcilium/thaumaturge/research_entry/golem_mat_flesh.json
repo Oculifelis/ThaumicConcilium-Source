@@ -1,0 +1,39 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.golem_mat_flesh.title",
+  "parents": [
+    "thaumaturgicconcilium:dark_golemancy",
+    "thaumaturge:hedge_alchemy"
+  ],
+  "column": -14,
+  "row": -10,
+  "icons": [
+    "thaumaturge:flesh_block"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.golem_mat_flesh.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:golemancy",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 3
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "round"
+  ]
+}

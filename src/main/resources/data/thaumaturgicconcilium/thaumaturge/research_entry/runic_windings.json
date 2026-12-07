@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturge:runic_shielding"
   ],
-  "column": 3,
-  "row": -3,
+  "column": 26,
+  "row": 0,
   "icons": [
     "thaumaturgicconcilium:runic_body_windings"
   ],

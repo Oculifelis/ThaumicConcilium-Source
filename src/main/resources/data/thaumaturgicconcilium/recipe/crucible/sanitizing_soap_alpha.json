@@ -1,0 +1,22 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 32
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:sanity_soap"
+  },
+  "research": {
+    "entry": "thaumaturgicconcilium:sanitizing_soap_alpha"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:sanitizing_soap_alpha"
+  }
+}

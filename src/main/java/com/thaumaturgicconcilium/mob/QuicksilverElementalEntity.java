@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.mob;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import java.util.ArrayList;
@@ -133,7 +134,7 @@ public class QuicksilverElementalEntity extends Monster {
         if (target instanceof LivingEntity living && living.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)) {
             damage = (float) living.getAttributeValue(Attributes.ATTACK_DAMAGE);
         }
-        boolean hit = target.hurt(damageSources().anvil(this), damage);
+        boolean hit = target.hurt(TCDamage.source(level(), TCDamage.QUICKSILVER_CRUSH, this, this), damage);
         if (hit) {
             setLastHurtMob(target);
         }

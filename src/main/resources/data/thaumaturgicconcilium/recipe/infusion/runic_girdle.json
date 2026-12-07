@@ -1,0 +1,50 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 60
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 50
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 30
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:girdle_fancy"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "tag": "c:gems/amber"
+    },
+    {
+      "tag": "c:gems/amber"
+    },
+    {
+      "tag": "c:gems/amber"
+    },
+    {
+      "item": "thaumaturge:fabric"
+    },
+    {
+      "tag": "thaumaturge:nitors"
+    },
+    {
+      "item": "thaumaturge:rare_earth"
+    }
+  ],
+  "instability": 2,
+  "research": {
+    "entry": "thaumaturgicconcilium:runic_baubles"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:runic_girdle"
+  }
+}

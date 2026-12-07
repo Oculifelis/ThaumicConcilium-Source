@@ -1,0 +1,17 @@
+{
+  "parent": "thaumaturgicconcilium:item/verdant_band_0",
+  "overrides": [
+    {
+      "model": "thaumaturgicconcilium:item/verdant_band_1",
+      "predicate": {
+        "thaumaturge:verdant_type": 1.0
+      }
+    },
+    {
+      "model": "thaumaturgicconcilium:item/verdant_band_2",
+      "predicate": {
+        "thaumaturge:verdant_type": 2.0
+      }
+    }
+  ]
+}

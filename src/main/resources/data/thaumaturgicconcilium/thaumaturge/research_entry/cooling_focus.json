@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:destabilized_crystal"
   ],
-  "column": -3,
-  "row": 7,
+  "column": 18,
+  "row": 6,
   "icons": [
     "thaumaturge:focus_1"
   ],
@@ -27,9 +27,7 @@
     },
     {
       "text": "research.thaumaturgicconcilium.cooling_focus.stage_1",
-      "recipes": [
-        "thaumaturgicconcilium:infusion/focus_cooling_focus"
-      ]
+      "recipes": []
     }
   ],
   "note_aspects": [

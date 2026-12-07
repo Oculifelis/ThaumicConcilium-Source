@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.rift;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
@@ -516,7 +517,7 @@ public class RiftEntity extends Entity implements ChargedWispTarget, ConductorTa
                 continue;
             }
             if (!(e instanceof ItemEntity) && !chained()) {
-                e.hurt(damageSources().fellOutOfWorld(), 2.0F);
+                e.hurt(TCDamage.source(level(), TCDamage.VOID_TOUCH, this, null), 2.0F);
                 continue;
             }
             if (!chained() && tickCount > 100) {
@@ -699,7 +700,7 @@ public class RiftEntity extends Entity implements ChargedWispTarget, ConductorTa
     private void zap(ServerLevel server, LivingEntity e) {
         Vec3 from = position().add(0.5, 0.5, 0.5);
         RiftUtil.zapBolt(server, from, e.position().add(0, e.getBbHeight() / 2.0, 0));
-        e.hurt(damageSources().magic(), 4 + random.nextInt(Mth.clamp(riftSize(), 5, 30)));
+        e.hurt(TCDamage.source(level(), TCDamage.THAUMATURGY, this, null), 4 + random.nextInt(Mth.clamp(riftSize(), 5, 30)));
     }
 
     private void spiders(ServerLevel server, AABB area) {

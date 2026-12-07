@@ -1,0 +1,21 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "P": {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    }
+  },
+  "pattern": [
+    "PPP",
+    "P P"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:basic_crimson_armory",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturge:crimson_plate_helm"
+  },
+  "vis": 25
+}

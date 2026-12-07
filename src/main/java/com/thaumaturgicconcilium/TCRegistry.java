@@ -60,6 +60,10 @@ public final class TCRegistry {
     public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<com.thaumaturgicconcilium.item.MillCharge>> MILL_CHARGE =
             COMPONENTS.registerComponentType("mill_charge", b -> b.persistent(com.thaumaturgicconcilium.item.MillCharge.CODEC)
                     .networkSynchronized(com.thaumaturgicconcilium.item.MillCharge.STREAM_CODEC));
+    /** A washing soap's numbers (scrub time, chance, bonuses, wash mode), the default component of both soaps. */
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<com.thaumaturgicconcilium.item.SoapStats>> SOAP =
+            COMPONENTS.registerComponentType("soap", b -> b.persistent(com.thaumaturgicconcilium.item.SoapStats.CODEC)
+                    .networkSynchronized(com.thaumaturgicconcilium.item.SoapStats.STREAM_CODEC));
 
     private static final List<Supplier<? extends Item>> TAB_ITEMS = new ArrayList<>();
 
@@ -88,6 +92,12 @@ public final class TCRegistry {
             p -> new ConciliumBottleItem(p.stacksTo(16), ConciliumBottleItem.Kind.CLEAR_WATER));
     public static final DeferredItem<ConciliumBottleItem> BOTTLE_OF_THICK_TAINT = item("bottle_of_thick_taint",
             p -> new ConciliumBottleItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), ConciliumBottleItem.Kind.THICK_TAINT));
+
+    // ---- Washing soaps ----
+    public static final DeferredItem<com.thaumaturgicconcilium.item.WashingSoapItem> SANITIZING_SOAP_ALPHA = item("sanitizing_soap_alpha",
+            p -> new com.thaumaturgicconcilium.item.WashingSoapItem(p.component(SOAP.get(), com.thaumaturgicconcilium.item.SoapStats.ALPHA)));
+    public static final DeferredItem<com.thaumaturgicconcilium.item.WashingSoapItem> SANITIZING_SOAP_BETA = item("sanitizing_soap_beta",
+            p -> new com.thaumaturgicconcilium.item.WashingSoapItem(p.component(SOAP.get(), com.thaumaturgicconcilium.item.SoapStats.BETA)));
 
     // ---- Trinkets (Curios) ----
     public static final DeferredItem<TrinketItem> RING_OF_BLUSTERING_LIGHT = item("ring_of_blustering_light",
@@ -132,11 +142,17 @@ public final class TCRegistry {
     // ---- Recipes ----
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<NetherMembraneRecipe>> NETHER_MEMBRANE_RECIPE =
             SERIALIZERS.register("nether_membrane", () -> NetherMembraneRecipe.SERIALIZER);
+    /** Smithing transform gated by a Thaumaturge research (the Crimson Tower Shield upgrade). */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<com.thaumaturgicconcilium.item.ResearchSmithingRecipe>> RESEARCH_SMITHING_RECIPE =
+            SERIALIZERS.register("research_smithing", () -> com.thaumaturgicconcilium.item.ResearchSmithingRecipe.SERIALIZER);
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.thaumaturgicconcilium"))
             .icon(() -> new ItemStack(PRIMORDIAL_LIFE.get()))
-            .displayItems((params, out) -> TAB_ITEMS.forEach(i -> out.accept(i.get())))
+            .displayItems((params, out) -> {
+                TAB_ITEMS.forEach(i -> out.accept(i.get()));
+                com.thaumaturgicconcilium.cult.CRRegistry.tabExtras(params, out);
+            })
             .build());
 
     private TCRegistry() {

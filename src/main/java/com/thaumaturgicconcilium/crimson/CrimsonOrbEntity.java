@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.crimson;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.content.equipment.runic.RunicShieldState;
 import com.leclowndu93150.thaumaturge.registry.TTAttachments;
 import com.thaumaturgicconcilium.spell.entity.GlowingOrb;
@@ -80,7 +81,7 @@ public class CrimsonOrbEntity extends Entity implements GlowingOrb {
             if (e == caster || e.getUUID().equals(casterId) || TCCrimson.isCultist(e)) {
                 continue;
             }
-            e.hurt(damageSources().indirectMagic(this, caster), 10 + power);
+            e.hurt(TCDamage.source(level(), TCDamage.CRIMSON_RITE, this, caster), 10 + power);
             e.setAbsorptionAmount(0.0F);
             if (e instanceof ServerPlayer player) {
                 RunicShieldState state = player.getData(TTAttachments.RUNIC_SHIELD);

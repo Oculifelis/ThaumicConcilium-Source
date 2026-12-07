@@ -1,0 +1,59 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "minecraft:any_of",
+      "terms": [
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturge:entities/cultist_knight"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturge:entities/cultist_cleric"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturge:entities/cultist_leader"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_paladin"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_archer"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_ranger"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_standard_bearer"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_ritualist"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_hexer"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_summoner"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_high_priest"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_bulwark"
+        }
+      ]
+    }
+  ],
+  "table": "thaumaturgicconcilium:entities/crimson_regalia_core"
+}

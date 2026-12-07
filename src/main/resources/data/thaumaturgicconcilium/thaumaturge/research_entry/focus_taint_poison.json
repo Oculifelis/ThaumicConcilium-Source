@@ -1,0 +1,57 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.focus_taint_poison.title",
+  "parents": [
+    "thaumaturgicconcilium:dark_auromancy",
+    "thaumaturge:focus_curse",
+    "thaumaturgicconcilium:scanned/overgrown_taintacle"
+  ],
+  "column": 3,
+  "row": -10,
+  "icons": [
+    "focus:thaumaturgicconcilium:taint_poison"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.focus_taint_poison.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ],
+      "obtain": [
+        {
+          "items": [
+            "thaumaturge:void_seed"
+          ],
+          "amount": 8
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:vitium",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:mortuus",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 2
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "hidden"
+  ]
+}

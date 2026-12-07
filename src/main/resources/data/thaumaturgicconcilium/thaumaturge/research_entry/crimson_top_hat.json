@@ -1,0 +1,48 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.crimson_top_hat.title",
+  "parents": [
+    "thaumaturgicconcilium:crimson_cloth",
+    "thaumaturge:golem_accessories"
+  ],
+  "column": -20,
+  "row": -6,
+  "icons": [
+    "thaumaturgicconcilium:crimson_top_hat"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.crimson_top_hat.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:eldritch",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:eldritch",
+          "amount": 1
+        }
+      ],
+      "warp": 1
+    },
+    {
+      "text": "research.thaumaturgicconcilium.crimson_top_hat.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:arcane/crimson_top_hat"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturgicconcilium:rubus",
+      "amount": 6
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 6
+    }
+  ],
+  "complexity": 3
+}

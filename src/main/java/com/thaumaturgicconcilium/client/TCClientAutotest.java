@@ -39,8 +39,22 @@ public final class TCClientAutotest {
     private static final int WARMUP = 40;
     /** Held mode: -Pautotest=held or held:<item id> (default the Drainage Syringe). */
     private static final boolean SYRINGE = MODE != null && MODE.startsWith("held");
+    private static final boolean MILL = "mill".equals(MODE);
     private static final String HELD = MODE != null && MODE.startsWith("held:") ? MODE.substring(5) : "thaumaturgicconcilium:drainage_syringe";
-    private static final long TIMEOUT_NANOS = (GALLERY ? 9L : 4L) * 60L * 1_000_000_000L;
+    /** Priest mode: -Pautotest=priest, the Crimson High Priest's flames and taint fumes at rest and chanting. */
+    private static final boolean PRIEST = "priest".equals(MODE);
+    /** Merge mode: -Pautotest=merge, review shots of the research tab, the creative tab and the Crimson Bulwark. */
+    /** Soaps mode: -Pautotest=soaps, the merge shots and then each washing soap used once (tcsoap_*.png). */
+    private static final boolean SOAPS = "soaps".equals(MODE);
+    private static final boolean MERGE = "merge".equals(MODE) || SOAPS;
+    /** Bulwark mode: -Pautotest=bulwark, the Crimson Bulwark standing, casting its red flame, and a cultist it empowered beside one it did not. */
+    private static final boolean BULWARK = "bulwark".equals(MODE);
+    /**
+     * Gunners mode: -Pautotest=gunners (needs Thaumic Bases, -Pbases=1), the Crimson Duelist, Seer and Bloodletter with
+     * their guns, then the Crimson Raid started at night and its first wave (tcgunners_*.png).
+     */
+    private static final boolean GUNNERS = "gunners".equals(MODE);
+    private static final long TIMEOUT_NANOS = (GALLERY || MERGE ? 9L : PRIEST ? 7L : BULWARK ? 5L : 4L) * 60L * 1_000_000_000L;
     /** Gallery mode: ticks per subject, and the tick within that slot the shot is taken. */
     private static final int SLOT = 20;
     private static final int SHOT_AT = 15;
@@ -70,6 +84,7 @@ public final class TCClientAutotest {
             finish(mc);
             return;
         }
+        hideWindow(mc);
         try {
             step(mc);
         } catch (Throwable t) {
@@ -111,6 +126,16 @@ public final class TCClientAutotest {
             gallery(mc);
         } else if (SYRINGE) {
             syringe(mc);
+        } else if (MILL) {
+            mill(mc);
+        } else if (PRIEST) {
+            priest(mc);
+        } else if (BULWARK) {
+            bulwark(mc);
+        } else if (GUNNERS) {
+            gunners(mc);
+        } else if (MERGE) {
+            merge(mc);
         } else if (worldTicks == 60) {
             build(mc);
         } else if (worldTicks == 160) {
@@ -262,6 +287,871 @@ public final class TCClientAutotest {
             }
             default -> { }
         }
+    }
+
+    private static final String[] MILL_WOODS = {"greatwood", "silverwood"};
+    private static final int MILL_START = 80;
+    private static final int MILL_STEP = 40;
+
+    /**
+     * Mode "mill": each Shard Mill, hopper closed and open, in first and third person; a shot at rest, then two while the
+     * crank turns (the use is held client side, so no crystal or charge is spent), then both mills on the ground and in
+     * item frames. Shots are tcmill_*.png; the log line gives the crank frame each mid-crank shot should show.
+     */
+    private static void mill(Minecraft mc) {
+        if (worldTicks == 60) {
+            build(mc);
+            mc.options.hideGui = false;
+            run(mc, "kill @e[type=!player]", "fill -6 -60 -6 6 -54 6 minecraft:air", "clear @a", "tp @a 0.5 -60 0.5 180 10");
+            return;
+        }
+        int combos = MILL_WOODS.length * 4;
+        int i = (worldTicks - MILL_START) / MILL_STEP;
+        int phase = (worldTicks - MILL_START) % MILL_STEP;
+        if (worldTicks < MILL_START) {
+            return;
+        }
+        if (i < combos) {
+            String wood = MILL_WOODS[i / 4];
+            boolean open = (i / 2) % 2 == 1;
+            boolean third = i % 2 == 1;
+            String name = wood + "_" + (open ? "open" : "closed") + "_" + (third ? "third" : "first");
+            switch (phase) {
+                case 0 -> {
+                    mc.options.setCameraType(third ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
+                    mc.options.fov().set(third ? 30 : 70);
+                    mc.options.hideGui = third;  // no hotbar over the held mill  // narrow view in third person, so the held mill is big enough to read
+                    run(mc, "item replace entity @a weapon.mainhand with thaumaturgicconcilium:" + wood
+                        + "_shard_mill[thaumaturgicconcilium:mill_charge={aspect:\"thaumaturge:aer\",ticks:500,open:" + open + "}]");
+                }
+                case 20 -> millShot(mc, name + "_rest");
+                case 22 -> {
+                    mc.options.keyUse.setDown(true);
+                    mc.player.startUsingItem(net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+                case 26 -> millShot(mc, name + "_crank1");
+                case 31 -> millShot(mc, name + "_crank2");
+                case 34 -> {
+                    mc.options.keyUse.setDown(false);
+                    mc.player.stopUsingItem();
+                }
+                default -> { }
+            }
+            return;
+        }
+        int t = worldTicks - MILL_START - combos * MILL_STEP;
+        if (t == 0) {
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            mc.options.fov().set(70);
+            mc.options.hideGui = true;
+            run(mc, "clear @a", "gamemode spectator @a", "kill @e[type=!player]",
+                "setblock 0 -60 -1 minecraft:stone", "setblock 0 -59 -1 minecraft:stone",
+                "setblock 1 -60 -1 minecraft:stone", "setblock 1 -59 -1 minecraft:stone",
+                "summon minecraft:item_frame 0.5 -59 0.03 {Facing:3b,Item:{id:\"thaumaturgicconcilium:greatwood_shard_mill\",count:1},Fixed:1b}",
+                "summon minecraft:item_frame 1.5 -59 0.03 {Facing:3b,Item:{id:\"thaumaturgicconcilium:silverwood_shard_mill\",count:1},Fixed:1b}",
+                "summon minecraft:item 0.5 -60 1.0 {Item:{id:\"thaumaturgicconcilium:greatwood_shard_mill\",count:1},PickupDelay:32767,Age:-32768,NoGravity:1b}",
+                "summon minecraft:item 1.5 -60 1.0 {Item:{id:\"thaumaturgicconcilium:silverwood_shard_mill\",count:1},PickupDelay:32767,Age:-32768,NoGravity:1b}",
+                camera(1.0, -58.8, 2.6, 1.0, -59.6, 0.5));
+        } else if (t == 40) {
+            millShot(mc, "world");
+        } else if (t == 50) {  // GUI view, large: greatwood closed and open, then silverwood closed and open
+            run(mc, "kill @e[type=!player]", "fill -1 -60 -2 5 -58 -1 minecraft:air",
+                "summon minecraft:item_display 0.5 -59 0.5 {item:{id:\"thaumaturgicconcilium:greatwood_shard_mill\",count:1,components:{\"thaumaturgicconcilium:mill_charge\":{aspect:\"thaumaturge:aer\",ticks:500,open:0b}}},item_display:\"gui\",billboard:\"center\"}",
+                "summon minecraft:item_display 1.5 -59 0.5 {item:{id:\"thaumaturgicconcilium:greatwood_shard_mill\",count:1,components:{\"thaumaturgicconcilium:mill_charge\":{aspect:\"thaumaturge:aer\",ticks:500,open:1b}}},item_display:\"gui\",billboard:\"center\"}",
+                "summon minecraft:item_display 2.5 -59 0.5 {item:{id:\"thaumaturgicconcilium:silverwood_shard_mill\",count:1,components:{\"thaumaturgicconcilium:mill_charge\":{aspect:\"thaumaturge:aer\",ticks:500,open:0b}}},item_display:\"gui\",billboard:\"center\"}",
+                "summon minecraft:item_display 3.5 -59 0.5 {item:{id:\"thaumaturgicconcilium:silverwood_shard_mill\",count:1,components:{\"thaumaturgicconcilium:mill_charge\":{aspect:\"thaumaturge:aer\",ticks:500,open:1b}}},item_display:\"gui\",billboard:\"center\"}",
+                camera(2.0, -59.0, 3.0, 2.0, -59.0, 0.5));
+        } else if (t == 80) {
+            millShot(mc, "gui");
+        } else if (t == 90) {  // the real hotbar
+            mc.options.hideGui = false;
+            run(mc, "kill @e[type=!player]", "gamemode creative @a", "tp @a 0.5 -60 0.5 180 30",
+                "item replace entity @a hotbar.0 with thaumaturgicconcilium:greatwood_shard_mill",
+                "item replace entity @a hotbar.1 with thaumaturgicconcilium:silverwood_shard_mill[thaumaturgicconcilium:mill_charge={aspect:\"thaumaturge:aer\",ticks:500,open:true}]",
+                "item replace entity @a hotbar.2 with thaumaturgicconcilium:silverwood_shard_mill",
+                "item replace entity @a hotbar.3 with minecraft:brush");
+        } else if (t == 110) {
+            millShot(mc, "hotbar");
+        } else if (t == 120) {
+            LOG.info("TCTEST done");
+            finish(mc);
+        }
+    }
+
+    private static final String HIGH_PRIEST = "thaumaturgicconcilium:crimson_high_priest";
+    private static java.util.Map<Integer, Runnable> priestPlan;
+
+    /**
+     * Mode "priest": the Crimson High Priest close up, at rest and chanting, at dusk and at noon, shots tcpriest_*.png.
+     * The resting priest is frozen (NoAI) facing south; the chanting one keeps its behaviour but cannot walk (slowness 255),
+     * has a frozen Thaumaturge to target and a Paladin killed 7 blocks in front of it, so it chants for real. One shot
+     * puts a Summoner beside it and one a Bulwark. Particles are on All. Several frames per view, a few ticks apart.
+     */
+    private static void priest(Minecraft mc) {
+        if (worldTicks == 60) {
+            build(mc);
+            mc.options.particles().set(net.minecraft.client.ParticleStatus.ALL);
+            run(mc, "gamemode spectator @a", "gamerule mob_griefing false");
+            priestPlan = priestPlan(mc);
+        }
+        if (priestPlan == null) {
+            return;
+        }
+        Runnable r = priestPlan.get(worldTicks);
+        if (r != null) {
+            r.run();
+        }
+    }
+
+    private static java.util.Map<Integer, Runnable> priestPlan(Minecraft mc) {
+        java.util.Map<Integer, Runnable> p = new java.util.HashMap<>();
+        String restFL = camera(2.0, -58.3, 2.3, 0.5, -58.8, 0.5);
+        String restHO = camera(0.5, -58.3, 2.9, 0.5, -58.8, 0.5);
+        String chantFL = camera(2.4, -58.0, 2.7, 0.5, -58.5, 0.5);
+        String chantHO = camera(0.5, -58.0, 3.5, 0.5, -58.5, 0.5);
+        String side = camera(7.0, -57.6, 4.0, 0.5, -58.8, 4.0);
+        // rest, dusk then noon
+        p.put(70, () -> run(mc, concat(new String[] {"kill @e[type=!player]", "time set 13000"}, summonStill(HIGH_PRIEST, 0.5))));
+        p.put(80, () -> run(mc, restFL));
+        shots(p, mc, 110, "rest_dusk_frontleft", 3);
+        p.put(126, () -> run(mc, restHO));
+        shots(p, mc, 150, "rest_dusk_headon", 3);
+        p.put(166, () -> run(mc, "time set 6000", restFL));
+        shots(p, mc, 190, "rest_day_frontleft", 2);
+        p.put(199, () -> run(mc, restHO));
+        shots(p, mc, 220, "rest_day_headon", 2);
+        // a Summoner on the priest's right, then a Bulwark on its left, at dusk
+        p.put(229, () -> run(mc, concat(new String[] {"time set 13000"}, summonStill("thaumaturgicconcilium:crimson_summoner", -0.9),
+            new String[] {camera(1.0, -58.3, 3.6, -0.2, -58.9, 0.5)})));
+        shots(p, mc, 255, "with_summoner_dusk", 2);
+        p.put(264, () -> run(mc, concat(new String[] {"kill @e[type=thaumaturgicconcilium:crimson_summoner]"},
+            summonStill("thaumaturgicconcilium:crimson_bulwark", 1.9), new String[] {camera(0.0, -58.3, 3.8, 1.2, -58.9, 0.5)})));
+        shots(p, mc, 290, "with_bulwark_dusk", 1);
+        // chanting, dusk then noon
+        for (int k = 0; k < 2; k++) {
+            int b = 292 + k * 120;
+            String time = k == 0 ? "dusk" : "day";
+            p.put(b, () -> run(mc, "kill @e[type=!player]", "time set " + (time.equals("dusk") ? 13000 : 6000),
+                "summon " + HIGH_PRIEST + " 0.5 -60 0.5",
+                "effect give @e[type=" + HIGH_PRIEST + "] minecraft:slowness infinite 255 true",
+                "data merge entity @e[type=" + HIGH_PRIEST + ",limit=1] {Silent:1b,PersistenceRequired:1b}",
+                "tp @e[type=" + HIGH_PRIEST + "] 0.5 -60 0.5 0 0",
+                "summon thaumaturgicconcilium:thaumaturge -7 -60 -6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+                "summon thaumaturgicconcilium:crimson_paladin 0.5 -60 7.5 {NoAI:1b,Silent:1b}"));
+            p.put(b + 8, () -> run(mc, "kill @e[type=thaumaturgicconcilium:crimson_paladin]"));
+            p.put(b + 13, () -> run(mc, chantFL));
+            shots(p, mc, b + 38, "chant_" + time + "_frontleft", 3);
+            p.put(b + 54, () -> run(mc, chantHO));
+            shots(p, mc, b + 78, "chant_" + time + "_headon", 3);
+            p.put(b + 94, () -> run(mc, side));
+            shots(p, mc, b + 110, "chant_" + time + "_side", 1);
+        }
+        // a Summoner casting at a thaumaturge to its south, at noon, filmed head on from close by
+        p.put(540, () -> run(mc, "kill @e[type=!player]", "time set 6000",
+            "summon thaumaturgicconcilium:crimson_summoner 0.5 -60 0.5",
+            "effect give @e[type=thaumaturgicconcilium:crimson_summoner] minecraft:slowness infinite 100 true",
+            "data merge entity @e[type=thaumaturgicconcilium:crimson_summoner,limit=1] {Silent:1b,PersistenceRequired:1b}",
+            "tp @e[type=thaumaturgicconcilium:crimson_summoner] 0.5 -60 0.5 0 0",
+            "summon thaumaturgicconcilium:thaumaturge 0.5 -60 11.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+            camera(0.8, -58.35, 2.3, 0.5, -58.45, 0.5)));
+        for (int t = 550; t < 760; t++) {
+            p.put(t, () -> summonerCastStep(mc));
+        }
+        p.put(760, () -> {
+            LOG.info("TCTEST summoner cast shots taken {}", summonerShots);
+            LOG.info("TCTEST done");
+            finish(mc);
+        });
+        return p;
+    }
+
+    private static java.util.Map<Integer, Runnable> bulwarkPlan;
+
+    private static void gunners(Minecraft mc) {
+        String[] ids = {"thaumaturgicconcilium:crimson_duelist", "thaumaturgicconcilium:crimson_seer", "thaumaturgicconcilium:crimson_bloodletter"};
+        switch (worldTicks) {
+            case 60 -> {
+                mc.options.hideGui = true;
+                run(mc, "gamemode spectator @a", "gamerule mobGriefing false", "difficulty normal");
+            }
+            case 70 -> run(mc, concat(new String[] {"kill @e[type=!player]", "time set 6000", "fill -8 -60 -8 8 -54 12 minecraft:air"},
+                    summonStill(ids[0], -1.5), summonStill(ids[1], 0.5), summonStill(ids[2], 2.5),
+                    new String[] {camera(0.5, -58.4, 4.6, 0.5, -59.0, 0.5)}));
+            case 110 -> gunnersShot(mc, "lineup");
+            case 115 -> run(mc, camera(4.4, -58.6, 3.4, 0.5, -59.0, 0.5));
+            case 140 -> gunnersShot(mc, "threequarter");
+            case 150 -> {
+                mc.options.hideGui = false;
+                run(mc, "kill @e[type=!player]", "time set 14000", "gamemode survival @a", "effect give @a minecraft:resistance infinite 4 true",
+                        "effect give @a minecraft:regeneration infinite 4 true", "tp @a 0.5 -60 0.5 0 0");
+            }
+            case 160 -> onIntegrated(mc, level -> {
+                for (var p : level.players()) {
+                    com.leclowndu93150.thaumaturge.api.warp.WarpHelper.addWarp(p, 40, com.leclowndu93150.thaumaturge.api.warp.WarpType.PERMANENT);
+                }
+                LOG.info("TCTEST gunners raid start: {}", com.thaumaturgicconcilium.compat.bases.CrimsonRaid.testStart(level, new net.minecraft.core.BlockPos(0, -60, 0)));
+            });
+            case 185 -> gunnersShot(mc, "raid_title");
+            case 420, 440, 460, 480 -> onIntegrated(mc, level -> {
+                var members = com.thaumaturgicconcilium.compat.bases.CrimsonRaid.testMembers(level);
+                LOG.info("TCTEST gunners raid members {}", members.size());
+                if (!members.isEmpty()) {
+                    var m = members.get(0);
+                    run(mc, String.format(java.util.Locale.ROOT, "tp @a %.1f %.1f %.1f facing entity %s", m.getX() + 4.0, m.getY() + 1.5,
+                            m.getZ() + 4.0, m.getStringUUID()));
+                }
+            });
+            case 470 -> gunnersShot(mc, "raid_wave");
+            case 500 -> {
+                LOG.info("TCTEST done");
+                finish(mc);
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static void onIntegrated(Minecraft mc, java.util.function.Consumer<net.minecraft.server.level.ServerLevel> job) {
+        IntegratedServer server = mc.getSingleplayerServer();
+        if (server != null) {
+            server.execute(() -> job.accept(server.overworld()));
+        }
+    }
+
+    private static void gunnersShot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, "tcgunners_" + name + ".png", mc.getMainRenderTarget(), msg -> { });
+        StringBuilder seen = new StringBuilder();
+        for (var e : mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(32.0))) {
+            seen.append(' ').append(net.minecraft.world.entity.EntityType.getKey(e.getType()).getPath()).append('[')
+                    .append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getMainHandItem().getItem()).getPath()).append(']');
+        }
+        LOG.info("TCTEST gunners shot {}:{}", name, seen);
+    }
+
+    private static void bulwark(Minecraft mc) {
+        if (worldTicks == 60) {
+            build(mc);
+            mc.options.particles().set(net.minecraft.client.ParticleStatus.ALL);
+            mc.options.hideGui = true;
+            run(mc, "gamemode spectator @a", "gamerule mob_griefing false");
+            bulwarkPlan = bulwarkPlan(mc);
+        }
+        if (bulwarkPlan == null) {
+            return;
+        }
+        Runnable r = bulwarkPlan.get(worldTicks);
+        if (r != null) {
+            r.run();
+        }
+    }
+
+    /** Runs on the integrated server with the Bulwark and the two paladins of the bulwark scene. */
+    private static void onServer(Minecraft mc, java.util.function.BiConsumer<net.minecraft.server.level.ServerLevel, com.thaumaturgicconcilium.crimson.CrimsonBulwark> job) {
+        IntegratedServer server = mc.getSingleplayerServer();
+        if (server == null) {
+            return;
+        }
+        server.execute(() -> {
+            var level = server.overworld();
+            var found = level.getEntitiesOfClass(com.thaumaturgicconcilium.crimson.CrimsonBulwark.class, new net.minecraft.world.phys.AABB(-16, -64, -16, 16, -40, 16));
+            if (found.isEmpty()) {
+                LOG.info("TCTEST bulwark missing on the server");
+                return;
+            }
+            job.accept(level, found.get(0));
+        });
+    }
+
+    /** Server side: lands the Bulwark's cast now (runs out its wind-up). */
+    private static void landCast(Minecraft mc) {
+        onServer(mc, (level, b) -> {
+            for (int i = 0; i < 25 && b.isCasting(); i++) {
+                b.tickEmpower(level);
+            }
+            LOG.info("TCTEST bulwark cast landed, cooldown {}", b.empowerCooldown());
+        });
+    }
+
+    /** Shots of the flame stream after a cast lands at {@code landed}: head mid-flight, arriving, then the tail drawn in. */
+    private static void trailShots(Minecraft mc, java.util.Map<Integer, Runnable> p, int landed, String name) {
+        p.put(landed + 3, () -> bulwarkShot(mc, "trail_" + name + "_1"));
+        p.put(landed + 5, () -> bulwarkShot(mc, "trail_" + name + "_2"));
+        p.put(landed + 9, () -> bulwarkShot(mc, "trail_" + name + "_3"));
+    }
+
+    /** A whole cast from one camera: the flame rises in its hand, then it lands and pours out to the fighting members. */
+    private static void castCycle(Minecraft mc, java.util.Map<Integer, Runnable> p, int start, String cameraCmd, String name) {
+        p.put(start, () -> {
+            run(mc, cameraCmd);
+            onServer(mc, (level, b) -> {
+                b.setEmpowerCooldown(0);
+                LOG.info("TCTEST bulwark cast {} started {} targets {}", name, b.startEmpower(), b.empowerTargets().size());
+            });
+        });
+        p.put(start + 12, () -> landCast(mc));
+        trailShots(mc, p, start + 12, name);
+    }
+
+    private static void bulwarkShot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, "tcbulwark_" + name + ".png", mc.getMainRenderTarget(), msg -> { });
+        StringBuilder seen = new StringBuilder();
+        for (var e : mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(24.0))) {
+            seen.append(' ').append(net.minecraft.world.entity.EntityType.getKey(e.getType()).getPath()).append('@')
+                    .append(String.format(java.util.Locale.ROOT, "%.1f,%.1f", e.getX(), e.getZ()));
+            if (e instanceof com.thaumaturgicconcilium.crimson.CrimsonBulwark b) {
+                seen.append(" casting=").append(b.isCasting()).append(" age=").append(b.castAge());
+            }
+            seen.append(" glow=").append(com.thaumaturgicconcilium.crimson.client.EmpoweredGlowLayer.strength(e));
+        }
+        LOG.info("TCTEST bulwark shot {}:{}", name, seen);
+    }
+
+    private static java.util.Map<Integer, Runnable> bulwarkPlan(Minecraft mc) {
+        java.util.Map<Integer, Runnable> p = new java.util.HashMap<>();
+        String bulwark = "thaumaturgicconcilium:crimson_bulwark";
+        String paladin = "thaumaturgicconcilium:crimson_paladin";
+        var dims = com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_BULWARK.get().getDimensions();
+        double size = Math.max(dims.height(), dims.width());
+        double d = 1.2 + size * 1.3;
+        double y = -60 + dims.height() / 2.0;
+        // standing, three-quarter, at noon
+        p.put(70, () -> run(mc, concat(new String[] {"kill @e[type=!player]", "time set 6000", "fill -8 -60 -8 8 -54 12 minecraft:air"},
+                summonStill(bulwark, 0.5), new String[] {camera(0.5 + d * 0.72, y + size * 0.2, 0.5 + d * 0.72, 0.5, y, 0.5)})));
+        p.put(100, () -> bulwarkShot(mc, "standing_threequarter"));
+        // two paladins in front of it, the right one fighting a thaumaturge to the south, the left one idle
+        p.put(110, () -> run(mc, "summon " + paladin + " 2.5 -60 3.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[0f,0f]}",
+                "summon " + paladin + " -1.5 -60 3.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[0f,0f]}",
+                "summon thaumaturgicconcilium:thaumaturge 2.5 -60 10.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}"));
+        p.put(120, () -> onServer(mc, (level, b) -> {
+            var thaum = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, b.getBoundingBox().inflate(16.0),
+                    e -> !com.thaumaturgicconcilium.crimson.TCCrimson.isCultMember(e)).stream().findFirst().orElse(null);
+            for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, b.getBoundingBox().inflate(16.0),
+                    e -> e.getType() == com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_PALADIN.get() && e.getX() > 1.0)) {
+                m.setTarget(thaum);
+            }
+            b.setEmpowerCooldown(0);
+            LOG.info("TCTEST bulwark cast started {} targets {}", b.startEmpower(), b.empowerTargets().size());
+        }));
+        // the flame in its raised hand, close from the front-left, then head on
+        p.put(122, () -> run(mc, camera(2.3, -57.95, 2.6, 0.45, -58.25, 0.5)));
+        p.put(130, () -> bulwarkShot(mc, "cast_frontleft_1"));
+        p.put(133, () -> bulwarkShot(mc, "cast_frontleft_2"));
+        p.put(134, () -> run(mc, camera(0.5, -58.1, 3.0, 0.5, -58.35, 0.5)));
+        p.put(137, () -> bulwarkShot(mc, "cast_headon"));
+        // the cast lands: the red flame pours from its hand to the fighting paladin, caught mid-flight from three sides at noon
+        p.put(138, () -> run(mc, camera(-2.2, -57.7, 6.2, 1.4, -59.0, 1.8)));
+        p.put(140, () -> landCast(mc));
+        trailShots(mc, p, 140, "side_noon");
+        castCycle(mc, p, 160, camera(5.6, -58.1, 3.6, 1.4, -58.7, 1.8), "frontright_noon");
+        castCycle(mc, p, 190, camera(-1.3, -57.4, -3.0, 2.0, -58.8, 3.0), "shoulder_noon");
+        // the empowered paladin (right) beside the idle one (left), noon then dusk
+        p.put(220, () -> run(mc, "kill @e[type=thaumaturgicconcilium:thaumaturge]", camera(0.5, -58.5, 8.2, 0.5, -59.0, 3.5)));
+        p.put(245, () -> bulwarkShot(mc, "glow_pair_noon"));
+        p.put(248, () -> run(mc, camera(3.6, -58.6, 6.4, 0.5, -59.0, 3.5)));
+        p.put(260, () -> bulwarkShot(mc, "glow_pair_noon_angle"));
+        p.put(262, () -> run(mc, "time set 13000", camera(0.5, -58.5, 8.2, 0.5, -59.0, 3.5)));
+        p.put(285, () -> bulwarkShot(mc, "glow_pair_dusk"));
+        p.put(287, () -> run(mc, camera(1.9, -58.6, 5.6, 1.9, -58.9, 3.5)));
+        p.put(305, () -> bulwarkShot(mc, "glow_close_dusk"));
+        // at dusk both paladins fight a thaumaturge, so the flame splits to the two of them
+        p.put(310, () -> run(mc, "summon thaumaturgicconcilium:thaumaturge 0.5 -60 10.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b}"));
+        p.put(318, () -> onServer(mc, (level, b) -> {
+            var thaum = level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, b.getBoundingBox().inflate(16.0),
+                    e -> !com.thaumaturgicconcilium.crimson.TCCrimson.isCultMember(e)).stream().findFirst().orElse(null);
+            for (var m : level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, b.getBoundingBox().inflate(16.0),
+                    e -> e.getType() == com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_PALADIN.get())) {
+                m.setTarget(thaum);
+            }
+        }));
+        castCycle(mc, p, 320, camera(-2.2, -57.7, 6.2, 0.8, -59.0, 1.8), "side_dusk");
+        castCycle(mc, p, 350, camera(0.5, -57.6, 7.6, 0.5, -58.8, 1.5), "front_dusk");
+        castCycle(mc, p, 380, camera(-1.3, -57.4, -3.0, 0.8, -58.8, 3.0), "shoulder_dusk");
+        p.put(410, () -> {
+            LOG.info("TCTEST done");
+            finish(mc);
+        });
+        return p;
+    }
+
+    private static int summonerShots;
+    private static int summonerShotAt = -1;
+
+    /** While the Summoner casts: put the camera 1.8 blocks in front of its face, then grab a shot two ticks later. */
+    private static void summonerCastStep(Minecraft mc) {
+        if (summonerShots >= 3 || mc.level == null || mc.player == null) {
+            return;
+        }
+        if (summonerShotAt == worldTicks) {
+            summonerShots++;
+            String file = "tcsummoner_cast_" + summonerShots + ".png";
+            Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> { });
+            for (var e : mc.level.getEntitiesOfClass(com.thaumaturgicconcilium.crimson.CrimsonSummoner.class,
+                    mc.player.getBoundingBox().inflate(24.0))) {
+                LOG.info("TCTEST summoner shot {} at {} {} {} yaw {} head {} casting {}", file, e.getX(), e.getY(), e.getZ(),
+                    e.getYRot(), e.getYHeadRot(), e.isCasting());
+            }
+            summonerShotAt = -1;
+            return;
+        }
+        if (summonerShotAt > worldTicks || worldTicks % 8 != 0) {
+            return;
+        }
+        for (var e : mc.level.getEntitiesOfClass(com.thaumaturgicconcilium.crimson.CrimsonSummoner.class,
+                mc.player.getBoundingBox().inflate(24.0))) {
+            if (!e.isCasting()) {
+                continue;
+            }
+            float yaw = e.getYHeadRot() * net.minecraft.util.Mth.DEG_TO_RAD;
+            double fx = -net.minecraft.util.Mth.sin(yaw), fz = net.minecraft.util.Mth.cos(yaw);
+            double eye = e.getEyeY();
+            run(mc, camera(e.getX() + fx * 1.8 + fz * 0.25, eye + 0.05, e.getZ() + fz * 1.8 - fx * 0.25,
+                e.getX(), eye - 0.1, e.getZ()));
+            summonerShotAt = worldTicks + 2;
+            return;
+        }
+    }
+
+    /** Summons a mob the normal way (so its equipment table runs), then freezes it facing south at (x, -60, 0.5). */
+    private static String[] summonStill(String id, double x) {
+        String at = String.format(java.util.Locale.ROOT, "%.2f -60 0.5", x);
+        String sel = "@e[type=" + id + ",limit=1,sort=nearest,x=" + String.format(java.util.Locale.ROOT, "%.2f", x) + ",y=-60,z=0.5]";
+        return new String[] {"summon " + id + " " + at, "data merge entity " + sel + " {NoAI:1b,Silent:1b,PersistenceRequired:1b}",
+            "tp " + sel + " " + at + " 0 0"};
+    }
+
+    private static String[] concat(String[]... parts) {
+        java.util.List<String> all = new java.util.ArrayList<>();
+        for (String[] part : parts) {
+            all.addAll(java.util.List.of(part));
+        }
+        return all.toArray(new String[0]);
+    }
+
+    private static void shots(java.util.Map<Integer, Runnable> p, Minecraft mc, int at, String name, int frames) {
+        for (int i = 0; i < frames; i++) {
+            String file = "tcpriest_" + name + "_" + (i + 1) + ".png";
+            p.put(at + i * 7, () -> {
+                Screenshot.grab(mc.gameDirectory, file, mc.getMainRenderTarget(), msg -> { });
+                StringBuilder state = new StringBuilder();
+                if (mc.level != null && mc.player != null) {
+                    for (var e : mc.level.getEntitiesOfClass(com.thaumaturgicconcilium.crimson.CrimsonHighPriest.class,
+                            mc.player.getBoundingBox().inflate(24.0))) {
+                        state.append(String.format(java.util.Locale.ROOT, " priest at %.2f %.2f %.2f yaw %.0f head %.0f chanting %s;",
+                            e.getX(), e.getY(), e.getZ(), e.getYRot(), e.getYHeadRot(), e.isChanting()));
+                    }
+                }
+                LOG.info("TCTEST priest shot {} particles {} gametime {}{}", file, mc.options.particles().get(),
+                    mc.level != null ? mc.level.getGameTime() : -1, state);
+            });
+        }
+    }
+
+    private static boolean windowMoved;
+
+    /** Keeps the test window off screen and never lets it hold the mouse (_toolkit/HIDDEN-CLIENT.md). */
+    private static void hideWindow(Minecraft mc) {
+        long handle = mc.getWindow().getWindow();
+        if (!windowMoved && handle != 0L) {
+            org.lwjgl.glfw.GLFW.glfwSetWindowPos(handle, -4000, -4000);
+            windowMoved = true;
+            LOG.info("TCTEST window moved off screen");
+        }
+        if (mc.mouseHandler.isMouseGrabbed()) {
+            mc.mouseHandler.releaseMouse();
+        }
+        if (MERGE) {
+            setField(net.minecraft.client.MouseHandler.class, mc.mouseHandler, "xpos", -500.0);
+            setField(net.minecraft.client.MouseHandler.class, mc.mouseHandler, "ypos", -500.0);
+            mc.getToasts().clear();
+        }
+    }
+
+    private static final String BROWSER = "com.leclowndu93150.thaumaturge.client.screen.research.ThaumonomiconBrowserScreen";
+    private static final int MERGE_START = 60;
+    private static java.util.List<Runnable> mergePlan;
+    private static int mergeIndex;
+    private static int mergeWait;
+
+    /**
+     * Merge mode (-Pautotest=merge): every research entry completed, then the Concilium research tab in overlapping
+     * readable tiles (tcmerge_research_rYcX.png) and as overviews, the Concilium creative tab from top to bottom
+     * (tcmerge_creative_N.png), and the Crimson Bulwark from the front, side and three-quarter view.
+     */
+    private static void merge(Minecraft mc) {
+        if (worldTicks < MERGE_START) {
+            return;
+        }
+        if (mergePlan == null) {
+            mergePlan = new java.util.ArrayList<>();
+            run(mc, "tt research @a everything", "time set 6000", "weather clear");
+            mergePlan.add(() -> resize(mc, 1600, 900, 2));
+            mergePlan.add(() -> openResearch(mc));
+            mergePlan.add(() -> researchTiles(mc));
+            mergeWait = 40;
+            return;
+        }
+        if (mergeWait > 0) {
+            mergeWait--;
+            return;
+        }
+        if (mergeIndex >= mergePlan.size()) {
+            LOG.info("TCTEST done");
+            finish(mc);
+            return;
+        }
+        mergePlan.get(mergeIndex++).run();
+        if (mergeWait == 0) {
+            mergeWait = 10;
+        } else if (mergeWait < 0) {
+            mergeWait = 0;
+        }
+    }
+
+    private static void resize(Minecraft mc, int w, int h, int scale) {
+        var window = mc.getWindow();
+        org.lwjgl.glfw.GLFW.glfwSetWindowSize(window.getWindow(), w, h);
+        mc.options.guiScale().set(scale);
+        mergePlan.add(mergeIndex, () -> {
+            if (window.getWidth() != w || window.getHeight() != h) {
+                invoke(com.mojang.blaze3d.platform.Window.class, window, "onResize", window.getWindow(), w, h);
+                invoke(com.mojang.blaze3d.platform.Window.class, window, "onFramebufferResize", window.getWindow(), w, h);
+            }
+            mc.resizeDisplay();
+            LOG.info("TCTEST resize {}x{} -> framebuffer {}x{} guiScale {} scaled {}x{}", w, h, window.getWidth(),
+                    window.getHeight(), window.getGuiScale(), window.getGuiScaledWidth(), window.getGuiScaledHeight());
+        });
+        mergeWait = 8;
+    }
+
+    private static void openResearch(Minecraft mc) {
+        try {
+            Class<?> cls = Class.forName(BROWSER);
+            setField(cls, null, "persistedCategoryId", ThaumaturgicConcilium.id("concilium"));
+            setField(cls, null, "persistedX", -9999.0);
+            setField(cls, null, "persistedY", -9999.0);
+            mc.setScreen((net.minecraft.client.gui.screens.Screen) cls.getConstructor().newInstance());
+            LOG.info("TCTEST research screen open {}", mc.screen == null ? null : mc.screen.getClass().getSimpleName());
+        } catch (ReflectiveOperationException e) {
+            LOG.error("TCTEST research screen failed", e);
+        }
+        mergeWait = 20;
+    }
+
+    private static int bound(Object screen, String name) {
+        return (int) getField(screen.getClass(), screen, name);
+    }
+
+    /** Pans the open research map over every entry in overlapping tiles, then queues the overviews and the rest. */
+    private static void researchTiles(Minecraft mc) {
+        var screen = mc.screen;
+        if (screen == null || !screen.getClass().getName().equals(BROWSER)) {
+            LOG.error("TCTEST research screen not open: {}", screen);
+            return;
+        }
+        int left = bound(screen, "guiBoundsLeft");
+        int right = bound(screen, "guiBoundsRight");
+        int top = bound(screen, "guiBoundsTop");
+        int bottom = bound(screen, "guiBoundsBottom");
+        LOG.info("TCTEST research bounds x {}..{} y {}..{} view {}x{} zoom {}", left, right, top, bottom, screen.width - 32,
+                screen.height - 32, getField(screen.getClass(), screen, "screenZoom"));
+        int[] box = entryBox(screen);
+        int viewW = screen.width - 32;
+        int viewH = screen.height - 32;
+        java.util.List<Integer> xs = box == null ? tiles(left, right, viewW)
+                : tiles(Math.max(left, box[0] - 16), Math.max(Math.max(left, box[0] - 16), Math.min(right, box[1] + 40 - viewW)), viewW);
+        java.util.List<Integer> ys = box == null ? tiles(top, bottom, viewH)
+                : tiles(Math.max(top, box[2] - 16), Math.max(Math.max(top, box[2] - 16), Math.min(bottom, box[3] + 40 - viewH)), viewH);
+        int at = mergeIndex;
+        for (int r = 0; r < ys.size(); r++) {
+            for (int c = 0; c < xs.size(); c++) {
+                int x = xs.get(c);
+                int y = ys.get(r);
+                String name = "tcmerge_research_r" + r + "c" + c;
+                mergePlan.add(at++, () -> {
+                    if (place(mc, x, y, 1.0f)) {
+                        mergeWait = 6;
+                    }
+                });
+                mergePlan.add(at++, () -> mergeShot(mc, name));
+            }
+        }
+        mergePlan.add(at++, () -> resize(mc, 1920, 1080, 1));
+        for (float zoom : new float[] {1.0f, 2.0f}) {
+            String name = "tcmerge_research_overview_zoom" + (int) zoom;
+            mergePlan.add(at++, () -> {
+                var s = mc.screen;
+                if (s != null && s.getClass().getName().equals(BROWSER)) {
+                    place(mc, (bound(s, "guiBoundsLeft") + bound(s, "guiBoundsRight")) / 2.0 * zoom,
+                            (bound(s, "guiBoundsTop") + bound(s, "guiBoundsBottom")) / 2.0 * zoom, zoom);
+                }
+                mergeWait = 6;
+            });
+            mergePlan.add(at++, () -> mergeShot(mc, name));
+        }
+        mergePlan.add(at++, () -> resize(mc, 1600, 900, 2));
+        mergePlan.add(at++, () -> openCreative(mc));
+        for (int i = 0; i < 8; i++) {
+            int n = i;
+            mergePlan.add(at++, () -> creativePage(mc, n));
+        }
+        mergePlan.add(at++, () -> {
+            mc.setScreen(null);
+            mc.options.hideGui = true;
+            run(mc, "gamemode spectator @a", "kill @e[type=!player]", "fill -6 -60 -6 6 -54 6 minecraft:air",
+                    "summon thaumaturgicconcilium:crimson_bulwark 0.5 -60 0.5");
+            mergeWait = 10;
+        });
+        mergePlan.add(at++, () -> {
+            run(mc, "data merge entity @e[type=thaumaturgicconcilium:crimson_bulwark,limit=1] {NoAI:1b,Silent:1b}",
+                    "tp @e[type=thaumaturgicconcilium:crimson_bulwark] 0.5 -60 0.5 0 0");
+            mergeWait = 20;
+        });
+        var dims = com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_BULWARK.get().getDimensions();
+        double size = Math.max(dims.height(), dims.width());
+        double d = 1.2 + size * 1.3;
+        double y = -60 + dims.height() / 2.0;
+        String[][] views = {{"front", camera(0.5, y + size * 0.1, 0.5 + d, 0.5, y, 0.5)},
+                {"side", camera(0.5 + d, y + size * 0.1, 0.5, 0.5, y, 0.5)},
+                {"side_right", camera(0.5 - d, y + size * 0.1, 0.5, 0.5, y, 0.5)},
+                {"threequarter", camera(0.5 + d * 0.72, y + size * 0.2, 0.5 + d * 0.72, 0.5, y, 0.5)}};
+        for (String[] view : views) {
+            mergePlan.add(at++, () -> {
+                run(mc, view[1]);
+                mergeWait = 15;
+            });
+            mergePlan.add(at++, () -> {
+                var found = mc.level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, mc.player.getBoundingBox().inflate(16),
+                        e -> e.getType() == com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_BULWARK.get());
+                LOG.info("TCTEST bulwark {} main hand {} off hand {}", view[0],
+                        found.isEmpty() ? "none" : found.get(0).getMainHandItem(), found.isEmpty() ? "none" : found.get(0).getOffhandItem());
+                mergeShot(mc, "tcmerge_bulwark_" + view[0]);
+            });
+        }
+        if (SOAPS) {
+            soapSteps(mc, at);
+        }
+    }
+
+    private static int soapCount = -1;
+    private static int soapUseTicks;
+
+    /**
+     * Soaps mode: the inventory with both soaps beside Thaumaturge's Sanity Soap, then each soap used once from a stack
+     * of 3 in survival. Shots: tcsoap_inventory, tcsoap_[id]_before (hotbar), tcsoap_[id]_scrub (third person, mid
+     * scrub, block pose and bubbles) and tcsoap_[id]_after (hotbar, one fewer). The log gives the count drop and the
+     * tick the use ended.
+     */
+    private static int soapSteps(Minecraft mc, int at) {
+        mergePlan.add(at++, () -> {
+            mc.setScreen(null);
+            mc.options.hideGui = false;
+            mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+            run(mc, "kill @e[type=!player]", "gamemode survival @a", "clear @a", "effect give @a minecraft:resistance infinite 4 true",
+                    "tp @a 0.5 -60 0.5 180 10",
+                    "item replace entity @a hotbar.0 with thaumaturgicconcilium:sanitizing_soap_alpha 3",
+                    "item replace entity @a hotbar.1 with thaumaturgicconcilium:sanitizing_soap_beta 3",
+                    "item replace entity @a hotbar.2 with thaumaturge:sanity_soap 3",
+                    "item replace entity @a inventory.0 with thaumaturgicconcilium:sanitizing_soap_alpha 64",
+                    "item replace entity @a inventory.1 with thaumaturgicconcilium:sanitizing_soap_beta 64",
+                    "item replace entity @a inventory.2 with thaumaturge:sanity_soap 64");
+            mergeWait = 20;
+        });
+        mergePlan.add(at++, () -> {
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            mergeWait = 10;
+        });
+        mergePlan.add(at++, () -> mergeShot(mc, "tcsoap_inventory"));
+        String[] ids = {"sanitizing_soap_alpha", "sanitizing_soap_beta"};
+        for (int slot = 0; slot < ids.length; slot++) {
+            int s = slot;
+            String id = ids[slot];
+            mergePlan.add(at++, () -> {
+                mc.setScreen(null);
+                mc.player.getInventory().selected = s;
+                mergeWait = 10;
+            });
+            mergePlan.add(at++, () -> mergeShot(mc, "tcsoap_" + id + "_before"));
+            mergePlan.add(at++, () -> {
+                soapCount = mc.player.getMainHandItem().getCount();
+                soapUseTicks = 0;
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+                mc.options.hideGui = true;
+                mc.options.keyUse.setDown(true);
+                mc.gameMode.useItem(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND);
+                LOG.info("TCTEST soap {} use started with {} in hand, using {}", id, soapCount, mc.player.isUsingItem());
+                mergeWait = 25;
+            });
+            mergePlan.add(at++, () -> mergeShot(mc, "tcsoap_" + id + "_scrub"));
+            // keep the key down until the use ends by itself (it should, one tick past the scrub time)
+            for (int i = 0; i < 130; i++) {
+                mergePlan.add(at++, () -> {
+                    mergeWait = -1;  // run the next step on the next tick
+                    if (mc.player.isUsingItem()) {
+                        soapUseTicks = mc.player.getTicksUsingItem();
+                    } else if (mc.options.keyUse.isDown()) {
+                        mc.options.keyUse.setDown(false);
+                        LOG.info("TCTEST soap {} use ended by itself after {} ticks", id, soapUseTicks);
+                    }
+                });
+            }
+            mergePlan.add(at++, () -> {
+                boolean stillUsing = mc.player.isUsingItem();
+                mc.options.keyUse.setDown(false);
+                mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+                mc.options.hideGui = false;
+                if (stillUsing) {
+                    LOG.error("TCTEST soap {} use did not end by itself", id);
+                    mc.player.stopUsingItem();
+                }
+                mergeWait = 10;
+            });
+            mergePlan.add(at++, () -> {
+                int now = mc.player.getMainHandItem().getCount();
+                LOG.info("TCTEST soap {} count {} -> {} ({})", id, soapCount, now, now == soapCount - 1 ? "PASS" : "FAIL");
+                mergeShot(mc, "tcsoap_" + id + "_after");
+            });
+        }
+        return at;
+    }
+
+    /** Pixel box (minX, maxX, minY, maxY) of the Concilium entries on the open research map, or null if unknown. */
+    private static int[] entryBox(Object screen) {
+        try {
+            var byCategory = (java.util.Map<?, ?>) getField(screen.getClass(), screen, "nodesByCategory");
+            int[] box = {Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
+            java.util.List<Object> nodes = new java.util.ArrayList<>();
+            byCategory.forEach((cat, list) -> {
+                if (cat instanceof net.minecraft.core.Holder.Reference<?> ref
+                        && ref.key().location().equals(ThaumaturgicConcilium.id("concilium"))) {
+                    nodes.addAll((java.util.List<?>) list);
+                }
+            });
+            for (Object node : nodes) {
+                var entryOf = node.getClass().getDeclaredMethod("entry");
+                entryOf.setAccessible(true);
+                var entry = (com.leclowndu93150.thaumaturge.api.research.IResearchEntry) entryOf.invoke(node);
+                box[0] = Math.min(box[0], entry.column() * 24);
+                box[1] = Math.max(box[1], entry.column() * 24);
+                box[2] = Math.min(box[2], entry.row() * 24);
+                box[3] = Math.max(box[3], entry.row() * 24);
+            }
+            LOG.info("TCTEST research entry box x {}..{} y {}..{}", box[0], box[1], box[2], box[3]);
+            return box[0] == Integer.MAX_VALUE ? null : box;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOG.error("TCTEST research entry box failed", e);
+            return null;
+        }
+    }
+
+    /** View positions that cover lo..hi with about a quarter overlap. */
+    private static java.util.List<Integer> tiles(int lo, int hi, int view) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        int step = Math.max(1, view * 3 / 4);
+        for (int v = lo; ; v += step) {
+            out.add(Math.min(v, hi));
+            if (v >= hi) {
+                break;
+            }
+        }
+        return out;
+    }
+
+    private static boolean place(Minecraft mc, double x, double y, float zoom) {
+        var screen = mc.screen;
+        if (screen == null || !screen.getClass().getName().equals(BROWSER)) {
+            return false;
+        }
+        setField(screen.getClass(), screen, "screenZoom", zoom);
+        setField(screen.getClass(), screen, "tempMapX", x);
+        setField(screen.getClass(), screen, "guiMapX", x);
+        setField(screen.getClass(), screen, "tempMapY", y);
+        setField(screen.getClass(), screen, "guiMapY", y);
+        return true;
+    }
+
+    private static void openCreative(Minecraft mc) {
+        run(mc, "gamemode creative @a");
+        setField(net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen.class, null, "selectedTab",
+                com.thaumaturgicconcilium.TCRegistry.TAB.get());
+        mergePlan.add(mergeIndex, () -> {
+            mc.setScreen(new net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen(mc.player,
+                    mc.level.enabledFeatures(), mc.options.operatorItemsTab().get()));
+            mergeWait = 10;
+        });
+        mergeWait = 10;
+    }
+
+    private static float creativeLast = -1f;
+
+    /** One shot of the creative tab per five rows, stopping once the list has reached its end. */
+    private static void creativePage(Minecraft mc, int n) {
+        if (!(mc.screen instanceof net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen screen)) {
+            LOG.error("TCTEST creative screen not open: {}", mc.screen);
+            return;
+        }
+        float offs = (float) getField(screen.getClass(), screen, "scrollOffs");
+        if (n > 0 && offs <= creativeLast) {
+            return;
+        }
+        creativeLast = offs;
+        StringBuilder ids = new StringBuilder();
+        for (int i = 0; i < 45; i++) {
+            var stack = screen.getMenu().getSlot(i).getItem();
+            ids.append(stack.isEmpty() ? "-" : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath()).append(i % 9 == 8 ? " | " : " ");
+        }
+        LOG.info("TCTEST creative page {} scroll {} items {}", n, offs, ids);
+        mergeShot(mc, "tcmerge_creative_" + n);
+        mergePlan.add(mergeIndex, () -> {
+            screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0, 0.0, -5.0);
+            mergeWait = 6;
+        });
+    }
+
+    private static void mergeShot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), msg -> { });
+        LOG.info("TCTEST merge shot {}", name);
+        mergeWait = 4;
+    }
+
+    private static Object getField(Class<?> cls, Object target, String name) {
+        try {
+            var f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            return f.get(target);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("TCTEST field " + name, e);
+        }
+    }
+
+    private static void setField(Class<?> cls, Object target, String name, Object value) {
+        try {
+            var f = cls.getDeclaredField(name);
+            f.setAccessible(true);
+            f.set(target, value);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("TCTEST field " + name, e);
+        }
+    }
+
+    private static void invoke(Class<?> cls, Object target, String name, Object... args) {
+        for (var m : cls.getDeclaredMethods()) {
+            if (m.getName().equals(name) && m.getParameterCount() == args.length) {
+                try {
+                    m.setAccessible(true);
+                    m.invoke(target, args);
+                    return;
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("TCTEST method " + name, e);
+                }
+            }
+        }
+        throw new IllegalStateException("TCTEST no method " + name);
+    }
+
+    private static void millShot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, "tcmill_" + name + ".png", mc.getMainRenderTarget(), msg -> { });
+        int frame = mc.player != null && mc.player.isUsingItem() ? mc.player.getUseItemRemainingTicks() % 16 : 0;
+        LOG.info("TCTEST mill shot {} using={} frame={}", name, mc.player != null && mc.player.isUsingItem(), frame);
     }
 
     private static void syringeShot(Minecraft mc, String context) {

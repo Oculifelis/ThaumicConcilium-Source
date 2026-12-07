@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.boss;
 
+import com.thaumaturgicconcilium.TCDamage;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -47,7 +48,7 @@ public class BrightEmberEntity extends Fireball {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         if (level() instanceof ServerLevel level) {
-            hit.getEntity().hurt(damageSources().fireball(this, getOwner()), DAMAGE);
+            hit.getEntity().hurt(TCDamage.source(level(), TCDamage.EMBER, this, getOwner()), DAMAGE);
         }
     }
 

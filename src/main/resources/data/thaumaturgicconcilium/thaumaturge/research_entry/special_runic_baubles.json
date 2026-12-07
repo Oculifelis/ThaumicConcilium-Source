@@ -1,0 +1,52 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.special_runic_baubles.title",
+  "parents": [
+    "thaumaturgicconcilium:runic_baubles"
+  ],
+  "column": 16,
+  "row": -4,
+  "icons": [
+    "thaumaturgicconcilium:runic_ring_charged"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.special_runic_baubles.stage_0",
+      "obtain": [
+        {
+          "items": [
+            "thaumaturgicconcilium:protection_ring"
+          ],
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.special_runic_baubles.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:infusion/runic_ring_charged",
+        "thaumaturgicconcilium:infusion/runic_ring_regen",
+        "thaumaturgicconcilium:infusion/runic_amulet_emergency",
+        "thaumaturgicconcilium:infusion/runic_girdle_kinetic"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 2
+    }
+  ],
+  "complexity": 3,
+  "meta": [
+    "hidden"
+  ]
+}

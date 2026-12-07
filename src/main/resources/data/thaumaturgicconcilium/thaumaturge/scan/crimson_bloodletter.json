@@ -1,0 +1,12 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "thaumaturgicbases"
+    }
+  ],
+  "entities": [
+    "thaumaturgicconcilium:crimson_bloodletter"
+  ],
+  "key": "thaumaturge:scanned/entity/thaumaturge/cultist"
+}

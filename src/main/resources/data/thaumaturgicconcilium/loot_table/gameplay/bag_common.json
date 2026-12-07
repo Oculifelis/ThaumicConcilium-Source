@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_cloth",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_plate",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 180
+        }
+      ]
+    }
+  ]
+}

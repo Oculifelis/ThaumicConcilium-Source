@@ -1,0 +1,45 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.focus_hex.title",
+  "parents": [
+    "thaumaturgicconcilium:dark_auromancy",
+    "thaumaturge:focus_curse"
+  ],
+  "column": 0,
+  "row": -10,
+  "icons": [
+    "focus:thaumaturgicconcilium:hex"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.focus_hex.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:auromancy",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:mortuus",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:alkimia",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

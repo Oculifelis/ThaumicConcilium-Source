@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.spell.entity;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
@@ -150,7 +151,7 @@ public class ChargedWispEntity extends Entity implements GlowingOrb {
             return;
         }
         Entity owner = caster.map(level::getEntity).orElse(null);
-        DamageSource source = level.damageSources().indirectMagic(this, owner);
+        DamageSource source = TCDamage.source(level, TCDamage.THAUMATURGY, this, owner);
         float damage = zap.damage() + zap.damagePerPower() * power;
         for (Entity near : level.getEntities(this, getBoundingBox().inflate(zap.zapRadius()), e -> e.isAlive() && e != owner)) {
             if (near instanceof ChargedWispTarget target) {

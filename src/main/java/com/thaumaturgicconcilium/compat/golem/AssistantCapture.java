@@ -35,6 +35,8 @@ public final class AssistantCapture {
     }
 
     static void assisting(IGolemAPI golem, long now) {
+        // drop lapsed golems (and any from another world's clock) so the map holds only golems assisting now
+        ASSISTING.values().removeIf(t -> now - t > ASSIST_TICKS || t > now);
         ASSISTING.put(golem.asEntity().getUUID(), now);
     }
 

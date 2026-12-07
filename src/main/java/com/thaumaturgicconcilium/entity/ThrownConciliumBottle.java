@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.entity;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.thaumaturgicconcilium.TCRegistry;
 import com.thaumaturgicconcilium.TCUtil;
 import com.thaumaturgicconcilium.item.ConciliumBottleItem;
@@ -75,7 +76,7 @@ public class ThrownConciliumBottle extends ThrowableItemProjectile {
             for (Entity e : server.getEntitiesOfClass(Entity.class, area)) {
                 e.clearFire();
                 if (e instanceof Blaze || e instanceof MagmaCube) {
-                    e.hurt(damageSources().thrown(this, getOwner()), 10.0F);
+                    e.hurt(TCDamage.source(level(), TCDamage.QUENCHING_SPLASH, this, getOwner()), 10.0F);
                 }
             }
             BlockPos c = blockPosition();

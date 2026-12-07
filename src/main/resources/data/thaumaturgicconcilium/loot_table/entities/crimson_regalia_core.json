@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:entity",
+  "random_sequence": "thaumaturgicconcilium:entities/crimson_regalia_core",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:wand_rod_crimson_cult"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance_with_enchanted_bonus",
+          "enchantment": "minecraft:looting",
+          "unenchanted_chance": 0.02,
+          "enchanted_chance": {
+            "type": "minecraft:linear",
+            "base": 0.03,
+            "per_level_above_first": 0.01
+          }
+        }
+      ]
+    }
+  ]
+}

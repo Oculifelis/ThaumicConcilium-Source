@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_ranger_helmet",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_ranger_chestplate",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "thaumaturgicconcilium:crimson_ranger_leggings",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:empty",
+          "weight": 21
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        }
+      ]
+    }
+  ]
+}

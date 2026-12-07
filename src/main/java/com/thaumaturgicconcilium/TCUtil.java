@@ -60,4 +60,14 @@ public final class TCUtil {
             pick.ifPresent(b -> level.setBlockAndUpdate(top, b.defaultBlockState()));
         }
     }
+    /** The caster a living entity holds, main hand first (Thaumaturge's CasterHands.held on 26.1.2). */
+    public static net.minecraft.world.item.ItemStack heldCaster(LivingEntity entity) {
+        if (entity.getMainHandItem().getItem() instanceof com.leclowndu93150.thaumaturge.api.casters.ICaster) {
+            return entity.getMainHandItem();
+        }
+        if (entity.getOffhandItem().getItem() instanceof com.leclowndu93150.thaumaturge.api.casters.ICaster) {
+            return entity.getOffhandItem();
+        }
+        return net.minecraft.world.item.ItemStack.EMPTY;
+    }
 }

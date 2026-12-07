@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.rift;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectInstance;
 import com.leclowndu93150.thaumaturge.api.aspect.AspectList;
 import com.leclowndu93150.thaumaturge.content.aspect.EntityAspects;
@@ -102,7 +103,7 @@ public class VisCondenserBlockEntity extends BlockEntity {
         float damage = Mth.clamp(blast + 1 - power, 0, MAX_BLAST);
         List<LivingEntity> hit = server.getEntitiesOfClass(LivingEntity.class, box);
         for (LivingEntity e : hit) {
-            e.hurt(server.damageSources().magic(), damage);
+            e.hurt(TCDamage.source(server, TCDamage.VIS_DISCHARGE), damage);
             if (e.isDeadOrDying()) {
                 dropEssence(server, e);
             }

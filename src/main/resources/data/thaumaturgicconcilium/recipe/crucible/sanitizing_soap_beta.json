@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:crucible",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:alienis",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:permutatio",
+      "amount": 32
+    },
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 32
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturgicconcilium:sanitizing_soap_alpha"
+  },
+  "research": {
+    "entry": "thaumaturgicconcilium:sanitizing_soap_beta"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:sanitizing_soap_beta"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "F": {
+      "item": "thaumaturgicconcilium:crimson_cloth"
+    },
+    "E": {
+      "item": "thaumaturgicconcilium:embellished_crimson_fabric"
+    },
+    "S": {
+      "tag": "c:rods/wooden"
+    },
+    "D": {
+      "tag": "minecraft:wooden_slabs"
+    }
+  },
+  "pattern": [
+    "FS",
+    "ES",
+    "FD"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:crimson_heraldry",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturge:banner_crimson_cult"
+  },
+  "vis": 10
+}

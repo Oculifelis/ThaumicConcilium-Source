@@ -1,0 +1,44 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:metallum",
+      "amount": 40
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 25
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 20
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:crimson_plate_helm"
+  },
+  "components": [
+    {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    },
+    {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    },
+    {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    },
+    {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    },
+    {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    }
+  ],
+  "instability": 2,
+  "research": {
+    "entry": "thaumaturgicconcilium:praetor_armor"
+  },
+  "result": {
+    "id": "thaumaturge:crimson_praetor_helm"
+  }
+}

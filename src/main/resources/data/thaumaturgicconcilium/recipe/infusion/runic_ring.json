@@ -1,0 +1,44 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:potentia",
+      "amount": 40
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 40
+    },
+    {
+      "aspect": "thaumaturge:praemunio",
+      "amount": 20
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:ring_fancy"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "tag": "c:gems/amber"
+    },
+    {
+      "item": "thaumaturge:fabric"
+    },
+    {
+      "tag": "thaumaturge:nitors"
+    },
+    {
+      "item": "thaumaturge:rare_earth"
+    }
+  ],
+  "instability": 2,
+  "research": {
+    "entry": "thaumaturgicconcilium:runic_baubles"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:runic_ring"
+  }
+}

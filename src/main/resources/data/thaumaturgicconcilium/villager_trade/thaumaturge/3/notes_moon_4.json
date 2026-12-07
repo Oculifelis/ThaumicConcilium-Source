@@ -1,0 +1,14 @@
+{
+  "wants": {
+    "id": "thaumaturge:celestial_notes",
+    "components": {
+      "thaumaturge:celestial_body": "moon_4"
+    }
+  },
+  "gives": {
+    "id": "minecraft:emerald"
+  },
+  "max_uses": 16,
+  "xp": 10,
+  "reputation_discount": 0.05
+}

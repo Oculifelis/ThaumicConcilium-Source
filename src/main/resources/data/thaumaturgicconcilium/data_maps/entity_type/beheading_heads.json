@@ -1,0 +1,61 @@
+{
+  "values": {
+    "minecraft:skeleton": {
+      "item": "minecraft:skeleton_skull"
+    },
+    "minecraft:stray": {
+      "item": "minecraft:skeleton_skull"
+    },
+    "minecraft:bogged": {
+      "item": "minecraft:skeleton_skull"
+    },
+    "minecraft:wither_skeleton": {
+      "item": "minecraft:wither_skeleton_skull"
+    },
+    "minecraft:zombie": {
+      "item": "minecraft:zombie_head"
+    },
+    "minecraft:husk": {
+      "item": "minecraft:zombie_head"
+    },
+    "minecraft:drowned": {
+      "item": "minecraft:zombie_head"
+    },
+    "minecraft:zombie_villager": {
+      "item": "minecraft:zombie_head"
+    },
+    "minecraft:creeper": {
+      "item": "minecraft:creeper_head"
+    },
+    "minecraft:ender_dragon": {
+      "item": "minecraft:dragon_head"
+    },
+    "minecraft:piglin": {
+      "item": "minecraft:piglin_head"
+    },
+    "minecraft:piglin_brute": {
+      "item": "minecraft:piglin_head"
+    },
+    "minecraft:snow_golem": {
+      "item": "minecraft:carved_pumpkin"
+    },
+    "minecraft:iron_golem": {
+      "item": "minecraft:carved_pumpkin"
+    },
+    "thaumaturge:cultist_knight": {
+      "item": "minecraft:player_head"
+    },
+    "thaumaturge:cultist_cleric": {
+      "item": "minecraft:player_head"
+    },
+    "thaumaturge:cultist_leader": {
+      "item": "minecraft:player_head"
+    },
+    "thaumaturge:inhabited_zombie": {
+      "item": "minecraft:zombie_head"
+    },
+    "thaumaturge:giant_brainy_zombie": {
+      "item": "minecraft:zombie_head"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "thaumaturgicconcilium:focus_setting_crimson",
+      "required": false
+    }
+  ]
+}

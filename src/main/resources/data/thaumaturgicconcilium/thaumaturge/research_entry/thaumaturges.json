@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturge:research_duplication"
   ],
-  "column": -3,
-  "row": -1,
+  "column": -7,
+  "row": 0,
   "icons": [
     "thaumaturgicconcilium:polishment_device"
   ],

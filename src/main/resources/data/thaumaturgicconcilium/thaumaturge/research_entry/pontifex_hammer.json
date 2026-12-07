@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:crimson_pontifex"
   ],
-  "column": -6,
-  "row": 10,
+  "column": 9,
+  "row": -6,
   "icons": [
     "thaumaturgicconcilium:pontifex_hammer"
   ],

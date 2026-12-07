@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "P": {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    },
+    "F": {
+      "item": "thaumaturgicconcilium:crimson_cloth"
+    },
+    "E": {
+      "item": "thaumaturgicconcilium:embellished_crimson_fabric"
+    }
+  },
+  "pattern": [
+    "P P",
+    "FEF",
+    "PPP"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:basic_crimson_armory",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturge:crimson_plate_chest"
+  },
+  "vis": 50
+}

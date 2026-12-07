@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "table": "thaumaturgicconcilium:chests/protection_ring_3",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/stronghold_corridor"
+    }
+  ]
+}

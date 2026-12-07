@@ -1,0 +1,51 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.execution_axe.title",
+  "parents": [
+    "thaumaturgicconcilium:crimson_heraldry",
+    "thaumaturge:elemental_tools"
+  ],
+  "column": -3,
+  "row": -8,
+  "icons": [
+    "thaumaturgicconcilium:execution_axe"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.execution_axe.stage_0",
+      "required_knowledge": [
+        {
+          "type": "theory",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        },
+        {
+          "type": "observation",
+          "category": "thaumaturge:infusion",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "text": "research.thaumaturgicconcilium.execution_axe.stage_1",
+      "recipes": [
+        "thaumaturgicconcilium:infusion/execution_axe"
+      ]
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 4
+    },
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:mortuus",
+      "amount": 2
+    }
+  ],
+  "complexity": 2
+}

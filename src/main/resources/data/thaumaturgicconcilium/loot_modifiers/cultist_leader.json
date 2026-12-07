@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "table": "thaumaturgicconcilium:finds/cultist_leader",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "thaumaturge:entities/cultist_leader"
+    }
+  ]
+}

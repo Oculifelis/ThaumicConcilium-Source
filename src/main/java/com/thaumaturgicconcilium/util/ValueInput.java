@@ -10,6 +10,10 @@ import net.minecraft.nbt.Tag;
 
 /** Read side of a saved CompoundTag, with the defaulting getters the rest of the mod uses. */
 public record ValueInput(CompoundTag tag, HolderLookup.Provider registries) {
+    public long getLongOr(String key, long fallback) {
+        return tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getLong(key) : fallback;
+    }
+
     public int getIntOr(String key, int fallback) {
         return tag.contains(key, Tag.TAG_ANY_NUMERIC) ? tag.getInt(key) : fallback;
     }

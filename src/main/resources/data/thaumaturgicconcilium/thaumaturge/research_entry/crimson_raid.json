@@ -10,8 +10,8 @@
   "parents": [
     "thaumaturgicconcilium:crimson_initiation"
   ],
-  "column": -5,
-  "row": 13,
+  "column": 5,
+  "row": -12,
   "icons": [
     "thaumaturgicconcilium:textures/research/crimson_raid.png"
   ],

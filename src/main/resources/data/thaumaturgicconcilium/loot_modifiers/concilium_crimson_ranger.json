@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "table": "thaumaturgicconcilium:finds/concilium_crimson_ranger",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "thaumaturgicconcilium:entities/crimson_ranger"
+    }
+  ]
+}

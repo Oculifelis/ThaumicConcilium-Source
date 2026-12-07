@@ -1,0 +1,18 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.scanned/overgrown_taintacle.title",
+  "column": 23,
+  "row": 0,
+  "meta": [
+    "hex",
+    "hidden"
+  ],
+  "icons": [
+    "thaumaturgicconcilium:overgrown_taintacle_spawn_egg"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.scanned/overgrown_taintacle.stage_0"
+    }
+  ]
+}

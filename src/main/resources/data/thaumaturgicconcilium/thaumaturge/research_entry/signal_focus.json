@@ -28,9 +28,7 @@
     },
     {
       "text": "research.thaumaturgicconcilium.signal_focus.stage_1",
-      "recipes": [
-        "thaumaturgicconcilium:infusion/focus_signal_focus"
-      ]
+      "recipes": []
     }
   ],
   "note_aspects": [

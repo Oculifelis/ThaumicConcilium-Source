@@ -5,8 +5,8 @@
     "thaumaturgicconcilium:thaumaturges",
     "thaumaturge:infusion"
   ],
-  "column": -4,
-  "row": 5,
+  "column": 12,
+  "row": 2,
   "icons": [
     "thaumaturge:focus_1"
   ],
@@ -28,9 +28,7 @@
     },
     {
       "text": "research.thaumaturgicconcilium.vis_conductor.stage_1",
-      "recipes": [
-        "thaumaturgicconcilium:infusion/focus_vis_conductor"
-      ]
+      "recipes": []
     }
   ],
   "note_aspects": [

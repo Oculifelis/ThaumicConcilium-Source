@@ -1,0 +1,9 @@
+{
+  "color": 11541550,
+  "components": [
+    "thaumaturge:tenebrae",
+    "thaumaturge:praecantatio"
+  ],
+  "tag": "rubus",
+  "texture": "thaumaturgicconcilium:textures/aspects/rubus.png"
+}

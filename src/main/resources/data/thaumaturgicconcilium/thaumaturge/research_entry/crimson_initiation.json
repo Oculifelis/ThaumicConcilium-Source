@@ -4,8 +4,8 @@
   "parents": [
     "thaumaturgicconcilium:pontifex_robe"
   ],
-  "column": -6,
-  "row": 12,
+  "column": 5,
+  "row": -10,
   "icons": [
     "thaumaturgicconcilium:textures/misc/crimson_initiation.png"
   ],

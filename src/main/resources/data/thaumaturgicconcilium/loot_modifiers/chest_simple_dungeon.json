@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "table": "thaumaturgicconcilium:chests/cult_materials_low",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "minecraft:chests/simple_dungeon"
+    }
+  ]
+}

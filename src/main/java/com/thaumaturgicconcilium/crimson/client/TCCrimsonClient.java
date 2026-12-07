@@ -1,16 +1,33 @@
 package com.thaumaturgicconcilium.crimson.client;
 
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
+import java.util.function.BiConsumer;
+import com.thaumaturgicconcilium.crimson.BulwarkCastPayload;
 import com.thaumaturgicconcilium.crimson.Chains;
+import com.thaumaturgicconcilium.crimson.CrimsonBulwark;
+import com.thaumaturgicconcilium.crimson.CrimsonHexer;
+import com.thaumaturgicconcilium.crimson.CrimsonHighPriest;
+import com.thaumaturgicconcilium.crimson.CrimsonStandardBearer;
+import com.thaumaturgicconcilium.crimson.CrimsonSummoner;
 import com.thaumaturgicconcilium.crimson.TCCrimson;
 import com.thaumaturgicconcilium.spell.client.GlowingOrbRenderer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.CrossbowItem;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.minecraft.client.renderer.item.ItemProperties;
 
 /**
  * Client side of the crimson mobs. The original drew shackled arms (shackles.obj + chain.obj through its ethereal
@@ -22,22 +39,125 @@ public final class TCCrimsonClient {
     private static final ResourceLocation CRIMSON_PALADIN = ThaumaturgicConcilium.id("textures/entity/crimson_paladin.png");
     private static final ResourceLocation CRIMSON_ARCHER = ThaumaturgicConcilium.id("textures/entity/crimson_archer.png");
     private static final ResourceLocation CULTIST = ResourceLocation.fromNamespaceAndPath("thaumaturge", "textures/entity/cultist.png");
+    /** Stand-in sheets (recoloured cultist sheets) until the art round. */
+    private static final ResourceLocation CRIMSON_STANDARD_BEARER = ThaumaturgicConcilium.id("textures/entity/crimson_standard_bearer.png");
+    private static final ResourceLocation CRIMSON_RITUALIST = ThaumaturgicConcilium.id("textures/entity/crimson_ritualist.png");
+    private static final ResourceLocation CRIMSON_HEXER = ThaumaturgicConcilium.id("textures/entity/crimson_hexer.png");
+    private static final ResourceLocation HEXER_EYES = ThaumaturgicConcilium.id("textures/entity/crimson_hexer_eyes.png");
+    private static final ResourceLocation CRIMSON_SUMMONER = ThaumaturgicConcilium.id("textures/entity/crimson_summoner.png");
 
     private TCCrimsonClient() {
     }
 
     public static void init(IEventBus modBus) {
         modBus.addListener(TCCrimsonClient::renderers);
+        modBus.addListener(TCCrimsonClient::layers);
+        modBus.addListener(TCCrimsonClient::reloads);
+        modBus.addListener(TCCrimsonClient::glowLayers);
+        CrimsonTopHatModel.register(modBus);
         NeoForge.EVENT_BUS.addListener(TCCrimsonClient::hideChainedHands);
+        modBus.addListener(TCCrimsonClient::shieldProperties);
+        TCCrimson.CAST_HANDLER = payload -> {
+            var level = Minecraft.getInstance().level;
+            if (level != null && level.getEntity(payload.caster()) instanceof CrimsonBulwark b) {
+                b.landCast(payload.targets());
+            }
+        };
     }
 
     private static void renderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(TCCrimson.PARANOID_WARRIOR.get(), c -> new CrimsonHumanoidRenderer<>(c, PARANOID_WARRIOR, 0.5F));
         event.registerEntityRenderer(TCCrimson.CRIMSON_PALADIN.get(), c -> new CrimsonHumanoidRenderer<>(c, CRIMSON_PALADIN, 0.5F));
-        event.registerEntityRenderer(TCCrimson.CRIMSON_ARCHER.get(), c -> new CrimsonHumanoidRenderer<>(c, CRIMSON_ARCHER, 0.5F));
+        event.registerEntityRenderer(TCCrimson.CRIMSON_ARCHER.get(), c -> new CrimsonHumanoidRenderer<>(c, CRIMSON_ARCHER, 0.5F, (e, m) -> {
+            // the bow is in use (synced) while the archer draws, so both arms pull it back; a data pack crossbow is held aimed
+            if (e.isUsingItem() && e.getUseItem().getItem() instanceof BowItem) {
+                if (e.getMainArm() == HumanoidArm.RIGHT) {
+                    m.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+                } else {
+                    m.leftArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+                }
+            } else if (e.getMainHandItem().getItem() instanceof CrossbowItem) {
+                m.rightArmPose = HumanoidModel.ArmPose.CROSSBOW_HOLD;
+            }
+        }));
         event.registerEntityRenderer(TCCrimson.CRIMSON_RANGER.get(), c -> new CrimsonHumanoidRenderer<>(c, CULTIST, 0.5F));
+        // The Standard-Bearer wears the Paladin's gear and holds its own raised standard (not the banner item).
+        event.registerEntityRenderer(TCCrimson.CRIMSON_STANDARD_BEARER.get(), c -> new CrimsonHumanoidRenderer<CrimsonStandardBearer>(c,
+                CRIMSON_STANDARD_BEARER, 0.5F, (e, m) -> m.crouching = e.isBannerDown())
+                .holdPose(CultStandardLayer::holdPose).withoutHeldItems()
+                .with(r -> new CultStandardLayer<>(r, c.getModelSet())));
+        event.registerEntityRenderer(TCCrimson.CRIMSON_HOUND.get(), CrimsonHoundRenderer::new);
+        // Ritualist / Hexer: the cult robe reskinned (textures/models/armor/<mob>/), bone and black; the Hexer's eyes glow.
+        event.registerEntityRenderer(TCCrimson.CRIMSON_RITUALIST.get(), c -> new CrimsonHumanoidRenderer<>(c, CRIMSON_RITUALIST, 0.5F,
+                (e, m) -> {
+                }, "crimson_ritualist"));
+        event.registerEntityRenderer(TCCrimson.CRIMSON_HEXER.get(), c -> new CrimsonHumanoidRenderer<CrimsonHexer>(c, CRIMSON_HEXER, 0.5F, (e, m) -> {
+            if (e.isCasting()) {
+                m.rightArmPose = HumanoidModel.ArmPose.THROW_SPEAR;
+            }
+        }, "crimson_hexer").with(r -> new HoodEyesLayer<>(r, c.getModelSet(), HEXER_EYES)));
+        // Summoner: a black-violet body under modelled vestments (SummonerVestmentLayer), right hand raised with a spirit flame (VeilFlame).
+        event.registerEntityRenderer(TCCrimson.CRIMSON_SUMMONER.get(), c -> new CrimsonHumanoidRenderer<CrimsonSummoner>(c, CRIMSON_SUMMONER, 0.5F)
+                .holdPose(SummonerVestmentLayer::holdPose).withoutHeldItems()
+                .with(r -> new SummonerVestmentLayer<>(r, c.getModelSet())));
+        // High Priest: the Praetor's plates over our vestments, a spirit flame on each hand; both arms rise while it chants.
+        event.registerEntityRenderer(TCCrimson.CRIMSON_HIGH_PRIEST.get(), c -> new CrimsonHumanoidRenderer<CrimsonHighPriest>(c, CRIMSON_SUMMONER, 0.5F,
+                        (e, m) -> {
+                        })
+                .holdPose((e, m) -> PraetorVestmentLayer.holdPose(e, m)).withoutHeldItems()
+                .with(r -> new PraetorVestmentLayer<>(r, c.getModelSet())));
+        // Bulwark: Knight plates over our vestments, shield drawn by the held-item layer; the shield arm guards while raised,
+        // and the empty main hand rises with a red flame while it casts.
+        event.registerEntityRenderer(TCCrimson.CRIMSON_BULWARK.get(), c -> new CrimsonHumanoidRenderer<CrimsonBulwark>(c, CRIMSON_SUMMONER, 0.5F,
+                        (e, m) -> {
+                            if (e.isShieldRaised()) {
+                                if (e.getMainArm() == HumanoidArm.RIGHT) {
+                                    m.leftArmPose = HumanoidModel.ArmPose.BLOCK;
+                                } else {
+                                    m.rightArmPose = HumanoidModel.ArmPose.BLOCK;
+                                }
+                            }
+                        })
+                .holdPose((e, m) -> KnightVestmentLayer.castPose(e, m))
+                .with(r -> new KnightVestmentLayer<>(r, c.getModelSet())));
+        event.registerEntityRenderer(TCCrimson.CRIMSON_SHADE.get(), CrimsonShadeRenderer::new);
         event.registerEntityRenderer(TCCrimson.ETHEREAL_SHACKLES.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(TCCrimson.CRIMSON_ORB.get(), GlowingOrbRenderer::new);
+    }
+
+    /** The empowered red glow ({@link EmpoweredGlowLayer}) goes on every living renderer. */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void glowLayers(EntityRenderersEvent.AddLayers event) {
+        for (EntityType<?> type : event.getEntityTypes()) {
+            Object renderer = event.getRenderer((EntityType) type);
+            if (renderer instanceof LivingEntityRenderer living) {
+                living.addLayer(new EmpoweredGlowLayer(living));
+            }
+        }
+    }
+
+    /** The crimson shields' held model switches to its raised pose while used, like the vanilla shield. */
+    private static void shieldProperties(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            for (var shield : java.util.List.of(TCCrimson.CRIMSON_CULT_SHIELD, TCCrimson.CRIMSON_TOWER_SHIELD)) {
+                ItemProperties.register(shield.get(), ThaumaturgicConcilium.id("blocking"),
+                        (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F);
+            }
+        });
+    }
+
+    private static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(CrimsonHoundModel.LAYER, CrimsonHoundModel::createLayer);
+        event.registerLayerDefinition(CultStandardLayer.LAYER, CultStandardLayer::createLayer);
+        event.registerLayerDefinition(HoodEyesLayer.LAYER, HoodEyesLayer::createLayer);
+        event.registerLayerDefinition(SummonerVestmentLayer.LAYER, SummonerVestmentLayer::createLayer);
+        event.registerLayerDefinition(PraetorVestmentLayer.LAYER, PraetorVestmentLayer::createLayer);
+        event.registerLayerDefinition(KnightVestmentLayer.LAYER, KnightVestmentLayer::createLayer);
+        event.registerLayerDefinition(CrimsonShadeModel.LAYER, CrimsonShadeModel::createLayer);
+    }
+
+    private static void reloads(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) manager -> CultArmorLayer.clearCache());
     }
 
     private static void hideChainedHands(RenderHandEvent event) {

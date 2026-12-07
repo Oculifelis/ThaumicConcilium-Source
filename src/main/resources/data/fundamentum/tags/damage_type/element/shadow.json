@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "thaumaturgicconcilium:shadowbeam",
+    "thaumaturgicconcilium:crimson_rite",
+    "thaumaturgicconcilium:void_touch",
+    "thaumaturgicconcilium:shade_touch"
+  ]
+}

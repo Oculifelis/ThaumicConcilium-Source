@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.entity;
 
+import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
@@ -68,6 +69,12 @@ public class ShardPowderEntity extends Entity {
         entityData.set(ASPECT, aspect.location().toString());
         casterId = caster == null ? null : caster.getUUID();
         age = startAge;
+    }
+
+    /** A powder mote makes no step sounds or vibrations as it drifts (the original's canTriggerWalking was false). */
+    @Override
+    protected Entity.MovementEmission getMovementEmission() {
+        return Entity.MovementEmission.NONE;
     }
 
     @Override
@@ -174,7 +181,7 @@ public class ShardPowderEntity extends Entity {
             }
             case "ordo" -> nearestLiving(1.5).ifPresent(l -> {
                 double dmg = l.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? l.getAttributeValue(Attributes.ATTACK_DAMAGE) : 1;
-                l.hurt(server.damageSources().magic(), (float) dmg);
+                l.hurt(TCDamage.source(server, TCDamage.THAUMATURGY, this, null), (float) dmg);
             });
             case "perditio" -> nearestLiving(1.5).ifPresent(l -> l.addEffect(new MobEffectInstance(MobEffects.WITHER, 90, 50)));
             case "ira" -> nearestLiving(1.5).ifPresent(l -> {

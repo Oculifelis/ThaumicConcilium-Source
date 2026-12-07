@@ -1,0 +1,44 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturgicconcilium:rubus",
+      "amount": 20
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 10
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 10
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:wand_rod_silverwood"
+  },
+  "components": [
+    {
+      "item": "thaumaturgicconcilium:crimson_cloth"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturge:curio_rites"
+    },
+    {
+      "item": "thaumaturge:salis_mundus"
+    },
+    {
+      "item": "thaumaturgicconcilium:crimson_cloth"
+    }
+  ],
+  "instability": 6,
+  "research": {
+    "entry": "thaumaturgicconcilium:crimson_cult_core"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:wand_rod_crimson_cult"
+  }
+}

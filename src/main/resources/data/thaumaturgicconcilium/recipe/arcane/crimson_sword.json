@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "E": {
+      "item": "minecraft:spider_eye"
+    },
+    "P": {
+      "item": "thaumaturgicconcilium:crimson_plate"
+    },
+    "I": {
+      "item": "minecraft:iron_sword"
+    }
+  },
+  "pattern": [
+    "EPE",
+    "EIE",
+    "EPE"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:basic_crimson_weaponry",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_sword"
+  },
+  "vis": 50
+}

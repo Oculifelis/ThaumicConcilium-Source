@@ -1,0 +1,53 @@
+{
+  "type": "thaumaturge:infusion",
+  "aspects": [
+    {
+      "aspect": "thaumaturge:victus",
+      "amount": 60
+    },
+    {
+      "aspect": "thaumaturge:ordo",
+      "amount": 30
+    },
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 60
+    }
+  ],
+  "catalyst": {
+    "item": "thaumaturge:ring_fancy"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:rare_earth"
+    },
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:victus"
+        }
+      }
+    },
+    {
+      "item": "minecraft:milk_bucket"
+    },
+    {
+      "type": "neoforge:components",
+      "items": "thaumaturge:essentia_crystal",
+      "components": {
+        "thaumaturge:crystal_aspect": {
+          "aspect": "thaumaturge:herba"
+        }
+      }
+    }
+  ],
+  "instability": 5,
+  "research": {
+    "entry": "thaumaturgicconcilium:verdant_bands"
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:verdant_band"
+  }
+}

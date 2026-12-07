@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "thaumaturgicconcilium:item/staff_rod_crimson_cult"
+  }
+}

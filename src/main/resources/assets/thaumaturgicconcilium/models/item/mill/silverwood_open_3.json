@@ -1,0 +1,15 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "thaumaturgicconcilium:item/mill/open_3",
+    "textures": {
+      "mill": "thaumaturgicconcilium:item/mill/silverwood",
+      "particle": "thaumaturgicconcilium:item/silverwood_shard_mill"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "thaumaturgicconcilium:item/mill/silverwood_open_0"
+    }
+  }
+}

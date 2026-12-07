@@ -1,0 +1,26 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "S": {
+      "item": "thaumaturge:stone_ancient"
+    },
+    "B": {
+      "item": "minecraft:book"
+    }
+  },
+  "pattern": [
+    "SBS",
+    "SBS",
+    "SBS"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:ancient_stone",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturge:stone_ancient_glyphed",
+    "count": 6
+  },
+  "vis": 15
+}

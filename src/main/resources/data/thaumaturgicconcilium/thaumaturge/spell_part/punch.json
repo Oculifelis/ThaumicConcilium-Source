@@ -1,0 +1,22 @@
+{
+  "aspect": "thaumaturge:humanus",
+  "behavior": {
+    "type": "thaumaturgicconcilium:punch"
+  },
+  "color": 16357381,
+  "complexity": 1,
+  "fx": "thaumaturge:gust",
+  "icon": "thaumaturgicconcilium:textures/foci/punch.png",
+  "research": {
+    "entry": "thaumaturgicconcilium:focus_punch"
+  },
+  "settings": [
+    {
+      "key": "knockback",
+      "min": 1,
+      "max": 5,
+      "default": 1,
+      "complexity": 3.0
+    }
+  ]
+}

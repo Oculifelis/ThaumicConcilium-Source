@@ -1,0 +1,20 @@
+{
+  "type": "thaumaturge:arcane_workbench_shapeless",
+  "crystals": [],
+  "ingredients": [
+    {
+      "tag": "thaumaturge:scribing_tools"
+    },
+    {
+      "item": "thaumaturge:vis_resonator"
+    }
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:technomancer_scribing_tools",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:technomancer_scribing_tools"
+  },
+  "vis": 25
+}

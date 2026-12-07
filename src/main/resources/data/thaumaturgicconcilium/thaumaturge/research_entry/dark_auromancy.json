@@ -1,0 +1,41 @@
+{
+  "category": "thaumaturgicconcilium:concilium",
+  "name": "research.thaumaturgicconcilium.dark_auromancy.title",
+  "parents": [
+    "thaumaturgicconcilium:crimson_heraldry",
+    "thaumaturge:focus_elemental"
+  ],
+  "column": 1,
+  "row": -8,
+  "icons": [
+    "thaumaturgicconcilium:embellished_crimson_fabric"
+  ],
+  "stages": [
+    {
+      "text": "research.thaumaturgicconcilium.dark_auromancy.stage_0"
+    },
+    {
+      "text": "research.thaumaturgicconcilium.dark_auromancy.stage_1",
+      "warp": 1
+    }
+  ],
+  "note_aspects": [
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:aversio",
+      "amount": 3
+    },
+    {
+      "aspect": "thaumaturge:tenebrae",
+      "amount": 2
+    }
+  ],
+  "complexity": 2,
+  "meta": [
+    "round",
+    "hidden"
+  ]
+}
