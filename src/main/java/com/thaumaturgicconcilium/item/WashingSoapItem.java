@@ -95,7 +95,9 @@ public class WashingSoapItem extends Item {
         } else if (player instanceof ServerPlayer serverPlayer) {
             wash(serverPlayer, stats);
         }
-        stack.shrink(1);
+        if (!player.hasInfiniteMaterials()) {
+            stack.shrink(1);
+        }
     }
 
     // ---------------------------------------------------------------- the wash (server)

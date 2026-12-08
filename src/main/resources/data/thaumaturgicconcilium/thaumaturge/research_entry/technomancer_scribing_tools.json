@@ -29,7 +29,9 @@
     {
       "text": "research.thaumaturgicconcilium.technomancer_scribing_tools.stage_1",
       "recipes": [
-        "thaumaturgicconcilium:arcane/technomancer_scribing_tools"
+        "thaumaturgicconcilium:arcane/technomancer_scribing_tools",
+        "thaumaturgicconcilium:arcane/knowledge_scribing_tools",
+        "thaumaturgicconcilium:arcane/sanitation_scribing_tools"
       ]
     }
   ],

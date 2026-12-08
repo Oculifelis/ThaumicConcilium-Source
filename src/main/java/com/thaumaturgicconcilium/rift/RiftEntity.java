@@ -528,7 +528,7 @@ public class RiftEntity extends Entity implements ChargedWispTarget, ConductorTa
 
     /** Crimson Rites from a Pontifex researcher opens a boss portal; Primordial Life from a Peeler researcher, the Peeler. */
     private void offering(ServerLevel server, ItemEntity item) {
-        if (!(item.getOwner() instanceof Player thrower)) {
+        if (state() != STATE_NONE || !(item.getOwner() instanceof Player thrower)) {
             return;
         }
         ItemStack stack = item.getItem();
@@ -540,7 +540,12 @@ public class RiftEntity extends Entity implements ChargedWispTarget, ConductorTa
             outcome = STATE_PEELER;
         }
         if (outcome != STATE_NONE) {
-            item.discard();
+            stack.shrink(1);
+            if (stack.isEmpty()) {
+                item.discard();
+            } else {
+                item.setItem(stack);
+            }
             entityData.set(INTERDIMENSIONAL, true);
             entityData.set(STATE, outcome);
             setCollapsing(-1);
@@ -554,7 +559,7 @@ public class RiftEntity extends Entity implements ChargedWispTarget, ConductorTa
     /** TC4: a Charged Wisp from a Brightest One researcher turns a chained rift toward the Brightest One. */
     @Override
     public boolean onChargedWisp(ChargedWispEntity wisp) {
-        if (!chained() || !(level() instanceof ServerLevel server)) {
+        if (!chained() || state() != STATE_NONE || !(level() instanceof ServerLevel server)) {
             return false;
         }
         Optional<UUID> caster = wisp.caster();

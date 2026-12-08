@@ -1,13 +1,19 @@
 package com.thaumaturgicconcilium.cult.compat;
 
 import com.leclowndu93150.thaumaturge.api.wands.WandCap;
+import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import com.thaumaturgicconcilium.cult.CultContent;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -42,6 +48,14 @@ public final class GauntletCaps {
         CAPS.register(modBus);
         ITEMS.register(modBus);
         modBus.addListener(GauntletCaps::tab);
+        modBus.addListener(GauntletCaps::packs);
+    }
+
+    private static void packs(AddPackFindersEvent event) {
+        if (event.getPackType() == PackType.CLIENT_RESOURCES) {
+            event.addPackFinders(ThaumaturgicConcilium.id("resourcepacks/casters_gauntlet_compat"), PackType.CLIENT_RESOURCES,
+                    Component.literal("Thaumaturgic Concilium: Caster's Gauntlet"), PackSource.BUILT_IN, true, Pack.Position.TOP);
+        }
     }
 
     private static void tab(BuildCreativeModeTabContentsEvent event) {

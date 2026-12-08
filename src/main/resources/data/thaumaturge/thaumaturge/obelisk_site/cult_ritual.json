@@ -1,0 +1,60 @@
+{
+  "awakening": {
+    "entity": "thaumaturge:eldritch_guardian",
+    "interval": 200,
+    "radius": 32
+  },
+  "behavior": {
+    "type": "thaumaturge:cult_ritual",
+    "activation_range": 24,
+    "guards": [
+      {
+        "data": "thaumaturge:cultist_knight",
+        "weight": 6
+      },
+      {
+        "data": "thaumaturge:cultist_cleric",
+        "weight": 2
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_ranger",
+        "weight": 2
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_standard_bearer",
+        "weight": 1
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_ritualist",
+        "weight": 1
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_hexer",
+        "weight": 1
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_summoner",
+        "weight": 1
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_high_priest",
+        "weight": 1
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_bulwark",
+        "weight": 1
+      }
+    ],
+    "max_guards": 8,
+    "reinforcements": 6,
+    "ritualists": 4
+  },
+  "labyrinths": [
+    {
+      "data": "thaumaturge:eldritch",
+      "weight": 1
+    }
+  ],
+  "processors": "thaumaturge:obelisk/weathering",
+  "template": "thaumaturge:obelisk/site_cult"
+}

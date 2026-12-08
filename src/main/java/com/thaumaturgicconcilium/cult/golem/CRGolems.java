@@ -21,7 +21,7 @@ public final class CRGolems {
 
     /** Crimson plate: 22 health, 9 armour, 3 damage; light and fireproof. */
     public static final DeferredHolder<GolemMaterial, GolemMaterial> CULT_PLATE = MATERIALS.register("cult_plate",
-            () -> new GolemMaterial(List.of(CultContent.id("golem_mat_cult_plate")),
+            () -> new GolemMaterial(List.of(CultContent.id("golem_mat_flesh")),
                     CultContent.id("textures/block/golem_crimson_plate.png"), 4342338, 22, 9, 3,
                     () -> new ItemStack(CRRegistry.CRIMSON_PLATE.get()), () -> new ItemStack(TTItems.MECHANISM_SIMPLE.get()),
                     List.of(TTGolemTraits.LIGHT, TTGolemTraits.FIREPROOF)));
@@ -33,7 +33,7 @@ public final class CRGolems {
                     List.of(TTGolemTraits.REPAIR)));
     /** Magic tallow: 14 health, 4 armour, 3 damage; no traits. */
     public static final DeferredHolder<GolemMaterial, GolemMaterial> TALLOW = MATERIALS.register("tallow",
-            () -> new GolemMaterial(List.of(CultContent.id("golem_mat_tallow")),
+            () -> new GolemMaterial(List.of(CultContent.id("golem_mat_flesh")),
                     net.minecraft.resources.ResourceLocation.parse("thaumaturge:textures/block/tallow_block.png"), 12823156, 14, 4, 3,
                     () -> new ItemStack(TTBlocks.TALLOW_BLOCK.get()), () -> new ItemStack(TTItems.MECHANISM_SIMPLE.get()),
                     List.of()));

@@ -162,9 +162,9 @@ public class LithographerBlockEntity extends BlockEntity implements MenuProvider
         }
         Vec3 bedAt = Vec3.atCenterOf(p.below());
         ServerPlayer sleeper = server.getEntitiesOfClass(ServerPlayer.class, new AABB(bedAt, bedAt).inflate(2.0),
-                pl -> pl.position().distanceTo(bedAt) <= 2.0).stream().min((a, b) -> Double.compare(a.distanceToSqr(bedAt), b.distanceToSqr(bedAt)))
+                pl -> pl.isSleeping() && pl.position().distanceTo(bedAt) <= 2.0).stream().min((a, b) -> Double.compare(a.distanceToSqr(bedAt), b.distanceToSqr(bedAt)))
                 .orElse(null);
-        if (sleeper == null || !sleeper.isSleeping()) {
+        if (sleeper == null) {
             return;
         }
         List<RiftData.Target> targets = new ArrayList<>();

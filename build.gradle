@@ -141,10 +141,10 @@ tasks.withType(JavaCompile).configureEach {
 // LGPL-3.0-or-later: the licence text, the GPL it builds on and the credits ship in the jar's META-INF, the CC0 text in
 // META-INF/licenses
 tasks.named('jar') {
-    from([file('../LICENSE'), file('../COPYING'), file('../CREDITS.md')]) {
+    from([file('LICENSE'), file('COPYING'), file('CREDITS.md')]) {
         into 'META-INF'
     }
-    from('../licenses') {
+    from('licenses') {
         into 'META-INF/licenses'
     }
 }

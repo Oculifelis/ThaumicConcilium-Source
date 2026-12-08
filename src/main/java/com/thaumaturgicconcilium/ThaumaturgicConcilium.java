@@ -29,6 +29,7 @@ public final class ThaumaturgicConcilium {
         com.thaumaturgicconcilium.compat.CompatB.register(modBus);
         com.thaumaturgicconcilium.cult.CultContent.init(modBus);  // the cult content, with its Caster's Gauntlet hooks
         TCEvents.register();
+        ResearchJoins.register();
         SelfTest.register();
         if (dist == Dist.CLIENT) {
             com.thaumaturgicconcilium.client.TCClient.init(modBus);

@@ -44,7 +44,7 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 /**
  * Checks the two washing soaps on a fake player: each wash outcome with the roll forced to hit or miss, the chance sums,
  * the scrub timing (letting go at the threshold does nothing, holding on ends the use one tick past it and washes once),
- * stack use, and that the recipes, research entries and aspects load as written. Runs in one server tick at a spot
+ * stack use, and that the recipes, research entries and aspects load as generated. Runs in one server tick at a spot
  * high above the world spawn, which it leaves as it found it.
  */
 public final class SoapSelfTest {
@@ -246,8 +246,8 @@ public final class SoapSelfTest {
         recipe("sanitizing_soap_alpha", "thaumaturge:sanity_soap", Map.of(TTAspects.VICTUS, 16, TTAspects.ORDO, 32));
         recipe("sanitizing_soap_beta", NS + ":sanitizing_soap_alpha",
                 Map.of(TTAspects.ALIENIS, 16, TTAspects.PERMUTATIO, 32, TTAspects.VICTUS, 32));
+        // both soaps share one research entry (joined in 0.8.2)
         research("sanitizing_soap_alpha", "thaumaturge:sane_soap", List.of(TTAspects.VICTUS, TTAspects.ORDO));
-        research("sanitizing_soap_beta", NS + ":sanitizing_soap_alpha", List.of(TTAspects.ALIENIS, TTAspects.PERMUTATIO, TTAspects.VICTUS));
         // Thaumaturge builds the shared index on a server tick after start, later than this test, so build it here
         com.leclowndu93150.thaumaturge.api.aspect.IAspectIndex index = AspectIndexAccess.index();
         if (index == null || AspectIndexAccess.of(TCRegistry.SANITIZING_SOAP_ALPHA.get()).isEmpty()) {
@@ -272,7 +272,7 @@ public final class SoapSelfTest {
         boolean catOk = r.catalyst().test(new ItemStack(cat));
         boolean essOk = r.aspects().size() == essentia.size()
                 && essentia.entrySet().stream().allMatch(e -> r.aspects().amountOf(e.getKey(), level.registryAccess()) == e.getValue());
-        boolean gateOk = r.researchGate().map(g -> g.entry().equals(ResourceLocation.fromNamespaceAndPath(NS, id))).orElse(false);
+        boolean gateOk = r.researchGate().map(g -> g.entry().equals(ResourceLocation.fromNamespaceAndPath(NS, "sanitizing_soap_alpha"))).orElse(false);
         ItemStack out = r.getResultItem(level.registryAccess());
         boolean outOk = out.getItem() == BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(NS, id))
                 && out.getCount() == 1;
@@ -296,7 +296,8 @@ public final class SoapSelfTest {
         if (stageOk) {
             List<KnowledgeReward> need = stages.get(0).requiredKnowledge();
             stageOk = need.size() == 1 && need.get(0).amount() == 1 && need.get(0).category().is(ResourceLocation.parse("thaumaturge:alchemy"))
-                    && stages.get(1).recipes().equals(List.of(ResourceLocation.fromNamespaceAndPath(NS, "crucible/" + id)));
+                    && stages.get(1).recipes().equals(List.of(ResourceLocation.fromNamespaceAndPath(NS, "crucible/sanitizing_soap_alpha"),
+                            ResourceLocation.fromNamespaceAndPath(NS, "crucible/sanitizing_soap_beta")));
         }
         boolean noteOk = e.noteAspects().size() == notes.size()
                 && notes.stream().allMatch(a -> e.noteAspects().amountOf(a, level.registryAccess()) == 1);

@@ -22,6 +22,7 @@ public final class WitcheryCompat {
     public static void register(IEventBus modBus) {
         WitcheryMobs.register(modBus);
         WitcherySpells.register(modBus);
+        ImpPact.register(modBus);
         modBus.addListener((DataPackRegistryEvent.NewRegistry e) -> e.dataPackRegistry(BurnedWitchBrew.REGISTRY_KEY, BurnedWitchBrew.CODEC));
         modBus.addListener(WitcheryCompat::packs);
     }
