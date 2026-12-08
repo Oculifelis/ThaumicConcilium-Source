@@ -50,7 +50,7 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
     public static final MapCodec<VisConductorEffect> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             Codec.BOOL.optionalFieldOf("wisp_launcher", false).forGetter(e -> e.wispLauncher),
             Codec.BOOL.optionalFieldOf("dematerialization", false).forGetter(e -> e.dematerialize),
-            Codec.DOUBLE.optionalFieldOf("reach", 8.0).forGetter(e -> e.reach),
+            Codec.DOUBLE.optionalFieldOf("reach", 10.0).forGetter(e -> e.reach),
             Codec.INT.optionalFieldOf("drain", 1).forGetter(e -> e.drain),
             Codec.FLOAT.optionalFieldOf("drain_per_potency", 1.0F).forGetter(e -> e.drainPerPotency),
             Codec.INT.optionalFieldOf("step_ticks", 3).forGetter(e -> e.stepTicks),
@@ -160,8 +160,10 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
         }
         ConductorLock.State state = lock.get();
         Optional<DestabilizedCrystalBlockEntity> found = crystal(level, state.crystal());
-        if (found.isEmpty() || player.distanceToSqr(Vec3.atCenterOf(state.crystal())) > reach * reach
+        double holdReach = Math.max(reach, bindReach);
+        if (found.isEmpty() || player.distanceToSqr(Vec3.atCenterOf(state.crystal())) > holdReach * holdReach
                 || !found.get().aspect().map(a -> a.equals(state.aspect())).orElse(false)) {
+            ConductorLock.clear(player);
             player.stopUsingItem();
             return;
         }

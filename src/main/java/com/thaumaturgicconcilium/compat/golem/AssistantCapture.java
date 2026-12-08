@@ -48,7 +48,7 @@ public final class AssistantCapture {
             return;
         }
         Long since = ASSISTING.get(attacker.getUUID());
-        if (since == null || level.getGameTime() - since > ASSIST_TICKS) {
+        if (since == null || since > level.getGameTime() || level.getGameTime() - since > ASSIST_TICKS) {
             return;
         }
         if (event.getAmount() < target.getHealth() || !AssistantBehavior.quarry(target)) {

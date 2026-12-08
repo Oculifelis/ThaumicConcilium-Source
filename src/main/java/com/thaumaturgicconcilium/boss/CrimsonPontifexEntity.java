@@ -83,6 +83,7 @@ public class CrimsonPontifexEntity extends EntityThaumaturgeBoss implements Warp
     private int cultists;
     private boolean continuousAttack;
     private @Nullable LivingEntity targeted;
+    private @Nullable ServerPlayer enslaved;
 
     public CrimsonPontifexEntity(EntityType<? extends CrimsonPontifexEntity> type, Level level) {
         super(type, level);
@@ -184,10 +185,15 @@ public class CrimsonPontifexEntity extends EntityThaumaturgeBoss implements Warp
                 aggroCooldown = 50;
             }
         }
+        if (enslaved != null && (enslaved != targeted || !enslaved.isAlive() || enslaved.isRemoved())) {
+            releaseEnslaved();
+        }
         if (targeted == null || targeted.distanceToSqr(this) >= ATTACK_RANGE * ATTACK_RANGE) {
+            releaseEnslaved();
             return;
         }
         if (!hasLineOfSight(targeted)) {
+            releaseEnslaved();
             if (attackCounter > 0) {
                 attackCounter--;
             }
@@ -195,10 +201,7 @@ public class CrimsonPontifexEntity extends EntityThaumaturgeBoss implements Warp
         }
         attackCounter++;
         if (attackCounter > 10 && continuousAttack) {
-            if (targeted instanceof ServerPlayer player) {
-                PacketDistributor.sendToPlayer(player, new EnslavePayload(false));
-            }
-            continuousAttack = false;
+            releaseEnslaved();
         }
         if (attackCounter == 20) {
             if (targeted instanceof ServerPlayer player) {
@@ -206,6 +209,28 @@ public class CrimsonPontifexEntity extends EntityThaumaturgeBoss implements Warp
             }
             attackCounter = -20 + random.nextInt(20);
         }
+    }
+
+    private void releaseEnslaved() {
+        if (enslaved != null) {
+            if (!enslaved.isRemoved()) {
+                PacketDistributor.sendToPlayer(enslaved, new EnslavePayload(false));
+            }
+            enslaved = null;
+        }
+        continuousAttack = false;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        releaseEnslaved();
+        super.die(source);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        releaseEnslaved();
+        super.remove(reason);
     }
 
     private void cast(ServerLevel level, ServerPlayer player) {
@@ -218,6 +243,10 @@ public class CrimsonPontifexEntity extends EntityThaumaturgeBoss implements Warp
                 }
             }
             case 1 -> {
+                if (enslaved != null && enslaved != player) {
+                    releaseEnslaved();
+                }
+                enslaved = player;
                 PacketDistributor.sendToPlayer(player, new EnslavePayload(true));
                 continuousAttack = true;
             }

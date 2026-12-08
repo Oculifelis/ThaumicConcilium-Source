@@ -1,0 +1,11 @@
+- Added the Crimson Cult from Sanguine Revelations as a full part of Concilium, with its research
+- Added the Crimson High Priest, who calls taint fumes and summons with a red hand flame
+- Added the Crimson Bulwark, who carries a shield and gives nearby cultists Strength with a red flame
+- Added the Crimson Cult Shield and the Crimson Tower Shield, a smithing upgrade of the shield
+- Added provoking to the Crimson Tower Shield, which turns Crimson cultists within 16 blocks on the player
+- Added the Crimson Duelist, Seer, Bloodletter and Crimson Raid when Thaumaturgic Bases is installed
+- Added Trosma Sláintíochta Soap and Alastor's Soap, stronger washes brewed from the Sanity Soap
+- Added a crimson background to the Concilium research tab
+- Changed all Concilium items to one creative tab
+- Changed Fundamentum to a required dependency
+- Fixed cultist drops not working on Minecraft 1.21.1

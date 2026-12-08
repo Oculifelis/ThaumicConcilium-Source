@@ -9,3 +9,5 @@ __pycache__/
 run_client.log
 libs/**/*.jar
 run_server_partners.log
+neoforge-1.21.1/libs/*.jar
+neoforge-1.21.1/libs/**/*.jar

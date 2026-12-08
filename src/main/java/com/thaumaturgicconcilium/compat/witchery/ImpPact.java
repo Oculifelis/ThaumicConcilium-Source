@@ -3,7 +3,6 @@ package com.thaumaturgicconcilium.compat.witchery;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
-import dev.sterner.witchery.core.api.event.ImpEvents;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +10,7 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.FileToIdConverter;
@@ -20,6 +20,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,6 +34,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
@@ -44,8 +46,10 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * default). While it lasts, mobs in {@link #HONOURS} do not take that player as a target; a Chort says so in chat at most
  * once a minute. A player who hurts one of those mobs breaks the pact with that mob only, and it may fight back.
  *
- * <p>Witchery's imp posts {@code ImpEvents.Interact} on the game bus from its server-side {@code mobInteract}, so no
- * mixin is needed. This class is only loaded behind the Witchery check in {@code CompatA}.
+ * <p>The offering is caught with NeoForge's entity interact event on the imp ({@link #IMP}), before the imp's own
+ * {@code mobInteract} runs, so no Witchery class is named here. Witchery 0.6 renamed its own imp event class and only
+ * posts it for players wearing its Devil's Tongue charm; this hook works the same on 0.5 and 0.6 and for every player.
+ * This class is only loaded behind the Witchery check in {@code CompatA}.
  */
 public final class ImpPact {
     public static final TagKey<Item> OFFERINGS = TagKey.create(Registries.ITEM, ThaumaturgicConcilium.id("imp_offerings"));
@@ -67,6 +71,9 @@ public final class ImpPact {
     private static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> CHAT_AT = ATTACHMENTS.register("imp_pact_chat",
             () -> AttachmentType.builder(() -> 0L).build());
 
+    /** Witchery's imp. */
+    static final Identifier IMP = Identifier.fromNamespaceAndPath("witchery", "imp");
+
     private static int duration = DEFAULT_DURATION;
 
     private ImpPact() {
@@ -74,7 +81,7 @@ public final class ImpPact {
 
     static void register(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
-        NeoForge.EVENT_BUS.addListener(ImpEvents.Interact.class, ImpPact::offer);
+        NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.EntityInteract.class, ImpPact::offer);
         NeoForge.EVENT_BUS.addListener(LivingChangeTargetEvent.class, ImpPact::spare);
         NeoForge.EVENT_BUS.addListener(LivingDamageEvent.Post.class, ImpPact::hurt);
         NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent e) -> e.addListener(ThaumaturgicConcilium.id("imp_pact"), new Listener()));
@@ -93,13 +100,17 @@ public final class ImpPact {
         return mob.getType().builtInRegistryHolder().is(HONOURS) && hasPact(player) && !mob.getData(BROKEN).contains(player.getUUID());
     }
 
-    private static void offer(ImpEvents.Interact event) {
-        Player player = event.getPlayer();
+    private static void offer(PlayerInteractEvent.EntityInteract event) {
+        Player player = event.getEntity();
         ItemStack stack = player.getItemInHand(event.getHand());
-        if (!(player.level() instanceof ServerLevel level) || !stack.is(OFFERINGS)) {
+        if (!(event.getTarget() instanceof Mob imp) || !IMP.equals(BuiltInRegistries.ENTITY_TYPE.getKey(imp.getType())) || !stack.is(OFFERINGS)) {
             return;
         }
-        Mob imp = event.getImp();
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.SUCCESS);
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
         stack.consume(1, player);
         player.setData(PACT_END, level.getGameTime() + duration);
         player.sendSystemMessage(Component.translatable("message.thaumaturgicconcilium.imp.pact", imp.getDisplayName())
@@ -111,7 +122,6 @@ public final class ImpPact {
                 mob.setTarget(null);
             }
         }
-        event.setCanceled(true);
     }
 
     private static void spare(LivingChangeTargetEvent event) {

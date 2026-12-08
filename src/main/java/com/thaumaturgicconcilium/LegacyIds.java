@@ -32,6 +32,19 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public final class LegacyIds {
     private LegacyIds() {}
 
+    /** Folded research id -> the entry it joined. Keep equal to JOINS in tools/join_research.py. */
+    static final java.util.Map<String, String> JOINED = java.util.Map.of(
+            "tainted_bracelet", "infernal_bracelet",
+            "warpwood_bracelet", "infernal_bracelet",
+            "witchwood_bracelet", "infernal_bracelet",
+            "blood_bracelet", "infernal_bracelet",
+            "knowledge_scribing_tools", "technomancer_scribing_tools",
+            "sanitation_scribing_tools", "technomancer_scribing_tools",
+            "sanitizing_soap_beta", "sanitizing_soap_alpha",
+            "silverwood_shard_mill", "shard_mill",
+            "golem_mat_tallow", "golem_mat_flesh",
+            "golem_mat_cult_plate", "golem_mat_flesh");
+
     static void register(IEventBus modBus) {
         modBus.addListener(EventPriority.LOWEST, LegacyIds::aliasRegistry);
         NeoForge.EVENT_BUS.addListener(LegacyIds::migrateKnowledge);
@@ -128,6 +141,20 @@ public final class LegacyIds {
                 }
             }
             if (knowledge.isResearchComplete(old) && knowledge instanceof PlayerKnowledge impl) {
+                impl.markComplete(now);
+            }
+            knowledge.removeResearch(old);
+            moved++;
+        }
+        // Research entries folded into one in 0.8.2 (tools/join_research.py): finishing any of them finishes the kept one.
+        for (java.util.Map.Entry<String, String> join : JOINED.entrySet()) {
+            Identifier old = ThaumaturgicConcilium.id(join.getKey());
+            if (!knowledge.researchList().contains(old)) {
+                continue;
+            }
+            Identifier now = ThaumaturgicConcilium.id(join.getValue());
+            if (knowledge.isResearchComplete(old) && !knowledge.isResearchComplete(now) && knowledge instanceof PlayerKnowledge impl) {
+                knowledge.addResearch(now);
                 impl.markComplete(now);
             }
             knowledge.removeResearch(old);

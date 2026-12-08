@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "thaumaturge:labyrinth/reward/crimson_portal"
+    }
+  ],
+  "table": "thaumaturgicconcilium:labyrinth/crimson_portal_relic"
+}

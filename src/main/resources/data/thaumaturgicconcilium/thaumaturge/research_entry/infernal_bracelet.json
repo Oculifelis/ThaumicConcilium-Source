@@ -32,7 +32,11 @@
       ],
       "warp": 1,
       "recipes": [
-        "thaumaturgicconcilium:infusion/casting_bracelet_infernal"
+        "thaumaturgicconcilium:infusion/casting_bracelet_infernal",
+        "thaumaturgicconcilium:infusion/casting_bracelet_tainted",
+        "thaumaturgicconcilium:infusion/casting_bracelet_warpwood",
+        "thaumaturgicconcilium:infusion/casting_bracelet_witchwood",
+        "thaumaturgicconcilium:infusion/casting_bracelet_blood"
       ]
     }
   ],

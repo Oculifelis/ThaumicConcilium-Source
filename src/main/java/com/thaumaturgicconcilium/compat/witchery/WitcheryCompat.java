@@ -13,7 +13,7 @@ import net.neoforged.neoforge.registries.DataPackRegistryEvent;
  * Witchery compat (TC4 {@code WitcheryIntegration} and the {@code TCWITCHERY} mobs): the Chort, Sloppy Alchemist and
  * Burned Witch with the witch's brew data, the crimson symbology spells, and a built-in data pack that is only added
  * with Witchery (resourcepacks_data/witchery): the Pontifex's kill hint for Crimson Spells and the mobs' scan aspects.
- * The imp deal ({@link ImpPact}) hooks Witchery's imp interaction event.
+ * The imp deal ({@link ImpPact}) catches offerings given to Witchery's imp.
  * Spawns, loot, research and the Burning Site are ordinary data with a {@code neoforge:mod_loaded} condition.
  */
 public final class WitcheryCompat {

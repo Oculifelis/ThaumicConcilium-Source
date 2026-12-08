@@ -1,8 +1,6 @@
 package com.thaumaturgicconcilium.compat.witchery;
 
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
-import dev.sterner.witchery.content.entity.ImpEntity;
-import dev.sterner.witchery.core.api.event.ImpEvents;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -18,11 +16,14 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
  * End-to-end check of the imp deal, run on the server thread by the dev client autotest when Witchery is loaded. It
- * posts Witchery's own {@code ImpEvents.Interact} for a real imp, then checks the offering, the pact, the mobs of the
+ * posts the entity interact event for a real Witchery imp, then checks the offering, the pact, the mobs of the
  * {@code honours_imp_pact} tag and a broken pact. Logs one {@code SELFTEST PASS} or {@code SELFTEST FAIL} line per check.
  */
 public final class ImpPactSelfTest {
@@ -47,21 +48,24 @@ public final class ImpPactSelfTest {
         return mob;
     }
 
+    /** Whether the mob may target the player: posts the target change event directly, so a fake player works too. */
     private static boolean targets(Mob mob, ServerPlayer player) {
-        mob.setTarget(null);
-        mob.setTarget(player);
-        boolean t = mob.getTarget() == player;
-        mob.setTarget(null);
-        return t;
+        LivingChangeTargetEvent e = CommonHooks.onLivingChangeTarget(mob, player, LivingChangeTargetEvent.LivingTargetType.MOB_TARGET);
+        return !e.isCanceled() && e.getNewAboutToBeSetTarget() == player;
     }
 
     public static void run(MinecraftServer server) {
-        List<Entity> spawned = new ArrayList<>();
         ServerPlayer player = server.getPlayerList().getPlayers().isEmpty() ? null : server.getPlayerList().getPlayers().get(0);
         if (player == null) {
             check("imp_pact", false, "no player");
             return;
         }
+        run(player);
+    }
+
+    /** The same checks for any server player (the dev server run passes a fake player). */
+    public static void run(ServerPlayer player) {
+        List<Entity> spawned = new ArrayList<>();
         ServerLevel level = player.level();
         GameType mode = player.gameMode.getGameModeForPlayer();
         ItemStack held = player.getMainHandItem().copy();
@@ -73,18 +77,18 @@ public final class ImpPactSelfTest {
             Mob chort = spawn(level, player, "thaumaturgicconcilium:chort", 2, spawned);
             Mob sloppy = spawn(level, player, "thaumaturgicconcilium:sloppy_alchemist", 4, spawned);
             Mob demon = spawn(level, player, "witchery:demon", 6, spawned);
-            if (!(imp instanceof ImpEntity impEntity) || chort == null || sloppy == null || demon == null) {
+            if (imp == null || chort == null || sloppy == null || demon == null) {
                 return;
             }
             check("imp_pact_no_pact_targets", targets(chort, player), "chort targets a player with no pact");
 
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
-            ImpEvents.Interact wrong = NeoForge.EVENT_BUS.post(new ImpEvents.Interact(impEntity, player, InteractionHand.MAIN_HAND));
+            PlayerInteractEvent.EntityInteract wrong = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, InteractionHand.MAIN_HAND, imp));
             check("imp_pact_ignores_non_offering", !wrong.isCanceled() && !ImpPact.hasPact(player)
                     && player.getMainHandItem().getCount() == 2, "dirt left " + player.getMainHandItem().getCount());
 
             player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GOLD_INGOT, 2));
-            ImpEvents.Interact deal = NeoForge.EVENT_BUS.post(new ImpEvents.Interact(impEntity, player, InteractionHand.MAIN_HAND));
+            PlayerInteractEvent.EntityInteract deal = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.EntityInteract(player, InteractionHand.MAIN_HAND, imp));
             long left = player.getData(ImpPact.PACT_END) - level.getGameTime();
             check("imp_pact_offering_taken", deal.isCanceled() && player.getMainHandItem().getCount() == 1 && ImpPact.hasPact(player)
                     && left == ImpPact.duration(), "gold left " + player.getMainHandItem().getCount() + ", pact ticks " + left);

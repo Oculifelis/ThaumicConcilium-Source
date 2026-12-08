@@ -2,8 +2,7 @@
   "category": "thaumaturgicconcilium:concilium",
   "name": "research.thaumaturgicconcilium.primordial_scribing_tools.title",
   "parents": [
-    "thaumaturgicconcilium:knowledge_scribing_tools",
-    "thaumaturgicconcilium:sanitation_scribing_tools",
+    "thaumaturgicconcilium:technomancer_scribing_tools",
     "thaumaturge:primordial_pearl"
   ],
   "column": -7,

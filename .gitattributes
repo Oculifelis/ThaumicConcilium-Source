@@ -1,0 +1,3 @@
+# The data generators in tools/ write LF; keep the checkout the same so a rerun leaves no diff.
+*.json text eol=lf
+*.mcmeta text eol=lf

@@ -101,10 +101,9 @@ public class VisCondenserBlockEntity extends BlockEntity {
                 Math.max(target.getX() + 0.6, c.getX() + 1.0), target.getY() + 0.3, Math.max(target.getZ() + 0.6, c.getZ() + 1.0));
         crystal.drain(blast);
         float damage = Mth.clamp(blast + 1 - power, 0, MAX_BLAST);
-        List<LivingEntity> hit = server.getEntitiesOfClass(LivingEntity.class, box);
+        List<LivingEntity> hit = server.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive);
         for (LivingEntity e : hit) {
-            e.hurtServer(server, TCDamage.source(server, TCDamage.VIS_DISCHARGE), damage);
-            if (e.isDeadOrDying()) {
+            if (e.hurtServer(server, TCDamage.source(server, TCDamage.VIS_DISCHARGE), damage) && e.isDeadOrDying()) {
                 dropEssence(server, e);
             }
         }

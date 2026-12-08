@@ -6,6 +6,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -17,6 +18,7 @@ public class AstralMonitorMenu extends AbstractContainerMenu {
     private final Player player;
     private final InteractionHand hand;
     private final int lockedSlot;
+    private boolean unsaved;
     private final SimpleContainer input = new SimpleContainer(1) {
         @Override
         public void setChanged() {
@@ -68,10 +70,44 @@ public class AstralMonitorMenu extends AbstractContainerMenu {
     }
 
     private void save() {
+        if (player.level().isClientSide()) {
+            return;
+        }
         ItemStack monitor = player.getItemInHand(hand);
-        if (monitor.getItem() instanceof AstralMonitorItem && !player.level().isClientSide()) {
+        if (monitor.getItem() instanceof AstralMonitorItem) {
             AstralMonitorItem.setInside(monitor, input.getItem(0));
             monitor.remove(TCRifts.ASTRAL_READINGS.get());
+            unsaved = false;
+        } else {
+            unsaved = true;
+        }
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ContainerInput inputType, Player p) {
+        if (inputType == ContainerInput.SWAP) {
+            if (button == lockedSlot || (hand == InteractionHand.OFF_HAND && button == 40)) {
+                return;
+            }
+            if (slotId >= 0 && slotId < slots.size() && lockedSlot >= 0) {
+                Slot slot = slots.get(slotId);
+                if (slot.container == p.getInventory() && slot.getContainerSlot() == lockedSlot) {
+                    return;
+                }
+            }
+        }
+        super.clicked(slotId, button, inputType, p);
+    }
+
+    @Override
+    public void removed(Player p) {
+        super.removed(p);
+        if (!p.level().isClientSide() && unsaved) {
+            ItemStack leftover = input.removeItemNoUpdate(0);
+            if (!leftover.isEmpty()) {
+                p.getInventory().placeItemBackInInventory(leftover);
+            }
+            unsaved = false;
         }
     }
 

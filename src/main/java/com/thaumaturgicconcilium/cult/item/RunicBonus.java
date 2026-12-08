@@ -24,7 +24,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -56,14 +56,14 @@ public record RunicBonus(Optional<MobEffectInstance> effect, float blast, int co
         private Events() {
         }
 
-        /** The hit that breaks the shield: runic charge (absorption) left, and the hit is at least that big. */
+        /** The hit that breaks the shield: runic charge (absorption) left, and the post-mitigation hit is at least that big. */
         @SubscribeEvent(priority = EventPriority.HIGH)
-        static void pierced(LivingIncomingDamageEvent event) {
+        static void pierced(LivingDamageEvent.Pre event) {
             if (!(event.getEntity() instanceof ServerPlayer player) || !(event.getSource().getEntity() instanceof LivingEntity)) {
                 return;
             }
             float shield = player.getAbsorptionAmount();
-            if (shield <= 0.0F || event.getAmount() < shield || RunicShielding.worn(player) <= 0) {
+            if (shield <= 0.0F || event.getNewDamage() < shield || RunicShielding.worn(player) <= 0) {
                 return;
             }
             ServerLevel level = player.level();

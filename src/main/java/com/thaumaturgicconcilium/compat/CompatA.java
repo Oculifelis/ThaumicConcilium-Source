@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.compat;
 
+import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import com.thaumaturgicconcilium.compat.arsmagica.ArsMagicaCompat;
 import com.thaumaturgicconcilium.compat.neovitae.NeoVitaeCompat;
 import com.thaumaturgicconcilium.compat.witchery.WitcheryCompat;
@@ -34,7 +35,12 @@ public final class CompatA {
 
     public static void register(IEventBus modBus) {
         if (loaded(WITCHERY)) {
-            WitcheryCompat.register(modBus);
+            // A Witchery build whose API moved logs and skips the compat instead of stopping the game.
+            try {
+                WitcheryCompat.register(modBus);
+            } catch (LinkageError ex) {
+                ThaumaturgicConcilium.LOG.error("Witchery compat skipped: this Witchery version is not supported", ex);
+            }
         }
         if (loaded(ARS_MAGICA)) {
             ArsMagicaCompat.register(modBus);
@@ -46,7 +52,11 @@ public final class CompatA {
 
     public static void initClient(IEventBus modBus) {
         if (loaded(WITCHERY)) {
-            WitcheryClient.init(modBus);
+            try {
+                WitcheryClient.init(modBus);
+            } catch (LinkageError ex) {
+                ThaumaturgicConcilium.LOG.error("Witchery client compat skipped: this Witchery version is not supported", ex);
+            }
         }
     }
 }

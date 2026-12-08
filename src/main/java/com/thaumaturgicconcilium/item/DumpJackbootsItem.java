@@ -3,6 +3,7 @@ package com.thaumaturgicconcilium.item;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -14,7 +15,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,6 +38,10 @@ public class DumpJackbootsItem extends Item {
         if (!(held.getItem() instanceof BlockItem blockItem)) {
             return;
         }
+        if (held.has(DataComponents.CONTAINER) || held.has(DataComponents.BLOCK_ENTITY_DATA)
+                || held.has(DataComponents.BUNDLE_CONTENTS) || blockItem.getBlock() instanceof EntityBlock) {
+            return;
+        }
         BlockPos below = player.blockPosition().below();
         if (!level.getBlockState(below).canBeReplaced()) {
             below = player.blockPosition();
@@ -43,7 +50,8 @@ public class DumpJackbootsItem extends Item {
             }
         }
         BlockState state = blockItem.getBlock().defaultBlockState();
-        if (!state.canSurvive(level, below) || !level.mayInteract(player, below)) {
+        if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART)
+                || !state.canSurvive(level, below) || !level.mayInteract(player, below)) {
             return;
         }
         level.setBlockAndUpdate(below, state);
