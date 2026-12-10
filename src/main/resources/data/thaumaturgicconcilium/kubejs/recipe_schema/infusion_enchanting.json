@@ -1,0 +1,54 @@
+{
+	"keys": [
+		{
+			"name": "enchantment",
+			"role": "output",
+			"type": "id"
+		},
+		{
+			"name": "catalyst",
+			"role": "input",
+			"type": "ingredient"
+		},
+		{
+			"name": "components",
+			"role": "input",
+			"type": {
+				"type": "list",
+				"component": "ingredient"
+			}
+		},
+		{
+			"name": "aspects",
+			"role": "input",
+			"type": "thaumaturgicconcilium:aspects"
+		},
+		{
+			"name": "instability",
+			"role": "other",
+			"type": "int",
+			"optional": 2
+		},
+		{
+			"name": "exclude_vis_gear",
+			"role": "other",
+			"type": "boolean",
+			"optional": false,
+			"function_names": ["excludeVisGear"]
+		},
+		{
+			"name": "research",
+			"role": "other",
+			"type": "thaumaturgicconcilium:research",
+			"default_optional": true
+		}
+	],
+	"constructors": [
+		{
+			"keys": ["enchantment", "catalyst", "components", "aspects"]
+		},
+		{
+			"keys": ["enchantment", "catalyst", "components", "aspects", "research"]
+		}
+	]
+}

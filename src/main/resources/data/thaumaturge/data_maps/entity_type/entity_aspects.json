@@ -628,6 +628,24 @@
           "amount": 5
         }
       ]
-    }
+    },
+    "thaumaturgicconcilium:crimson_alchemist": [
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:alkimia",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 4
+      }
+    ]
   }
 }

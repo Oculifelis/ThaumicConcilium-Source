@@ -110,7 +110,7 @@ final class SelfTest {
 
     /** Concilium's own cultists, each of which also drops the cult's cloth and plate (loot modifiers to cultist_materials). */
     static final String[] CULTISTS = {"crimson_paladin", "crimson_archer", "crimson_ranger", "crimson_standard_bearer",
-            "crimson_ritualist", "crimson_hexer", "crimson_summoner", "crimson_high_priest", "crimson_bulwark"};
+            "crimson_ritualist", "crimson_hexer", "crimson_summoner", "crimson_high_priest", "crimson_bulwark", "crimson_alchemist"};
 
     /**
      * Rolls each cultist's loot table (global loot modifiers included) 256 times as if a player killed it without looting:

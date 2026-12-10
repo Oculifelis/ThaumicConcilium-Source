@@ -1,0 +1,44 @@
+{
+	"keys": [
+		{
+			"name": "result",
+			"role": "output",
+			"type": "item_stack"
+		},
+		{
+			"name": "base",
+			"role": "input",
+			"type": "ingredient"
+		},
+		{
+			"name": "addition",
+			"role": "input",
+			"type": "ingredient",
+			"default_optional": true
+		},
+		{
+			"name": "template",
+			"role": "input",
+			"type": "ingredient",
+			"default_optional": true
+		},
+		{
+			"name": "research",
+			"role": "other",
+			"type": "thaumaturgicconcilium:research",
+			"default_optional": true
+		}
+	],
+	"unique": ["result"],
+	"constructors": [
+		{
+			"keys": ["result", "base", "addition"]
+		},
+		{
+			"keys": ["result", "base", "addition", "research"]
+		},
+		{
+			"keys": ["result", "template", "base", "addition", "research"]
+		}
+	]
+}
