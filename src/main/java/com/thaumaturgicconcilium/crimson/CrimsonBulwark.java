@@ -5,6 +5,7 @@ import com.leclowndu93150.thaumaturge.config.ThaumaturgeCommonConfig;
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.entity.ai.CultistHurtByTargetGoal;
 import com.leclowndu93150.thaumaturge.registry.TTSounds;
+import com.thaumaturgicconcilium.TCDataMaps;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -178,9 +179,23 @@ public class CrimsonBulwark extends EntityCultist {
                                                   @Nullable SpawnGroupData groupData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, groupData);
         setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(TCCrimson.CRIMSON_CULT_SHIELD.get()));
-        setAbsorptionAmount(RUNIC_CHARGE);
-        lastShield = RUNIC_CHARGE;
+        int charge = runicCharge();
+        var maxAbsorption = getAttribute(Attributes.MAX_ABSORPTION);
+        if (maxAbsorption != null) {
+            maxAbsorption.setBaseValue(charge);
+        }
+        setAbsorptionAmount(charge);
+        lastShield = charge;
         return data;
+    }
+
+    /** Points of runic shielding it wears (cult_tuning {@code runic_shielding}, default {@link #RUNIC_CHARGE}). */
+    public int runicCharge() {
+        return TCDataMaps.cultInt(this, "runic_shielding", RUNIC_CHARGE);
+    }
+
+    private double tuning(String key, double fallback) {
+        return TCDataMaps.cultTuning(this, key, fallback);
     }
 
     /** Raises the off-hand shield if it holds one. */
@@ -203,8 +218,9 @@ public class CrimsonBulwark extends EntityCultist {
     /** The nearest living caster it guards, or null. */
     public @Nullable LivingEntity findCharge() {
         LivingEntity best = null;
-        double bestD = GUARD_RANGE * GUARD_RANGE;
-        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(GUARD_RANGE),
+        double range = tuning("guard_radius", GUARD_RANGE);
+        double bestD = range * range;
+        for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range),
                 e -> e != this && e.isAlive() && e.getType().builtInRegistryHolder().is(TCCrimson.BULWARK_CHARGES))) {
             double d = e.distanceToSqr(this);
             if (d <= bestD) {
@@ -262,10 +278,12 @@ public class CrimsonBulwark extends EntityCultist {
 
     /** The cult members a cast would empower now: in range and fighting, nearest their targets first, at most {@link #EMPOWER_TARGETS}. */
     public List<Mob> empowerTargets() {
-        List<Mob> found = new ArrayList<>(level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(EMPOWER_RANGE),
-                e -> canEmpower(e) && e.distanceToSqr(this) <= EMPOWER_RANGE * EMPOWER_RANGE));
+        double range = tuning("empower_radius", EMPOWER_RANGE);
+        int most = TCDataMaps.cultInt(this, "empower_targets", EMPOWER_TARGETS);
+        List<Mob> found = new ArrayList<>(level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(range),
+                e -> canEmpower(e) && e.distanceToSqr(this) <= range * range));
         found.sort(Comparator.comparingDouble(m -> m.distanceToSqr(m.getTarget())));
-        return found.size() > EMPOWER_TARGETS ? new ArrayList<>(found.subList(0, EMPOWER_TARGETS)) : found;
+        return found.size() > most ? new ArrayList<>(found.subList(0, most)) : found;
     }
 
     /** Starts a cast if it is off cooldown, not already casting, and a fellow member is fighting nearby. */
@@ -304,11 +322,13 @@ public class CrimsonBulwark extends EntityCultist {
             empowerCooldown = EMPOWER_RETRY;
             return;
         }
-        empowerCooldown = EMPOWER_COOLDOWN;
-        long until = level.getGameTime() + EMPOWER_DURATION;
+        empowerCooldown = TCDataMaps.cultInt(this, "empower_cooldown_ticks", EMPOWER_COOLDOWN);
+        int duration = TCDataMaps.cultInt(this, "empower_duration_ticks", EMPOWER_DURATION);
+        int amplifier = TCDataMaps.cultInt(this, "empower_amplifier", EMPOWER_AMPLIFIER);
+        long until = level.getGameTime() + duration;
         List<Integer> ids = new ArrayList<>(targets.size());
         for (Mob m : targets) {
-            m.addEffect(new MobEffectInstance(MobEffects.STRENGTH, EMPOWER_DURATION, EMPOWER_AMPLIFIER), this);
+            m.addEffect(new MobEffectInstance(MobEffects.STRENGTH, duration, amplifier), this);
             m.setData(TCCrimson.EMPOWERED_UNTIL, until);
             ids.add(m.getId());
         }
@@ -380,7 +400,7 @@ public class CrimsonBulwark extends EntityCultist {
             nextCycle = now + ThaumaturgeCommonConfig.SHIELD_WAIT.get();
         }
         lastShield = shield;
-        if (shield >= RUNIC_CHARGE || now < nextCycle) {
+        if (shield >= runicCharge() || now < nextCycle) {
             return;
         }
         BlockPos pos = blockPosition();
@@ -472,11 +492,14 @@ public class CrimsonBulwark extends EntityCultist {
                 setTarget(m.getTarget());
                 threat = liveTarget();
             }
+            double engageRange = tuning("engage_range", ENGAGE_RANGE);
+            double dropRange = tuning("shield_drop_range", SHIELD_DROP_RANGE);
+            double guardDistance = tuning("guard_distance", GUARD_DISTANCE);
             boolean engage = threat != null && (c == null
-                    || threat.distanceToSqr(c) <= ENGAGE_RANGE * ENGAGE_RANGE || distanceToSqr(threat) <= SHIELD_DROP_RANGE * SHIELD_DROP_RANGE);
+                    || threat.distanceToSqr(c) <= engageRange * engageRange || distanceToSqr(threat) <= dropRange * dropRange);
             if (threat != null) {
                 getLookControl().setLookAt(threat, 30.0F, 30.0F);
-                if (distanceToSqr(threat) > SHIELD_DROP_RANGE * SHIELD_DROP_RANGE) {
+                if (distanceToSqr(threat) > dropRange * dropRange) {
                     raiseShield();
                 } else {
                     lowerShield();
@@ -493,7 +516,7 @@ public class CrimsonBulwark extends EntityCultist {
                     lowerShield();
                     swing(InteractionHand.MAIN_HAND);
                     doHurtTarget((ServerLevel) level(), threat);
-                    attackCooldown = ATTACK_INTERVAL;
+                    attackCooldown = TCDataMaps.cultInt(CrimsonBulwark.this, "attack_interval_ticks", ATTACK_INTERVAL);
                 }
                 return;
             }
@@ -503,12 +526,12 @@ public class CrimsonBulwark extends EntityCultist {
             Vec3 spot;
             if (threat != null) {
                 Vec3 dir = new Vec3(threat.getX() - c.getX(), 0.0, threat.getZ() - c.getZ());
-                spot = dir.lengthSqr() < 1.0E-4 ? c.position() : c.position().add(dir.normalize().scale(GUARD_DISTANCE));
+                spot = dir.lengthSqr() < 1.0E-4 ? c.position() : c.position().add(dir.normalize().scale(guardDistance));
             } else {
                 spot = c.position();
             }
             double away = distanceToSqr(spot);
-            double near = threat != null ? 1.0 : (GUARD_DISTANCE + 1.0) * (GUARD_DISTANCE + 1.0);
+            double near = threat != null ? 1.0 : (guardDistance + 1.0) * (guardDistance + 1.0);
             if (away > near) {
                 if (--repath <= 0) {
                     getNavigation().moveTo(spot.x, spot.y, spot.z, 1.0);

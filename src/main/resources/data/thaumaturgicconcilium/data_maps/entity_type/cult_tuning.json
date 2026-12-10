@@ -1,0 +1,76 @@
+{
+  "replace": false,
+  "values": {
+    "thaumaturgicconcilium:crimson_alchemist": {
+      "heal_amount": 4.0,
+      "heal_radius": 16.0,
+      "heal_interval_ticks": 100,
+      "flee_distance": 8.0,
+      "throw_interval_ticks": 50,
+      "throw_range": 12.0
+    },
+    "thaumaturgicconcilium:crimson_high_priest": {
+      "revives": 1,
+      "revive_radius": 16.0,
+      "chant_ticks": 160,
+      "chant_break_cooldown_ticks": 100,
+      "fallen_memory_ticks": 1200
+    },
+    "thaumaturgicconcilium:crimson_bulwark": {
+      "runic_shielding": 6,
+      "guard_radius": 16.0,
+      "guard_distance": 2.0,
+      "engage_range": 6.0,
+      "shield_drop_range": 4.0,
+      "attack_interval_ticks": 20,
+      "empower_radius": 12.0,
+      "empower_cooldown_ticks": 240,
+      "empower_targets": 3,
+      "empower_amplifier": 0,
+      "empower_duration_ticks": 300
+    },
+    "thaumaturgicconcilium:crimson_summoner": {
+      "chant_ticks": 60,
+      "cooldown_ticks": 500,
+      "chant_break_cooldown_ticks": 40,
+      "shades_per_call": 3,
+      "max_shades": 3,
+      "shade_lifetime_ticks": 400
+    },
+    "thaumaturgicconcilium:crimson_warden": {
+      "redirect_share": 0.75,
+      "redirect_radius": 10.0,
+      "redirect_min_health": 0.0,
+      "rare_chance": 0.1
+    },
+    "thaumaturgicconcilium:crimson_hierarch": {
+      "redirect_share": 0.5,
+      "redirect_radius": 10.0,
+      "redirect_min_health": 0.0,
+      "bolt_interval_ticks": 60,
+      "bolt_damage": 6,
+      "bolt_range": 20.0,
+      "keep_distance": 8.0
+    },
+    "thaumaturgicconcilium:crimson_inquisitor": {
+      "hunt_range": 32.0,
+      "mark_duration_ticks": 400,
+      "rally_radius": 16.0,
+      "hunt_interval_ticks": 20
+    },
+    "thaumaturgicconcilium:crimson_king": {
+      "ritual_ticks": 120,
+      "phase2_health_fraction": 0.66,
+      "phase3_health_fraction": 0.33,
+      "spell_range": 24.0,
+      "spell_interval_ticks": 50,
+      "orbs_per_volley": 3,
+      "summons_per_call": 2,
+      "max_summons": 4,
+      "tentacle_interval_ticks": 40,
+      "tentacle_reach": 5.0,
+      "tentacle_damage": 10.0,
+      "offering_king_range": 64.0
+    }
+  }
+}

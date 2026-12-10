@@ -1,0 +1,22 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "P": "thaumaturgicconcilium:crimson_plate",
+    "E": "thaumaturgicconcilium:embellished_crimson_fabric",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "PEP",
+    "EGE",
+    "PEP"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:crimson_pontifex",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_offering"
+  },
+  "vis": 75
+}

@@ -2,6 +2,7 @@ package com.thaumaturgicconcilium.crimson;
 
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.entity.ai.CultistHurtByTargetGoal;
+import com.thaumaturgicconcilium.TCDataMaps;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -122,7 +123,7 @@ public class CrimsonSummoner extends EntityCultist implements KitingAttackGoal.K
 
     /** Begins the chant at the target. */
     void startChant(LivingEntity target) {
-        startChant(target, CHANT);
+        startChant(target, Math.max(1, TCDataMaps.cultInt(this, "chant_ticks", CHANT)));
     }
 
     /** Begins a chant of the given length (the self test uses a short one). */
@@ -136,7 +137,7 @@ public class CrimsonSummoner extends EntityCultist implements KitingAttackGoal.K
     private void cancelChant() {
         casting = 0;
         castTarget = null;
-        cooldown = CANCEL_COOLDOWN;
+        cooldown = TCDataMaps.cultInt(this, "chant_break_cooldown_ticks", CANCEL_COOLDOWN);
         cancelled++;
         entityData.set(CASTING, false);
         playSound(SoundEvents.FIRE_EXTINGUISH, 0.6F, 1.4F);
@@ -145,10 +146,10 @@ public class CrimsonSummoner extends EntityCultist implements KitingAttackGoal.K
     private void finishChant(ServerLevel level, LivingEntity target) {
         casting = 0;
         castTarget = null;
-        cooldown = COOLDOWN;
+        cooldown = TCDataMaps.cultInt(this, "cooldown_ticks", COOLDOWN);
         calls++;
         entityData.set(CASTING, false);
-        for (int i = 0; i < SHADES_PER_CALL; i++) {
+        for (int i = 0, n = TCDataMaps.cultInt(this, "shades_per_call", SHADES_PER_CALL); i < n; i++) {
             summonShade(level, target, i);
         }
         playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 0.8F);
@@ -209,20 +210,20 @@ public class CrimsonSummoner extends EntityCultist implements KitingAttackGoal.K
 
     /** Calls one shade beside it aimed at the target (the i-th of a call), unless {@link #MAX_SHADES} are already out. */
     public boolean summonShade(ServerLevel level, LivingEntity target, int i) {
-        if (ownedShades(level).size() >= MAX_SHADES) {
+        if (ownedShades(level).size() >= TCDataMaps.cultInt(this, "max_shades", MAX_SHADES)) {
             return false;
         }
         CrimsonShade shade = TCCrimson.CRIMSON_SHADE.get().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (shade == null) {
             return false;
         }
-        double angle = (i + getRandom().nextDouble() * 0.5) * Math.PI * 2.0 / SHADES_PER_CALL;
+        double angle = (i + getRandom().nextDouble() * 0.5) * Math.PI * 2.0 / Math.max(1, TCDataMaps.cultInt(this, "shades_per_call", SHADES_PER_CALL));
         double x = getX() + Math.cos(angle) * 1.5;
         double y = getY() + 1.0;
         double z = getZ() + Math.sin(angle) * 1.5;
         shade.snapTo(x, y, z, getYRot(), 0.0F);
         shade.setOwner(this);
-        shade.setLife(SHADE_LIFE);
+        shade.setLife(TCDataMaps.cultInt(this, "shade_lifetime_ticks", SHADE_LIFE));
         shade.setTarget(target);
         level.addFreshEntity(shade);
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y + 0.8, z, 16, 0.3, 0.5, 0.3, 0.02);

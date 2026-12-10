@@ -29,7 +29,9 @@
     },
     {
       "text": "research.thaumaturgicconcilium.crimson_pontifex.stage_1",
-      "recipes": []
+      "recipes": [
+        "thaumaturgicconcilium:arcane/crimson_offering"
+      ]
     }
   ],
   "note_aspects": [

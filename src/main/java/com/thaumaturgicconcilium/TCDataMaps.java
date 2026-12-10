@@ -67,6 +67,30 @@ public final class TCDataMaps {
         return cost == null ? java.util.Map.of() : cost;
     }
 
+    /**
+     * Cult tuning: numbers a Crimson Cult mob reads instead of its built-in ones, keyed by entity type. Each value is an
+     * object of named numbers (see docs/DATA.md). A missing type, key or bad number keeps the built-in value.
+     */
+    public static final DataMapType<net.minecraft.world.entity.EntityType<?>, java.util.Map<String, Double>> CULT_TUNING =
+            DataMapType.builder(ThaumaturgicConcilium.id("cult_tuning"), Registries.ENTITY_TYPE,
+                    Codec.unboundedMap(Codec.STRING, Codec.DOUBLE)).build();
+
+    /** The tuned number {@code key} for this entity type, or {@code fallback}. Never negative. */
+    public static double cultTuning(net.minecraft.world.entity.EntityType<?> type, String key, double fallback) {
+        java.util.Map<String, Double> values = type.builtInRegistryHolder().getData(CULT_TUNING);
+        Double v = values == null ? null : values.get(key);
+        return v == null || !Double.isFinite(v) || v < 0.0 ? fallback : v;
+    }
+
+    public static double cultTuning(net.minecraft.world.entity.Entity entity, String key, double fallback) {
+        return cultTuning(entity.getType(), key, fallback);
+    }
+
+    /** A whole-number tuning value (ticks or a count), rounded. */
+    public static int cultInt(net.minecraft.world.entity.Entity entity, String key, int fallback) {
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(cultTuning(entity.getType(), key, fallback)));
+    }
+
     private TCDataMaps() {
     }
 
@@ -77,6 +101,7 @@ public final class TCDataMaps {
             e.register(SPELL_POLISHMENT);
             e.register(SPAWN_REPLACEMENT);
             e.register(WAND_BUILD_COST);
+            e.register(CULT_TUNING);
         });
     }
 }

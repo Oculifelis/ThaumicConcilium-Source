@@ -646,6 +646,78 @@
         "aspect": "thaumaturge:victus",
         "amount": 4
       }
+    ],
+    "thaumaturgicconcilium:crimson_warden": [
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturgicconcilium:rubus",
+        "amount": 2
+      }
+    ],
+    "thaumaturgicconcilium:crimson_hierarch": [
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:praemunio",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturgicconcilium:rubus",
+        "amount": 2
+      }
+    ],
+    "thaumaturgicconcilium:crimson_inquisitor": [
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 4
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 5
+      },
+      {
+        "aspect": "thaumaturge:desiderium",
+        "amount": 3
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 3
+      }
+    ],
+    "thaumaturgicconcilium:crimson_king": [
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturge:alienis",
+        "amount": 10
+      },
+      {
+        "aspect": "thaumaturge:aversio",
+        "amount": 8
+      },
+      {
+        "aspect": "thaumaturgicconcilium:rubus",
+        "amount": 6
+      }
     ]
   }
 }

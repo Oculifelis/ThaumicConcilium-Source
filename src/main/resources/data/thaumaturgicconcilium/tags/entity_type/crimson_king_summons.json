@@ -1,0 +1,17 @@
+{
+  "values": [
+    {
+      "id": "thaumaturge:cultist_knight",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:cultist_cleric",
+      "required": false
+    },
+    "thaumaturgicconcilium:crimson_paladin",
+    "thaumaturgicconcilium:crimson_archer",
+    "thaumaturgicconcilium:crimson_ranger",
+    "thaumaturgicconcilium:crimson_warden",
+    "thaumaturgicconcilium:crimson_inquisitor"
+  ]
+}

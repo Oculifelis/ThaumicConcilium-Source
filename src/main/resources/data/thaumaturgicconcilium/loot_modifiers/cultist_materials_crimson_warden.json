@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_table",
+  "table": "thaumaturgicconcilium:entities/cultist_materials",
+  "conditions": [
+    {
+      "condition": "neoforge:loot_table_id",
+      "loot_table_id": "thaumaturgicconcilium:entities/crimson_warden"
+    }
+  ]
+}

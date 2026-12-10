@@ -7,8 +7,11 @@ import com.thaumaturgicconcilium.crimson.Chains;
 import com.thaumaturgicconcilium.crimson.CrimsonBulwark;
 import com.thaumaturgicconcilium.crimson.CrimsonHexer;
 import com.thaumaturgicconcilium.crimson.CrimsonHighPriest;
+import com.thaumaturgicconcilium.crimson.CrimsonHierarch;
+import com.thaumaturgicconcilium.crimson.CrimsonInquisitor;
 import com.thaumaturgicconcilium.crimson.CrimsonStandardBearer;
 import com.thaumaturgicconcilium.crimson.CrimsonSummoner;
+import com.thaumaturgicconcilium.crimson.CrimsonWarden;
 import com.thaumaturgicconcilium.crimson.TCCrimson;
 import com.thaumaturgicconcilium.spell.client.GlowingOrbRenderer;
 import com.fundamentum.thrown.ThrownWeaponRenderer;
@@ -45,6 +48,12 @@ public final class TCCrimsonClient {
     private static final Identifier CRIMSON_HEXER = ThaumaturgicConcilium.id("textures/entity/crimson_hexer.png");
     private static final Identifier HEXER_EYES = ThaumaturgicConcilium.id("textures/entity/crimson_hexer_eyes.png");
     private static final Identifier CRIMSON_SUMMONER = ThaumaturgicConcilium.id("textures/entity/crimson_summoner.png");
+    private static final Identifier CRIMSON_INQUISITOR = ThaumaturgicConcilium.id("textures/entity/crimson_inquisitor.png");
+    private static final Identifier INQUISITOR_GLOW = ThaumaturgicConcilium.id("textures/entity/crimson_inquisitor_glow.png");
+    private static final Identifier CRIMSON_WARDEN = ThaumaturgicConcilium.id("textures/entity/crimson_warden.png");
+    private static final Identifier WARDEN_GLOW = ThaumaturgicConcilium.id("textures/entity/crimson_warden_glow.png");
+    private static final Identifier CRIMSON_HIERARCH = ThaumaturgicConcilium.id("textures/entity/crimson_hierarch.png");
+    private static final Identifier HIERARCH_GLOW = ThaumaturgicConcilium.id("textures/entity/crimson_hierarch_glow.png");
     private static final Identifier CRIMSON_ALCHEMIST = ThaumaturgicConcilium.id("textures/entity/crimson_alchemist.png");
 
     private TCCrimsonClient() {
@@ -131,6 +140,19 @@ public final class TCCrimsonClient {
         // Alchemist: its own robes (worn armour, see CultArmorClient) with the belt vials; a fire flask in hand.
         event.registerEntityRenderer(TCCrimson.CRIMSON_ALCHEMIST.get(), c -> new CrimsonHumanoidRenderer<>(c, CRIMSON_ALCHEMIST, 0.5F)
                 .with(r -> new AlchemistVialsLayer<>(r, c.getModelSet())));
+        // Warden and Hierarch: their own bipeds with the robes built in, a glow sheet each, the casting hand raised; the
+        // Warden's halo turns and the Hierarch's ward orbs circle (CourtAnims).
+        event.registerEntityRenderer(TCCrimson.CRIMSON_WARDEN.get(), c -> new CrimsonHumanoidRenderer<CrimsonWarden>(c, CrimsonWardenModel.LAYER,
+                CRIMSON_WARDEN, 0.5F, (e, s) -> s.chanting = e.isProtecting()).holdPose(CourtAnims::warden)
+                .with(r -> new CultGlowLayer(r, WARDEN_GLOW)));
+        event.registerEntityRenderer(TCCrimson.CRIMSON_HIERARCH.get(), c -> new CrimsonHumanoidRenderer<CrimsonHierarch>(c, CrimsonHierarchModel.LAYER,
+                CRIMSON_HIERARCH, 0.5F, (e, s) -> s.chanting = e.isProtecting()).holdPose(CourtAnims::hierarch)
+                .with(r -> new CultGlowLayer(r, HIERARCH_GLOW)));
+        // Inquisitor: its own biped with the gear built in (CrimsonInquisitorModel) and a glow sheet for lenses, eyes and brand.
+        event.registerEntityRenderer(TCCrimson.CRIMSON_INQUISITOR.get(), c -> new CrimsonHumanoidRenderer<CrimsonInquisitor>(c, CrimsonInquisitorModel.LAYER,
+                CRIMSON_INQUISITOR, 0.5F, (e, s) -> {
+                }).with(r -> new CultGlowLayer(r, INQUISITOR_GLOW)));
+        event.registerEntityRenderer(TCCrimson.CRIMSON_KING.get(), CrimsonKingRenderer::new);
         event.registerEntityRenderer(TCCrimson.CRIMSON_TAINT_FLASK_ENTITY.get(), ThrownWeaponRenderer::new);
         event.registerEntityRenderer(TCCrimson.CRIMSON_FIRE_FLASK_ENTITY.get(), ThrownWeaponRenderer::new);
         event.registerEntityRenderer(TCCrimson.CRIMSON_SHADE.get(), CrimsonShadeRenderer::new);
@@ -172,6 +194,11 @@ public final class TCCrimsonClient {
         event.registerLayerDefinition(PraetorVestmentLayer.LAYER, PraetorVestmentLayer::createLayer);
         event.registerLayerDefinition(KnightVestmentLayer.LAYER, KnightVestmentLayer::createLayer);
         event.registerLayerDefinition(CrimsonShadeModel.LAYER, CrimsonShadeModel::createLayer);
+        event.registerLayerDefinition(CrimsonKingModel.LAYER, CrimsonKingModel::createLayer);
+        event.registerLayerDefinition(CrimsonKingEldritchModel.LAYER, CrimsonKingEldritchModel::createLayer);
+        event.registerLayerDefinition(CrimsonInquisitorModel.LAYER, CrimsonInquisitorModel::createLayer);
+        event.registerLayerDefinition(CrimsonWardenModel.LAYER, CrimsonWardenModel::createLayer);
+        event.registerLayerDefinition(CrimsonHierarchModel.LAYER, CrimsonHierarchModel::createLayer);
     }
 
     private static void reloads(AddClientReloadListenersEvent event) {

@@ -1,0 +1,22 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [],
+  "key": {
+    "P": "thaumaturgicconcilium:crimson_plate",
+    "S": "minecraft:stick",
+    "C": "thaumaturgicconcilium:crimson_cloth"
+  },
+  "pattern": [
+    "  P",
+    " S ",
+    "C  "
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:basic_crimson_weaponry",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_cult_spear"
+  },
+  "vis": 35
+}

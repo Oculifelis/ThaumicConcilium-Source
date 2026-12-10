@@ -51,6 +51,12 @@ public class CrimsonOrbEntity extends Entity implements GlowingOrb {
         casterId = caster.getUUID();
     }
 
+    /** Sets the damage of each hit (10 plus its power; the Paladin's orb does 12). */
+    public CrimsonOrbEntity withDamage(int damage) {
+        power = damage - 10;
+        return this;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
     }

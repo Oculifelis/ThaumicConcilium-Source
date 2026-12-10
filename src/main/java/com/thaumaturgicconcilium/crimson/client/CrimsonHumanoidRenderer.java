@@ -4,6 +4,7 @@ import com.leclowndu93150.thaumaturge.client.entity.TTModelLayers;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
@@ -43,12 +44,18 @@ public class CrimsonHumanoidRenderer<T extends Mob> extends HumanoidMobRenderer<
      */
     public CrimsonHumanoidRenderer(EntityRendererProvider.Context context, Identifier texture, float shadow,
                                    BiConsumer<T, CultRenderState> poser, @Nullable String armourSkin) {
-        this(context, texture, shadow, poser, armourSkin, new Hold());
+        this(context, TTModelLayers.CULTIST, texture, shadow, poser, armourSkin, new Hold());
     }
 
-    private CrimsonHumanoidRenderer(EntityRendererProvider.Context context, Identifier texture, float shadow,
+    /** A mob with its own biped layer (its gear built into the model and its sheet) in place of the cultist's. */
+    public CrimsonHumanoidRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture, float shadow,
+                                   BiConsumer<T, CultRenderState> poser) {
+        this(context, layer, texture, shadow, poser, null, new Hold());
+    }
+
+    private CrimsonHumanoidRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, Identifier texture, float shadow,
                                     BiConsumer<T, CultRenderState> poser, @Nullable String armourSkin, Hold hold) {
-        super(context, new PosedModel(context.bakeLayer(TTModelLayers.CULTIST), hold), shadow);
+        super(context, new PosedModel(context.bakeLayer(layer), hold), shadow);
         this.texture = texture;
         this.poser = poser;
         this.hold = hold;

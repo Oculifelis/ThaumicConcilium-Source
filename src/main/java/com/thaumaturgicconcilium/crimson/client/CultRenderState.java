@@ -16,4 +16,8 @@ public class CultRenderState extends HumanoidRenderState {
     public float trailAge = -1.0F;
     public float[] trailPoints = new float[0];
     public int[] trailSeeds = new int[0];
+    /** The Crimson King's form (0 robed, 1 eldritch, 2 enraged); -1 for every other cultist. */
+    public int kingForm = -1;
+    /** The Crimson King's tentacle wave clock ({@link CrimsonKingRig}). */
+    public float kingClock;
 }

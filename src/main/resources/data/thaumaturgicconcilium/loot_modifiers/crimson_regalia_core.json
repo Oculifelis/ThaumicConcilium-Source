@@ -55,6 +55,18 @@
         {
           "condition": "neoforge:loot_table_id",
           "loot_table_id": "thaumaturgicconcilium:entities/crimson_alchemist"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_warden"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_hierarch"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_inquisitor"
         }
       ]
     }

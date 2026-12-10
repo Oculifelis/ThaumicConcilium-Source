@@ -1,0 +1,32 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui",
+          "ground",
+          "fixed",
+          "on_shelf"
+        ],
+        "model": {
+          "type": "minecraft:model",
+          "model": "thaumaturgicconcilium:item/crimson_cult_flail_flat"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "fundamentum:flail_parts",
+      "models": [
+        "thaumaturgicconcilium:item/crimson_cult_flail_handle",
+        "thaumaturgicconcilium:item/crimson_cult_flail_link_0",
+        "thaumaturgicconcilium:item/crimson_cult_flail_link_1",
+        "thaumaturgicconcilium:item/crimson_cult_flail_link_2",
+        "thaumaturgicconcilium:item/crimson_cult_flail_link_3",
+        "thaumaturgicconcilium:item/crimson_cult_flail_head",
+        "thaumaturgicconcilium:item/crimson_cult_flail_in_hand"
+      ]
+    }
+  }
+}
