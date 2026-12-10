@@ -1,0 +1,27 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:ignis",
+      "amount": 1
+    }
+  ],
+  "key": {
+    "B": "minecraft:blaze_powder",
+    "C": "thaumaturgicconcilium:crimson_cloth",
+    "G": "minecraft:glass_bottle"
+  },
+  "pattern": [
+    "BCB",
+    "GGG"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:basic_crimson_weaponry",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_fire_flask",
+    "count": 3
+  },
+  "vis": 20
+}

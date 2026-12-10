@@ -28,7 +28,9 @@
     {
       "text": "research.thaumaturgicconcilium.basic_crimson_weaponry.stage_1",
       "recipes": [
-        "thaumaturgicconcilium:arcane/crimson_sword"
+        "thaumaturgicconcilium:arcane/crimson_sword",
+        "thaumaturgicconcilium:arcane/crimson_taint_flask",
+        "thaumaturgicconcilium:arcane/crimson_fire_flask"
       ]
     }
   ],

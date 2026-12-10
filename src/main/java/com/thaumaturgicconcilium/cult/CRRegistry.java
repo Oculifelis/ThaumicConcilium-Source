@@ -170,6 +170,20 @@ public final class CRRegistry {
         }
     }
 
+    // ---- the Crimson Alchemist's robes (worn on Thaumaturge's cleric robe model, the satchel left off, and the cult boots)
+    /** Light cloth: 15, {boots 1, legs 3, chest 4, helm 2}, enchantability 25, leather sound, no toughness. */
+    public static final ArmorMaterial CRIMSON_ALCHEMIST = cultArmour(15, 1, 3, 4, 2, 25, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, "crimson_alchemist");
+    public static final ArmorMaterial CRIMSON_ALCHEMIST_BOOTS = cultArmour(15, 1, 3, 4, 2, 25, SoundEvents.ARMOR_EQUIP_LEATHER, 0.0F, "crimson_alchemist_boots");
+    public static final DeferredItem<CultArmorItem> CRIMSON_ALCHEMIST_HELMET = alchemist("helmet", CRIMSON_ALCHEMIST, ArmorType.HELMET);
+    public static final DeferredItem<CultArmorItem> CRIMSON_ALCHEMIST_CHESTPLATE = alchemist("chestplate", CRIMSON_ALCHEMIST, ArmorType.CHESTPLATE);
+    public static final DeferredItem<CultArmorItem> CRIMSON_ALCHEMIST_LEGGINGS = alchemist("leggings", CRIMSON_ALCHEMIST, ArmorType.LEGGINGS);
+    public static final DeferredItem<CultArmorItem> CRIMSON_ALCHEMIST_BOOTS_ITEM = alchemist("boots", CRIMSON_ALCHEMIST_BOOTS, ArmorType.BOOTS);
+
+    private static DeferredItem<CultArmorItem> alchemist(String piece, ArmorMaterial material, ArmorType type) {
+        return tabbed(ITEMS.registerItem("crimson_alchemist_" + piece,
+                p -> new CultArmorItem(p.humanoidArmor(material, type).rarity(Rarity.RARE))));
+    }
+
     /** Extra stacks for the Concilium creative tab: the Execution Axe as it comes out of the matrix, with Beheading II. */
     public static void tabExtras(CreativeModeTab.ItemDisplayParameters params, CreativeModeTab.Output out) {
         ItemStack axe = new ItemStack(EXECUTION_AXE.get());

@@ -7,6 +7,7 @@ import com.leclowndu93150.thaumaturge.client.entity.TTModelLayers;
 import com.leclowndu93150.thaumaturge.client.model.gear.KnightArmorModel;
 import com.leclowndu93150.thaumaturge.client.model.gear.PraetorArmorModel;
 import com.leclowndu93150.thaumaturge.client.model.gear.ClericArmorModel;
+import com.leclowndu93150.thaumaturge.client.model.gear.CrimsonBootsModel;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
@@ -28,7 +29,8 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * The three cult armour sets wear Thaumaturge's own 3D cult armour models (its textures are laid out for them, not
- * for vanilla's armour box): Ancient Crimson the knight's plate, the Paladin the praetor's, the Ranger the cleric robe.
+ * for vanilla's armour box): Ancient Crimson the knight's plate, the Paladin the praetor's, the Ranger the cleric robe,
+ * the Alchemist the cleric robe too with the cult boots.
  */
 @EventBusSubscriber(modid = CultContent.MODID, value = Dist.CLIENT)
 public final class CultArmorClient {
@@ -45,6 +47,36 @@ public final class CultArmorClient {
                     ? new ArmorModels(PraetorArmorModel::new, TTModelLayers.PRAETOR_ARMOR_HEAD, TTModelLayers.PRAETOR_ARMOR_CHEST, TTModelLayers.PRAETOR_ARMOR_LEGS)
                     : new ArmorModels(ClericArmorModel::new, TTModelLayers.CLERIC_ARMOR_HEAD, TTModelLayers.CLERIC_ARMOR_CHEST, TTModelLayers.CLERIC_ARMOR_LEGS);
             event.registerItem(models, item.get());
+        }
+        event.registerItem(new AlchemistModels(), CRRegistry.CRIMSON_ALCHEMIST_HELMET.get(), CRRegistry.CRIMSON_ALCHEMIST_CHESTPLATE.get(),
+                CRRegistry.CRIMSON_ALCHEMIST_LEGGINGS.get(), CRRegistry.CRIMSON_ALCHEMIST_BOOTS_ITEM.get());
+    }
+
+    /** The Alchemist's robes: the cleric hood, robe (without its satchel, the belt vials stand in) and legs, and the cult boots. */
+    private static final class AlchemistModels implements IClientItemExtensions {
+        private HumanoidModel<HumanoidRenderState> head;
+        private HumanoidModel<HumanoidRenderState> chest;
+        private HumanoidModel<HumanoidRenderState> legs;
+        private HumanoidModel<HumanoidRenderState> feet;
+
+        @Override
+        public Model getHumanoidArmorModel(ItemStack stack, EquipmentClientInfo.LayerType layerType, Model original) {
+            Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+            EquipmentSlot slot = equippable == null ? EquipmentSlot.CHEST : equippable.slot();
+            var models = Minecraft.getInstance().getEntityModels();
+            return switch (slot) {
+                case HEAD -> head == null ? head = new ClericArmorModel(models.bakeLayer(TTModelLayers.CLERIC_ARMOR_HEAD)) : head;
+                case LEGS -> legs == null ? legs = new ClericArmorModel(models.bakeLayer(TTModelLayers.CLERIC_ARMOR_LEGS)) : legs;
+                case FEET -> feet == null ? feet = new CrimsonBootsModel(models.bakeLayer(TTModelLayers.CRIMSON_BOOTS)) : feet;
+                default -> {
+                    if (chest == null) {
+                        ModelPart root = models.bakeLayer(TTModelLayers.CLERIC_ARMOR_CHEST);
+                        root.getChild("body").getChild("robe").getChild("robe_r1").visible = false;
+                        chest = new ClericArmorModel(root);
+                    }
+                    yield chest;
+                }
+            };
         }
     }
 

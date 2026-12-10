@@ -1184,7 +1184,25 @@
           "amount": 2
         }
       ]
-    }
+    },
+    "thaumaturgicconcilium:crimson_alchemist_spawn_egg": [
+      {
+        "aspect": "thaumaturge:humanus",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:praecantatio",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:alkimia",
+        "amount": 2
+      },
+      {
+        "aspect": "thaumaturge:victus",
+        "amount": 2
+      }
+    ]
   },
   "replace": false
 }

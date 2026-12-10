@@ -49,6 +49,12 @@ dependencies {
         // -Pbases=1: only Thaumic Bases on the runs, for the cult's gunners and the Crimson Raid
         runtimeOnly fileTree(dir: 'libs/partners', include: 'thaumaturgicbases-*.jar')
     }
+    // KubeJS is optional: compat/kubejs only loads through kubejs.plugins.txt when KubeJS is installed.
+    compileOnly fileTree(dir: 'libs/kubejs', include: ['kubejs-*.jar', 'rhino-*.jar'])
+    // runServer -Pkubejstest: KubeJS, Rhino and Better Advanced Tooltips (KubeJS 8 needs it) on the dev run only
+    if (project.hasProperty('kubejstest')) {
+        runtimeOnly fileTree(dir: 'libs/kubejs', include: ['kubejs-*.jar', 'rhino-*.jar', 'better-advanced-tooltips-*.jar'])
+    }
 }
 
 neoForge {
@@ -82,6 +88,13 @@ neoForge {
             }
             if (project.hasProperty('compatcheck')) {
                 systemProperty 'thaumaturgicconcilium.cult_compatcheck', project.property('compatcheck').toString()
+            }
+            // -Pkubejstest: src/kubejstest/server_scripts/tc_kjstest.js changes Concilium recipes and data from a
+            // script, logs TCKJS lines and stops the server; without it the script is removed from the run folder
+            if (project.hasProperty('kubejstest')) {
+                copy { from 'src/kubejstest/server_scripts'; into 'run/server/kubejs/server_scripts' }
+            } else {
+                delete 'run/server/kubejs/server_scripts/tc_kjstest.js'
             }
         }
         configureEach {

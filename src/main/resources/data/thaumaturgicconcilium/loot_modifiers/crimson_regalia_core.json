@@ -51,6 +51,10 @@
         {
           "condition": "neoforge:loot_table_id",
           "loot_table_id": "thaumaturgicconcilium:entities/crimson_bulwark"
+        },
+        {
+          "condition": "neoforge:loot_table_id",
+          "loot_table_id": "thaumaturgicconcilium:entities/crimson_alchemist"
         }
       ]
     }

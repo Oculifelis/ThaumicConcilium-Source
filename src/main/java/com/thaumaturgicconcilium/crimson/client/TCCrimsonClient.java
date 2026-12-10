@@ -11,6 +11,7 @@ import com.thaumaturgicconcilium.crimson.CrimsonStandardBearer;
 import com.thaumaturgicconcilium.crimson.CrimsonSummoner;
 import com.thaumaturgicconcilium.crimson.TCCrimson;
 import com.thaumaturgicconcilium.spell.client.GlowingOrbRenderer;
+import com.fundamentum.thrown.ThrownWeaponRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -44,6 +45,7 @@ public final class TCCrimsonClient {
     private static final Identifier CRIMSON_HEXER = ThaumaturgicConcilium.id("textures/entity/crimson_hexer.png");
     private static final Identifier HEXER_EYES = ThaumaturgicConcilium.id("textures/entity/crimson_hexer_eyes.png");
     private static final Identifier CRIMSON_SUMMONER = ThaumaturgicConcilium.id("textures/entity/crimson_summoner.png");
+    private static final Identifier CRIMSON_ALCHEMIST = ThaumaturgicConcilium.id("textures/entity/crimson_alchemist.png");
 
     private TCCrimsonClient() {
     }
@@ -126,6 +128,11 @@ public final class TCCrimsonClient {
                         })
                 .holdPose(KnightVestmentLayer::castPose)
                 .with(r -> new KnightVestmentLayer<>(r, c.getModelSet())));
+        // Alchemist: its own robes (worn armour, see CultArmorClient) with the belt vials; a fire flask in hand.
+        event.registerEntityRenderer(TCCrimson.CRIMSON_ALCHEMIST.get(), c -> new CrimsonHumanoidRenderer<>(c, CRIMSON_ALCHEMIST, 0.5F)
+                .with(r -> new AlchemistVialsLayer<>(r, c.getModelSet())));
+        event.registerEntityRenderer(TCCrimson.CRIMSON_TAINT_FLASK_ENTITY.get(), ThrownWeaponRenderer::new);
+        event.registerEntityRenderer(TCCrimson.CRIMSON_FIRE_FLASK_ENTITY.get(), ThrownWeaponRenderer::new);
         event.registerEntityRenderer(TCCrimson.CRIMSON_SHADE.get(), CrimsonShadeRenderer::new);
         event.registerEntityRenderer(TCCrimson.ETHEREAL_SHACKLES.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(TCCrimson.CRIMSON_ORB.get(), GlowingOrbRenderer::new);
@@ -138,6 +145,13 @@ public final class TCCrimsonClient {
             Object renderer = event.getRenderer((EntityType) type);
             if (renderer instanceof LivingEntityRenderer living) {
                 living.addLayer(new EmpoweredGlowLayer(living));
+            }
+        }
+        // the Alchemist's belt vials on players wearing its robe
+        for (var skin : event.getSkins()) {
+            var player = event.getPlayerRenderer(skin);
+            if (player != null) {
+                player.addLayer(new AlchemistVialsLayer<>(player, event.getContext().getModelSet()));
             }
         }
     }
@@ -153,6 +167,7 @@ public final class TCCrimsonClient {
         event.registerLayerDefinition(CrimsonHoundModel.LAYER, CrimsonHoundModel::createLayer);
         event.registerLayerDefinition(CultStandardLayer.LAYER, CultStandardLayer::createLayer);
         event.registerLayerDefinition(HoodEyesLayer.LAYER, HoodEyesLayer::createLayer);
+        event.registerLayerDefinition(AlchemistVialsLayer.LAYER, AlchemistVialsLayer::createLayer);
         event.registerLayerDefinition(SummonerVestmentLayer.LAYER, SummonerVestmentLayer::createLayer);
         event.registerLayerDefinition(PraetorVestmentLayer.LAYER, PraetorVestmentLayer::createLayer);
         event.registerLayerDefinition(KnightVestmentLayer.LAYER, KnightVestmentLayer::createLayer);

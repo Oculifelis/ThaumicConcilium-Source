@@ -2,6 +2,8 @@ package com.thaumaturgicconcilium.crimson;
 
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.entity.boss.EntityCultistLeader;
+import com.fundamentum.thrown.ThrownStats;
+import com.fundamentum.thrown.ThrownWeapons;
 import com.mojang.serialization.Codec;
 import com.thaumaturgicconcilium.TCRegistry;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
@@ -47,7 +49,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * shackles put on a player. The Crimson Avanpost tower is pure data (jigsaw structure written by tools/gen_crimson.py);
  * its extra archers and hound pack come from {@link CrimsonArcher}'s escort hook.
  *
- * <p>The support cultists (Standard-Bearer, Hound, Ritualist, Hexer) work on the whole cult: every entity in
+ * <p>The support cultists (Standard-Bearer, Hound, Ritualist, Hexer, Alchemist) work on the whole cult: every entity in
  * {@link #CRIMSON_CULT} (a datapack tag) counts as a member.
  */
 public final class TCCrimson {
@@ -96,6 +98,9 @@ public final class TCCrimson {
     public static final DeferredHolder<EntityType<?>, EntityType<CrimsonBulwark>> CRIMSON_BULWARK = ENTITIES.register("crimson_bulwark",
             () -> EntityType.Builder.<CrimsonBulwark>of(CrimsonBulwark::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
                     .clientTrackingRange(8).build(key("crimson_bulwark")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonAlchemist>> CRIMSON_ALCHEMIST = ENTITIES.register("crimson_alchemist",
+            () -> EntityType.Builder.<CrimsonAlchemist>of(CrimsonAlchemist::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_alchemist")));
 
     // ---- projectiles ----
     public static final DeferredHolder<EntityType<?>, EntityType<EtherealShacklesEntity>> ETHEREAL_SHACKLES = ENTITIES.register("ethereal_shackles",
@@ -104,6 +109,18 @@ public final class TCCrimson {
     public static final DeferredHolder<EntityType<?>, EntityType<CrimsonOrbEntity>> CRIMSON_ORB = ENTITIES.register("crimson_orb",
             () -> EntityType.Builder.<CrimsonOrbEntity>of(CrimsonOrbEntity::new, MobCategory.MISC).sized(0.25F, 0.25F)
                     .clientTrackingRange(8).updateInterval(2).build(key("crimson_orb")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonFlask>> CRIMSON_TAINT_FLASK_ENTITY = ENTITIES.register("crimson_taint_flask",
+            () -> EntityType.Builder.<CrimsonFlask>of(CrimsonFlask::new, MobCategory.MISC).sized(0.25F, 0.25F)
+                    .clientTrackingRange(6).updateInterval(1).noSummon().build(key("crimson_taint_flask")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonFlask>> CRIMSON_FIRE_FLASK_ENTITY = ENTITIES.register("crimson_fire_flask",
+            () -> EntityType.Builder.<CrimsonFlask>of(CrimsonFlask::new, MobCategory.MISC).sized(0.25F, 0.25F)
+                    .clientTrackingRange(6).updateInterval(1).noSummon().build(key("crimson_fire_flask")));
+
+    // ---- the Alchemist's flasks (Fundamentum thrown weapons; stats below, data in fundamentum/thrown can change them) ----
+    /** Speed 0.8, gravity 0.05, 1 hit damage, shatters on the first hit, one used per throw, gone after 10 seconds. */
+    static final ThrownStats FLASK_STATS = new ThrownStats(0.8, 0.05, 0, 1.0, 1.0, false, true, true, 200, null);
+    public static final DeferredItem<CrimsonFlaskItem> CRIMSON_TAINT_FLASK = flask("crimson_taint_flask", CRIMSON_TAINT_FLASK_ENTITY);
+    public static final DeferredItem<CrimsonFlaskItem> CRIMSON_FIRE_FLASK = flask("crimson_fire_flask", CRIMSON_FIRE_FLASK_ENTITY);
 
     // ---- spawn eggs (stand-in vanilla egg models, see tools/gen_crimson.py) ----
     public static final DeferredItem<SpawnEggItem> PARANOID_WARRIOR_SPAWN_EGG = egg("paranoid_warrior_spawn_egg", PARANOID_WARRIOR);
@@ -118,6 +135,7 @@ public final class TCCrimson {
     public static final DeferredItem<SpawnEggItem> CRIMSON_SHADE_SPAWN_EGG = egg("crimson_shade_spawn_egg", CRIMSON_SHADE);
     public static final DeferredItem<SpawnEggItem> CRIMSON_HIGH_PRIEST_SPAWN_EGG = egg("crimson_high_priest_spawn_egg", CRIMSON_HIGH_PRIEST);
     public static final DeferredItem<SpawnEggItem> CRIMSON_BULWARK_SPAWN_EGG = egg("crimson_bulwark_spawn_egg", CRIMSON_BULWARK);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_ALCHEMIST_SPAWN_EGG = egg("crimson_alchemist_spawn_egg", CRIMSON_ALCHEMIST);
 
     // ---- gear ----
     /**
@@ -169,6 +187,12 @@ public final class TCCrimson {
         return item;
     }
 
+    private static DeferredItem<CrimsonFlaskItem> flask(String name, Supplier<? extends EntityType<? extends CrimsonFlask>> entity) {
+        DeferredItem<CrimsonFlaskItem> item = ITEMS.registerItem(name, p -> new CrimsonFlaskItem(p.stacksTo(16), entity));
+        TCRegistry.addToTab(item);
+        return item;
+    }
+
     private static DeferredItem<ShieldItem> shield(String name, int durability) {
         DeferredItem<ShieldItem> item = ITEMS.registerItem(name, ShieldItem::new, p -> p.durability(durability)
                 .equippableUnswappable(EquipmentSlot.OFFHAND)
@@ -210,6 +234,8 @@ public final class TCCrimson {
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
         ITEMS.register(modBus);
+        ThrownWeapons.register(CRIMSON_TAINT_FLASK.getId(), FLASK_STATS);
+        ThrownWeapons.register(CRIMSON_FIRE_FLASK.getId(), FLASK_STATS);
         ATTACHMENTS.register(modBus);
         MOB_EFFECTS.register(modBus);
         CrimsonEffects.register(NeoForge.EVENT_BUS);
@@ -237,6 +263,7 @@ public final class TCCrimson {
         event.put(CRIMSON_SHADE.get(), CrimsonShade.createAttributes().build());
         event.put(CRIMSON_HIGH_PRIEST.get(), CrimsonHighPriest.createAttributes().build());
         event.put(CRIMSON_BULWARK.get(), CrimsonBulwark.createAttributes().build());
+        event.put(CRIMSON_ALCHEMIST.get(), CrimsonAlchemist.createAttributes().build());
     }
 
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -251,6 +278,7 @@ public final class TCCrimson {
         place(event, CRIMSON_SUMMONER.get());
         place(event, CRIMSON_HIGH_PRIEST.get());
         place(event, CRIMSON_BULWARK.get());
+        place(event, CRIMSON_ALCHEMIST.get());
     }
 
     private static <T extends Monster> void place(RegisterSpawnPlacementsEvent event, EntityType<T> type) {

@@ -1,0 +1,28 @@
+{
+  "type": "thaumaturge:arcane_workbench_shaped",
+  "crystals": [
+    {
+      "aspect": "thaumaturge:perditio",
+      "amount": 1
+    }
+  ],
+  "key": {
+    "S": "minecraft:spider_eye",
+    "C": "thaumaturgicconcilium:crimson_cloth",
+    "G": "minecraft:glass_bottle",
+    "T": "thaumaturge:bottle_taint"
+  },
+  "pattern": [
+    "SCS",
+    "GTG"
+  ],
+  "research": {
+    "entry": "thaumaturgicconcilium:basic_crimson_weaponry",
+    "stage": 0
+  },
+  "result": {
+    "id": "thaumaturgicconcilium:crimson_taint_flask",
+    "count": 3
+  },
+  "vis": 20
+}

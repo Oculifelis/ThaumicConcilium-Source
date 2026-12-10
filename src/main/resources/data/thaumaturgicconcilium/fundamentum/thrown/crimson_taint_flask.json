@@ -1,0 +1,12 @@
+{
+  "item": "thaumaturgicconcilium:crimson_taint_flask",
+  "throw_speed": 0.8,
+  "gravity": 0.05,
+  "pierce": 0,
+  "damage": 1.0,
+  "breaks_on_hit": true,
+  "consumable": true,
+  "sticks_in_target": false,
+  "max_ticks": 200,
+  "spin": "tumble"
+}
