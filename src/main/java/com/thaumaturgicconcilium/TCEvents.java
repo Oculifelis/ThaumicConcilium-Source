@@ -34,6 +34,10 @@ public final class TCEvents {
             return;
         }
         var entity = event.getEntity();
+        // The Crimson King picks its summons itself and counts them by tag; a swap would drop the tag and its target.
+        if (entity.getTags().contains(com.thaumaturgicconcilium.crimson.CrimsonKing.SUMMON_TAG)) {
+            return;
+        }
         TCDataMaps.Replacement r = entity.getType().builtInRegistryHolder().getData(TCDataMaps.SPAWN_REPLACEMENT);
         if (r == null || level.getRandom().nextFloat() >= r.chance()) {
             return;

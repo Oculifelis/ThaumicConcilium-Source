@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -41,7 +42,18 @@ public class CrimsonHumanoidRenderer<T extends Mob> extends HumanoidMobRenderer<
      */
     public CrimsonHumanoidRenderer(EntityRendererProvider.Context context, ResourceLocation texture, float shadow,
                                    BiConsumer<T, HumanoidModel<T>> poser, String armourSkin) {
-        super(context, new PosedModel<>(context.bakeLayer(TTModelLayers.CULTIST)), shadow);
+        this(context, TTModelLayers.CULTIST, texture, shadow, poser, armourSkin);
+    }
+
+    /** A mob with its own biped layer (its gear built into the model and its sheet) in place of the cultist's. */
+    public CrimsonHumanoidRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture, float shadow,
+                                   BiConsumer<T, HumanoidModel<T>> poser) {
+        this(context, layer, texture, shadow, poser, null);
+    }
+
+    private CrimsonHumanoidRenderer(EntityRendererProvider.Context context, ModelLayerLocation layer, ResourceLocation texture, float shadow,
+                                    BiConsumer<T, HumanoidModel<T>> poser, String armourSkin) {
+        super(context, new PosedModel<>(context.bakeLayer(layer)), shadow);
         this.texture = texture;
         this.poser = poser;
         HumanoidModel<T> inner = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR));
@@ -74,6 +86,7 @@ public class CrimsonHumanoidRenderer<T extends Mob> extends HumanoidMobRenderer<
         m.rightArmPose = HumanoidModel.ArmPose.EMPTY;
         m.leftArmPose = HumanoidModel.ArmPose.EMPTY;
         poser.accept(entity, m);
+        ((PosedModel<T>) m).tint = modelTint(entity);
         super.render(entity, yaw, partialTick, poseStack, buffer, light);
     }
 
@@ -82,18 +95,54 @@ public class CrimsonHumanoidRenderer<T extends Mob> extends HumanoidMobRenderer<
         return texture;
     }
 
+    /** Colour multiplied over the body this frame (ARGB), -1 for none. */
+    protected int modelTint(T entity) {
+        return -1;
+    }
+
+    /**
+     * A part hung straight off the model root beside the biped parts (the Hierarch's ring of ward orbs), or null if this
+     * model has none. Such a part is drawn with the body and turned by the hold pose.
+     */
+    static ModelPart rootPart(HumanoidModel<?> m, String name) {
+        return m instanceof PosedModel<?> p && p.root.hasChild(name) ? p.root.getChild(name) : null;
+    }
+
+    /** Ticks this model has lived, partial tick included, as of its last setupAnim. */
+    static float age(HumanoidModel<?> m) {
+        return m instanceof PosedModel<?> p ? p.age : 0.0F;
+    }
+
     private static final class PosedModel<T extends Mob> extends HumanoidModel<T> {
+        /** Root parts drawn with the body that HumanoidModel itself skips. */
+        private static final String[] EXTRA = {"orbs"};
         private BiConsumer<T, HumanoidModel<T>> after = (e, m) -> {
         };
+        private int tint = -1;
+        private float age;
+        private final ModelPart root;
 
         PosedModel(ModelPart root) {
             super(root);
+            this.root = root;
         }
 
         @Override
         public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
             super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+            age = ageInTicks;
             after.accept(entity, this);
+        }
+
+        @Override
+        public void renderToBuffer(PoseStack poseStack, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay, int color) {
+            int c = tint == -1 ? color : net.minecraft.util.FastColor.ARGB32.multiply(color, tint);
+            super.renderToBuffer(poseStack, buffer, light, overlay, c);
+            for (String name : EXTRA) {
+                if (root.hasChild(name)) {
+                    root.getChild(name).render(poseStack, buffer, light, overlay, c);
+                }
+            }
         }
     }
 }

@@ -4,6 +4,7 @@ import com.fundamentum.thrown.ThrownStats;
 import com.fundamentum.thrown.ThrownWeapons;
 import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.entity.ai.CultistHurtByTargetGoal;
+import com.thaumaturgicconcilium.TCDataMaps;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import com.thaumaturgicconcilium.util.ValueInput;
 import com.thaumaturgicconcilium.util.ValueOutput;
@@ -38,7 +39,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Crimson Alchemist: the cult's medic (16 HP). It keeps 10-12 blocks from its enemy, runs from any player within
+ * Crimson Alchemist: the cult's medic (16 HP). The numbers below are defaults; the {@code cult_tuning} data map can
+ * change them. It keeps 10-12 blocks from its enemy, runs from any player within
  * 8 blocks, lobs a Crimson Fire Flask every 2.5 seconds, and every 5 seconds heals each hurt cult member within
  * 16 blocks of itself by 4 health.
  */
@@ -70,8 +72,10 @@ public class CrimsonAlchemist extends EntityCultist implements KitingAttackGoal.
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, FLEE_RANGE, 1.0, 1.4));
-        goalSelector.addGoal(2, new KitingAttackGoal(this, THROW_PERIOD, THROW_RANGE));
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class,
+                (float) TCDataMaps.cultTuning(this, "flee_distance", FLEE_RANGE), 1.0, 1.4));
+        goalSelector.addGoal(2, new KitingAttackGoal(this, Math.max(1, TCDataMaps.cultInt(this, "throw_interval_ticks", THROW_PERIOD)),
+                (float) TCDataMaps.cultTuning(this, "throw_range", THROW_RANGE)));
         goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 0.6));
         goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -149,16 +153,18 @@ public class CrimsonAlchemist extends EntityCultist implements KitingAttackGoal.
             healCooldown--;
             return;
         }
-        healCooldown = HEAL_PERIOD;
+        healCooldown = Math.max(1, TCDataMaps.cultInt(this, "heal_interval_ticks", HEAL_PERIOD));
+        double radius = TCDataMaps.cultTuning(this, "heal_radius", HEAL_RANGE);
+        float amount = (float) TCDataMaps.cultTuning(this, "heal_amount", HEAL_AMOUNT);
         ServerLevel level = (ServerLevel) level();
-        var hurt = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(HEAL_RANGE),
+        var hurt = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(radius),
                 e -> e != this && e.isAlive() && TCCrimson.isCultMember(e) && e.getHealth() < e.getMaxHealth()
-                        && e.distanceToSqr(this) <= HEAL_RANGE * HEAL_RANGE);
+                        && e.distanceToSqr(this) <= radius * radius);
         if (hurt.isEmpty()) {
             return;
         }
         for (LivingEntity member : hurt) {
-            member.heal(HEAL_AMOUNT);
+            member.heal(amount);
             level.sendParticles(ParticleTypes.HEART, member.getX(), member.getY() + member.getBbHeight() + 0.3, member.getZ(),
                     2, 0.3, 0.1, 0.3, 0.0);
         }

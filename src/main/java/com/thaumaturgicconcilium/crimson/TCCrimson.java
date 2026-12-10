@@ -10,6 +10,14 @@ import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import java.util.function.Supplier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ShieldItem;
+import com.thaumaturgicconcilium.cult.CRRegistry;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,6 +28,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.monster.Monster;
@@ -98,6 +107,20 @@ public final class TCCrimson {
     public static final DeferredHolder<EntityType<?>, EntityType<CrimsonAlchemist>> CRIMSON_ALCHEMIST = ENTITIES.register("crimson_alchemist",
             () -> EntityType.Builder.<CrimsonAlchemist>of(CrimsonAlchemist::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
                     .clientTrackingRange(8).build(key("crimson_alchemist")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonWarden>> CRIMSON_WARDEN = ENTITIES.register("crimson_warden",
+            () -> EntityType.Builder.<CrimsonWarden>of(CrimsonWarden::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_warden")));
+    /** The Warden's rare elder: shields the cult from range and fires crimson bolts. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonHierarch>> CRIMSON_HIERARCH = ENTITIES.register("crimson_hierarch",
+            () -> EntityType.Builder.<CrimsonHierarch>of(CrimsonHierarch::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_hierarch")));
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonInquisitor>> CRIMSON_INQUISITOR = ENTITIES.register("crimson_inquisitor",
+            () -> EntityType.Builder.<CrimsonInquisitor>of(CrimsonInquisitor::new, MobCategory.MONSTER).sized(0.6F, 1.95F)
+                    .clientTrackingRange(8).build(key("crimson_inquisitor")));
+    /** The cult's boss, called by a Crimson Offering. */
+    public static final DeferredHolder<EntityType<?>, EntityType<CrimsonKing>> CRIMSON_KING = ENTITIES.register("crimson_king",
+            () -> EntityType.Builder.<CrimsonKing>of(CrimsonKing::new, MobCategory.MONSTER).sized(1.2F, 3.6F).fireImmune()
+                    .clientTrackingRange(10).build(key("crimson_king")));
 
     // ---- projectiles ----
     public static final DeferredHolder<EntityType<?>, EntityType<EtherealShacklesEntity>> ETHEREAL_SHACKLES = ENTITIES.register("ethereal_shackles",
@@ -133,6 +156,10 @@ public final class TCCrimson {
     public static final DeferredItem<SpawnEggItem> CRIMSON_HIGH_PRIEST_SPAWN_EGG = egg("crimson_high_priest_spawn_egg", CRIMSON_HIGH_PRIEST);
     public static final DeferredItem<SpawnEggItem> CRIMSON_BULWARK_SPAWN_EGG = egg("crimson_bulwark_spawn_egg", CRIMSON_BULWARK);
     public static final DeferredItem<SpawnEggItem> CRIMSON_ALCHEMIST_SPAWN_EGG = egg("crimson_alchemist_spawn_egg", CRIMSON_ALCHEMIST);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_WARDEN_SPAWN_EGG = egg("crimson_warden_spawn_egg", CRIMSON_WARDEN);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_HIERARCH_SPAWN_EGG = egg("crimson_hierarch_spawn_egg", CRIMSON_HIERARCH);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_INQUISITOR_SPAWN_EGG = egg("crimson_inquisitor_spawn_egg", CRIMSON_INQUISITOR);
+    public static final DeferredItem<SpawnEggItem> CRIMSON_KING_SPAWN_EGG = egg("crimson_king_spawn_egg", CRIMSON_KING);
 
     // ---- gear ----
     /**
@@ -142,6 +169,27 @@ public final class TCCrimson {
     public static final DeferredItem<ShieldItem> CRIMSON_CULT_SHIELD = shield("crimson_cult_shield", 336);
     /** The smithing upgrade of the Crimson Cult Shield, with double its durability. */
     public static final DeferredItem<ShieldItem> CRIMSON_TOWER_SHIELD = shield("crimson_tower_shield", 672);
+    /** A light, quick cult blade (6 damage, 2.0 attacks a second); the Inquisitor's weapon. */
+    public static final DeferredItem<SwordItem> CRIMSON_CULT_BLADE = gear("crimson_cult_blade",
+            p -> new SwordItem(CRRegistry.CULTIST, p.attributes(SwordItem.createAttributes(CRRegistry.CULTIST, 2, -2.0F)).rarity(Rarity.UNCOMMON)));
+    /** A cult spear (a Fundamentum spear: hold use to charge, throw while sneaking, see fundamentum data). */
+    public static final DeferredItem<CrimsonCultSpearItem> CRIMSON_CULT_SPEAR = gear("crimson_cult_spear",
+            p -> new CrimsonCultSpearItem(p.durability(CRRegistry.CULTIST.getUses())
+                    .attributes(SwordItem.createAttributes(CRRegistry.CULTIST, 3, -2.9F)).rarity(Rarity.UNCOMMON)));
+    /** A cult flail (a Fundamentum flail, see fundamentum/flails data). */
+    public static final DeferredItem<SwordItem> CRIMSON_CULT_FLAIL = gear("crimson_cult_flail",
+            p -> new SwordItem(CRRegistry.CULTIST, p.attributes(SwordItem.createAttributes(CRRegistry.CULTIST, 3, -3.0F)).rarity(Rarity.UNCOMMON)));
+    /** Used at a cult ritual site, it calls the Crimson King. */
+    public static final DeferredItem<CrimsonOfferingItem> CRIMSON_OFFERING = gear("crimson_offering",
+            p -> new CrimsonOfferingItem(p.stacksTo(16).rarity(Rarity.RARE)));
+    /** The Crimson King's crown: a helmet (armour 3, toughness 2). */
+    public static final DeferredItem<RedCrownItem> RED_CROWN = gear("red_crown", p -> new RedCrownItem(p.stacksTo(1).rarity(Rarity.EPIC).fireResistant()
+            .attributes(ItemAttributeModifiers.builder()
+                    .add(Attributes.ARMOR, new AttributeModifier(ThaumaturgicConcilium.id("armor.red_crown"), 3.0, AttributeModifier.Operation.ADD_VALUE),
+                            EquipmentSlotGroup.HEAD)
+                    .add(Attributes.ARMOR_TOUGHNESS, new AttributeModifier(ThaumaturgicConcilium.id("armor.red_crown"), 2.0,
+                            AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.HEAD)
+                    .build())));
 
     // ---- effects (see CrimsonEffects) ----
     public static final DeferredHolder<MobEffect, MobEffect> CRIMSON_BANNER = MOB_EFFECTS.register("crimson_banner", CrimsonEffects::banner);
@@ -156,6 +204,8 @@ public final class TCCrimson {
     public static final TagKey<EntityType<?>> HIGH_PRIEST_REVIVES = TagKey.create(Registries.ENTITY_TYPE, ThaumaturgicConcilium.id("high_priest_revives"));
     /** Casters a Crimson Bulwark guards. */
     public static final TagKey<EntityType<?>> BULWARK_CHARGES = TagKey.create(Registries.ENTITY_TYPE, ThaumaturgicConcilium.id("bulwark_charges"));
+    /** What the Crimson King calls to his side, one picked at random per cultist. */
+    public static final TagKey<EntityType<?>> CRIMSON_KING_SUMMONS = TagKey.create(Registries.ENTITY_TYPE, ThaumaturgicConcilium.id("crimson_king_summons"));
 
     // ---- attachments ----
     /**
@@ -170,6 +220,9 @@ public final class TCCrimson {
      */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> EMPOWERED_UNTIL = ATTACHMENTS.register("empowered_until",
             () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("until").codec()).sync(ByteBufCodecs.VAR_LONG).build());
+    /** Game time until which a Crimson Inquisitor's mark lasts on an entity; marked players draw the cult on them. */
+    public static final DeferredHolder<AttachmentType<?>, AttachmentType<Long>> INQUISITOR_MARK_UNTIL = ATTACHMENTS.register("inquisitor_mark_until",
+            () -> AttachmentType.builder(() -> 0L).serialize(Codec.LONG.fieldOf("until").codec()).sync(ByteBufCodecs.VAR_LONG).build());
 
     private TCCrimson() {
     }
@@ -182,6 +235,30 @@ public final class TCCrimson {
         DeferredItem<SpawnEggItem> item = ITEMS.registerItem(name, p -> new net.neoforged.neoforge.common.DeferredSpawnEggItem((Supplier) type, 0xFFFFFF, 0xFFFFFF, p));
         TCRegistry.addToTab(item);
         return item;
+    }
+
+    private static <I extends Item> DeferredItem<I> gear(String name, java.util.function.Function<Item.Properties, I> factory) {
+        DeferredItem<I> item = ITEMS.registerItem(name, factory);
+        TCRegistry.addToTab(item);
+        return item;
+    }
+
+    /** The Red Crown, worn on the head (1.21.1 items equip by interface). */
+    public static class RedCrownItem extends Item implements net.minecraft.world.item.Equipable {
+        public RedCrownItem(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        public EquipmentSlot getEquipmentSlot() {
+            return EquipmentSlot.HEAD;
+        }
+
+        @Override
+        public net.minecraft.world.InteractionResultHolder<net.minecraft.world.item.ItemStack> use(net.minecraft.world.level.Level level,
+                net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
+            return swapWithEquipmentSlot(this, level, player, hand);
+        }
     }
 
     private static DeferredItem<CrimsonFlaskItem> flask(String name, Supplier<? extends EntityType<? extends CrimsonFlask>> entity) {
@@ -233,6 +310,7 @@ public final class TCCrimson {
         CrimsonEffects.register(NeoForge.EVENT_BUS);
         CrimsonHighPriest.register(NeoForge.EVENT_BUS);
         CrimsonBulwark.register(NeoForge.EVENT_BUS);
+        CrimsonWarden.register(NeoForge.EVENT_BUS);
         modBus.addListener(TCCrimson::attributes);
         modBus.addListener(TCCrimson::spawnPlacements);
         modBus.addListener((DataPackRegistryEvent.NewRegistry e) -> e.dataPackRegistry(ParanoidWarriorVariant.REGISTRY_KEY,
@@ -257,6 +335,10 @@ public final class TCCrimson {
         event.put(CRIMSON_HIGH_PRIEST.get(), CrimsonHighPriest.createAttributes().build());
         event.put(CRIMSON_BULWARK.get(), CrimsonBulwark.createAttributes().build());
         event.put(CRIMSON_ALCHEMIST.get(), CrimsonAlchemist.createAttributes().build());
+        event.put(CRIMSON_WARDEN.get(), CrimsonWarden.createAttributes().build());
+        event.put(CRIMSON_HIERARCH.get(), CrimsonWarden.createAttributes().build());
+        event.put(CRIMSON_INQUISITOR.get(), CrimsonInquisitor.createAttributes().build());
+        event.put(CRIMSON_KING.get(), CrimsonKing.createAttributes().build());
     }
 
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -272,6 +354,9 @@ public final class TCCrimson {
         place(event, CRIMSON_HIGH_PRIEST.get());
         place(event, CRIMSON_BULWARK.get());
         place(event, CRIMSON_ALCHEMIST.get());
+        place(event, CRIMSON_WARDEN.get());
+        place(event, CRIMSON_HIERARCH.get());
+        place(event, CRIMSON_INQUISITOR.get());
     }
 
     private static <T extends Monster> void place(RegisterSpawnPlacementsEvent event, EntityType<T> type) {

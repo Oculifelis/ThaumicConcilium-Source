@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/handheld",
+ "textures": {
+  "layer0": "thaumaturgicconcilium:item/crimson_cult_blade"
+ }
+}

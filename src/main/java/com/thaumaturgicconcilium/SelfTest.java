@@ -68,6 +68,25 @@ final class SelfTest {
         }
     }
 
+    /** The cult_tuning data map loads: every tuned cult mob has its entry, with all its keys (values match the code). */
+    private static void cultTuning() {
+        String[] names = {"crimson_alchemist", "crimson_high_priest", "crimson_bulwark", "crimson_summoner", "crimson_warden",
+                "crimson_hierarch", "crimson_inquisitor", "crimson_king"};
+        int[] keys = {6, 5, 11, 6, 4, 7, 4, 12};
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ThaumaturgicConcilium.id(names[i]));
+            java.util.Map<String, Double> values = type.builtInRegistryHolder().getData(TCDataMaps.CULT_TUNING);
+            if (values == null || values.size() != keys[i]) {
+                bad.add(names[i] + "=" + (values == null ? "none" : values.size()));
+            }
+        }
+        double share = TCDataMaps.cultTuning(com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_HIERARCH.get(), "redirect_share", -1.0);
+        double ritual = TCDataMaps.cultTuning(com.thaumaturgicconcilium.crimson.TCCrimson.CRIMSON_KING.get(), "ritual_ticks", -1.0);
+        check("cult_tuning_loaded", bad.isEmpty() && share == 0.5 && ritual == 120.0,
+                (names.length - bad.size()) + "/" + names.length + " entries, wrong " + bad + ", hierarch share " + share + ", king ritual " + ritual);
+    }
+
     /** The damage types load with their vanilla and Fundamentum tags, and the items given base aspects in 0.7.0 have them. */
     private static void damageAndAspects(ServerLevel level) {
         var types = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE);
@@ -110,7 +129,8 @@ final class SelfTest {
 
     /** Concilium's own cultists, each of which also drops the cult's cloth and plate (loot modifiers to cultist_materials). */
     static final String[] CULTISTS = {"crimson_paladin", "crimson_archer", "crimson_ranger", "crimson_standard_bearer",
-            "crimson_ritualist", "crimson_hexer", "crimson_summoner", "crimson_high_priest", "crimson_bulwark", "crimson_alchemist"};
+            "crimson_ritualist", "crimson_hexer", "crimson_summoner", "crimson_high_priest", "crimson_bulwark", "crimson_alchemist",
+            "crimson_warden", "crimson_hierarch", "crimson_inquisitor"};
 
     /**
      * Rolls each cultist's loot table (global loot modifiers included) 256 times as if a player killed it without looting:
@@ -194,10 +214,12 @@ final class SelfTest {
                     && busy.deploy() == -7, busy.snapshot());
             buildCost();
             damageAndAspects(level);
+            cultTuning();
             cultDrops(level);
             com.thaumaturgicconcilium.crimson.CrimsonSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonProvokeSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.BulwarkSelfTest.start(level, SelfTest::check);
+            com.thaumaturgicconcilium.crimson.CrimsonCourtSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.item.SoapSelfTest.run(level, SelfTest::check);
             if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases")) {
                 com.thaumaturgicconcilium.compat.bases.link.cult.BasesCultSelfTest.run(level, SelfTest::check);

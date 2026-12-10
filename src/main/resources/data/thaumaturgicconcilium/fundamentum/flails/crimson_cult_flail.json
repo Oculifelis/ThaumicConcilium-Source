@@ -1,0 +1,123 @@
+{
+ "item": "thaumaturgicconcilium:crimson_cult_flail",
+ "physics": "links",
+ "material": "fundamentum:magic",
+ "kind": "fundamentum:morning_star",
+ "damage": 9,
+ "head_color": "#8E1B2B",
+ "chain_color": "#3A2A2E",
+ "parts": {
+  "base": "thaumaturgicconcilium:item/crimson_cult_flail_handle",
+  "still": "thaumaturgicconcilium:item/crimson_cult_flail_in_hand",
+  "scale": 2.2,
+  "links": [
+   {
+    "model": "thaumaturgicconcilium:item/crimson_cult_flail_link_0",
+    "pivot": [
+     8.0,
+     12.0,
+     8.0
+    ],
+    "axis": [
+     -0.7071,
+     -0.7071,
+     0.0
+    ],
+    "length": 2.0,
+    "mass": 1,
+    "stiffness": 0,
+    "damping": 0,
+    "rest_bend": 0,
+    "max_bend": 100
+   },
+   {
+    "model": "thaumaturgicconcilium:item/crimson_cult_flail_link_1",
+    "pivot": [
+     6.5858,
+     10.5858,
+     8.0
+    ],
+    "axis": [
+     -0.7071,
+     -0.7071,
+     0.0
+    ],
+    "length": 2.0,
+    "mass": 1,
+    "stiffness": 0,
+    "damping": 0,
+    "rest_bend": 0,
+    "max_bend": 100
+   },
+   {
+    "model": "thaumaturgicconcilium:item/crimson_cult_flail_link_2",
+    "pivot": [
+     5.1716,
+     9.1716,
+     8.0
+    ],
+    "axis": [
+     -0.7071,
+     -0.7071,
+     0.0
+    ],
+    "length": 2.0,
+    "mass": 1,
+    "stiffness": 0,
+    "damping": 0,
+    "rest_bend": 0,
+    "max_bend": 100
+   },
+   {
+    "model": "thaumaturgicconcilium:item/crimson_cult_flail_link_3",
+    "pivot": [
+     3.7574,
+     7.7574,
+     8.0
+    ],
+    "axis": [
+     -0.7071,
+     -0.7071,
+     0.0
+    ],
+    "length": 2.0,
+    "mass": 1,
+    "stiffness": 0,
+    "damping": 0,
+    "rest_bend": 0,
+    "max_bend": 100
+   }
+  ],
+  "head": {
+   "model": "thaumaturgicconcilium:item/crimson_cult_flail_head",
+   "pivot": [
+    2.3431,
+    6.3431,
+    8.0
+   ],
+   "axis": [
+    -0.7071,
+    -0.7071,
+    0.0
+   ],
+   "length": 2.5,
+   "mass": 6,
+   "stiffness": 0,
+   "hitbox": true,
+   "hit_radius": 0.45
+  },
+  "keep_out": {
+   "from": [
+    8,
+    -4.75,
+    8
+   ],
+   "to": [
+    8,
+    10.75,
+    8
+   ],
+   "radius": 1.6
+  }
+ }
+}

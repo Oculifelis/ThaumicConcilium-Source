@@ -30,7 +30,11 @@
       "recipes": [
         "thaumaturgicconcilium:arcane/crimson_sword",
         "thaumaturgicconcilium:arcane/crimson_taint_flask",
-        "thaumaturgicconcilium:arcane/crimson_fire_flask"
+        "thaumaturgicconcilium:arcane/crimson_fire_flask",
+        "thaumaturgicconcilium:arcane/crimson_cult_shield",
+        "thaumaturgicconcilium:arcane/crimson_cult_blade",
+        "thaumaturgicconcilium:arcane/crimson_cult_spear",
+        "thaumaturgicconcilium:arcane/crimson_cult_flail"
       ]
     }
   ],

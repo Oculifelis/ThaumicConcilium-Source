@@ -4,6 +4,7 @@ import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.entity.ai.CultistHurtByTargetGoal;
 import com.leclowndu93150.thaumaturge.content.particle.TaintFumeParticleOptions;
 import com.leclowndu93150.thaumaturge.registry.TTSounds;
+import com.thaumaturgicconcilium.TCDataMaps;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -89,6 +90,8 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
 
     private int revivesLeft = REVIVES;
     private int chanting;
+    /** Length of the current chant, for how far the fire column has built. */
+    private int chantTotal = 1;
     private int cooldown;
     @Nullable
     private EntityType<?> fallenType;
@@ -102,6 +105,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
 
     public CrimsonHighPriest(EntityType<? extends CrimsonHighPriest> type, Level level) {
         super(type, level);
+        revivesLeft = TCDataMaps.cultInt(this, "revives", REVIVES);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -133,8 +137,9 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
         if (!(dead.level() instanceof ServerLevel level) || wasRaised(dead) || !dead.getType().builtInRegistryHolder().is(TCCrimson.HIGH_PRIEST_REVIVES)) {
             return;
         }
-        for (CrimsonHighPriest priest : level.getEntitiesOfClass(CrimsonHighPriest.class, dead.getBoundingBox().inflate(REVIVE_RANGE),
-                p -> p.isAlive() && p.revivesLeft > 0 && p.distanceToSqr(dead) <= REVIVE_RANGE * REVIVE_RANGE)) {
+        double range = TCDataMaps.cultTuning(TCCrimson.CRIMSON_HIGH_PRIEST.get(), "revive_radius", REVIVE_RANGE);
+        for (CrimsonHighPriest priest : level.getEntitiesOfClass(CrimsonHighPriest.class, dead.getBoundingBox().inflate(range),
+                p -> p.isAlive() && p.revivesLeft > 0 && p.distanceToSqr(dead) <= range * range)) {
             priest.remember(dead.getType(), dead.position(), level.getGameTime());
         }
     }
@@ -195,7 +200,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
     }
 
     private boolean hasFallen(long now) {
-        if (fallenType != null && now - fallenTime > FALLEN_MEMORY) {
+        if (fallenType != null && now - fallenTime > TCDataMaps.cultInt(this, "fallen_memory_ticks", FALLEN_MEMORY)) {
             fallenType = null;
             fallenAt = null;
         }
@@ -204,7 +209,8 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
 
     /** Begins the chant over the remembered fall (the self test passes a short one). */
     void startChant(int ticks) {
-        chanting = ticks;
+        chanting = Math.max(1, ticks);
+        chantTotal = chanting;
         entityData.set(CHANTING, true);
         playSound(SoundEvents.EVOKER_PREPARE_SUMMON, 1.0F, 0.7F);
     }
@@ -215,7 +221,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
 
     private void cancelChant() {
         chanting = 0;
-        cooldown = CANCEL_COOLDOWN;
+        cooldown = TCDataMaps.cultInt(this, "chant_break_cooldown_ticks", CANCEL_COOLDOWN);
         cancelled++;
         entityData.set(CHANTING, false);
         playSound(SoundEvents.FIRE_EXTINGUISH, 0.8F, 0.9F);
@@ -243,7 +249,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
         long now = level.getGameTime();
         if (chanting <= 0) {
             if (cooldown <= 0 && revivesLeft > 0 && getTarget() != null && hasFallen(now)) {
-                startChant(CHANT_TICKS);
+                startChant(TCDataMaps.cultInt(this, "chant_ticks", CHANT_TICKS));
             }
             return;
         }
@@ -260,7 +266,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
             level.playSound(null, getX(), getY(), getZ(), TTSounds.CHANT.get(), SoundSource.HOSTILE, 1.0F, 0.8F);
         }
         if (chanting % 4 == 0) {
-            float done = 1.0F - chanting / (float) CHANT_TICKS;
+            float done = 1.0F - chanting / (float) chantTotal;
             // the Summoner's calling fire (its shade-arrival burst), built up as a column over the chant
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + done, at.z, 3 + (int) (done * 8), 0.3, done, 0.3, 0.02);
             level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + done, at.z, 1 + (int) (done * 3), 0.25, done * 0.8, 0.25, 0.01);
@@ -342,7 +348,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
     public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag tag$) {
         ValueInput in = new ValueInput(tag$, registryAccess());
         super.readAdditionalSaveData(in.tag());
-        revivesLeft = in.getIntOr(REVIVES_KEY, REVIVES);
+        revivesLeft = in.getIntOr(REVIVES_KEY, TCDataMaps.cultInt(this, "revives", REVIVES));
         chanting = 0;
         entityData.set(CHANTING, false);
     }

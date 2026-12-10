@@ -47,6 +47,14 @@
       {
         "data": "thaumaturgicconcilium:crimson_bulwark",
         "weight": 1
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_warden",
+        "weight": 1
+      },
+      {
+        "data": "thaumaturgicconcilium:crimson_inquisitor",
+        "weight": 1
       }
     ],
     "max_guards": 8,

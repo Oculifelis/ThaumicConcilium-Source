@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "thaumaturgicconcilium:item/crimson_cult_flail_handle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "thaumaturgicconcilium:item/crimson_cult_flail_flat"
+    },
+    "ground": {
+      "parent": "thaumaturgicconcilium:item/crimson_cult_flail_flat"
+    },
+    "fixed": {
+      "parent": "thaumaturgicconcilium:item/crimson_cult_flail_flat"
+    }
+  }
+}
