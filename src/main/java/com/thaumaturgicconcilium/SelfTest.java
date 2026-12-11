@@ -230,11 +230,17 @@ final class SelfTest {
             com.thaumaturgicconcilium.item.SoapSelfTest.run(level, SelfTest::check);
             if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases")) {
                 com.thaumaturgicconcilium.compat.bases.link.cult.BasesCultSelfTest.run(level, SelfTest::check);
+                com.thaumaturgicconcilium.compat.bases.BraceletSelfTest.run(level, SelfTest::check);
             } else {
+                boolean bracelet = net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(ThaumaturgicConcilium.id("casting_bracelet_infernal"));
+                check("no_bases_no_bracelets", !bracelet, "casting_bracelet_infernal registered=" + bracelet);
                 boolean gunner = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(ThaumaturgicConcilium.id("crimson_duelist"));
                 check("no_bases_no_gunners", !gunner, "crimson_duelist registered=" + gunner);
                 String raid = com.thaumaturgicconcilium.compat.bases.CrimsonRaid.selfTestStart(level, new BlockPos(0, 64, 0));
                 check("no_bases_no_raid", !raid.equals("up"), raid);
+            }
+            if (net.neoforged.fml.ModList.get().isLoaded("gadomancyawakened")) {
+                com.thaumaturgicconcilium.compat.gadomancy.link.GadomancySelfTest.run(level, SelfTest::check);
             }
         } catch (Exception ex) {
             ThaumaturgicConcilium.LOG.error("SELFTEST FAIL crashed", ex);

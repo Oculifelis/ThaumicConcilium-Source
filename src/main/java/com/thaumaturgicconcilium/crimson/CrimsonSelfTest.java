@@ -155,8 +155,24 @@ public final class CrimsonSelfTest {
         check.check("crimson_archer_bow_arrow", bow && arrows.size() == 1 && fromBow,
                 "holds " + archer.getMainHandItem() + ", arrows " + arrows.size() + (arrows.isEmpty() ? "" : ", weapon " + arrows.get(0).getWeaponItem()));
         // a second archer with its behaviour on draws the bow (item in use, synced to clients) before it shoots
-        drawer = spawn(TCCrimson.CRIMSON_ARCHER.get(), at(16, 8));
-        drawTarget = stand(at(22, 8));
+        // on a level, open lane so a hill or tree in a new world never blocks its sight of the stand
+        int laneY = Integer.MIN_VALUE;
+        for (int dx = 15; dx <= 23; dx++) {
+            for (int dz = 7; dz <= 9; dz++) {
+                laneY = Math.max(laneY, at(dx, dz).getY());
+            }
+        }
+        for (int dx = 15; dx <= 23; dx++) {
+            for (int dz = 7; dz <= 9; dz++) {
+                BlockPos floor = new BlockPos(origin.getX() + dx, laneY - 1, origin.getZ() + dz);
+                level.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                for (int dy = 0; dy < 3; dy++) {
+                    level.setBlock(floor.above(1 + dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        drawer = spawn(TCCrimson.CRIMSON_ARCHER.get(), new BlockPos(origin.getX() + 16, laneY, origin.getZ() + 8));
+        drawTarget = stand(new BlockPos(origin.getX() + 22, laneY, origin.getZ() + 8));
         drawer.setTarget(drawTarget);
 
         // the Hexer's curse, cancelled by a hit
@@ -280,7 +296,9 @@ public final class CrimsonSelfTest {
             // an arrow that hits the stand is used up and breaks it, so a broken stand also counts as a shot
             boolean hit = drawTarget != null && !drawTarget.isAlive();
             check.check("crimson_archer_draws_bow", drawnTicks >= CrimsonArcher.DRAW_TICKS - 2 && (shot >= 1 || hit),
-                    "longest draw " + drawnTicks + " ticks, arrows in flight " + shot + ", target hit " + hit + ", holds " + drawer.getMainHandItem());
+                    "longest draw " + drawnTicks + " ticks, arrows in flight " + shot + ", target hit " + hit + ", holds " + drawer.getMainHandItem()
+                            + ", archer at " + drawer.blockPosition() + " target " + drawer.getTarget() + " sees it "
+                            + (drawTarget != null && drawer.getSensing().hasLineOfSight(drawTarget)));
             for (Mob m : fresh) {
                 check.check("crimson_spawns_ticks " + EntityType.getKey(m.getType()).getPath(), m.isAlive() && !m.isRemoved() && m.tickCount >= 50,
                         "alive " + m.isAlive() + ", ticks " + m.tickCount + ", at " + m.blockPosition());
