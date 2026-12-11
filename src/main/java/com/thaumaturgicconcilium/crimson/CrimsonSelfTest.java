@@ -267,6 +267,11 @@ public final class CrimsonSelfTest {
         if (tick == SETUP) {
             setup();
         }
+        if (bearer != null && bannered != null && tick < SETUP + 60) {
+            // the Standard-Bearer needs its behaviour for the aura, so it may wander or drop into a hole on a normal world;
+            // the Paladin it should reach is kept beside it
+            bannered.moveTo(bearer.getX() + 3.0, bearer.getY(), bearer.getZ(), 0.0F, 0.0F);
+        }
         if (drawer != null && tick < SETUP + 60 && drawer.isUsingItem() && drawer.getUseItem().getItem() instanceof BowItem) {
             drawnTicks = Math.max(drawnTicks, drawer.getTicksUsingItem());
         }
@@ -281,7 +286,9 @@ public final class CrimsonSelfTest {
                         "alive " + m.isAlive() + ", ticks " + m.tickCount + ", at " + m.blockPosition());
             }
             check.check("crimson_banner_aura_applies", bannered.hasEffect(TCCrimson.CRIMSON_BANNER),
-                    "paladin effects " + bannered.getActiveEffects());
+                    "paladin effects " + bannered.getActiveEffects() + ", bearer at " + bearer.blockPosition() + " paladin at "
+                            + bannered.blockPosition() + " distance " + Math.sqrt(bearer.distanceToSqr(bannered))
+                            + " alive " + bearer.isAlive() + " banner down " + ((CrimsonStandardBearer) bearer).isBannerDown());
             check.check("crimson_ritualist_ward_applies", warded.hasEffect(TCCrimson.CRIMSON_WARD) && warded.getAbsorptionAmount() >= 8.0F,
                     "absorption " + warded.getAbsorptionAmount() + ", ritualist target " + ritualist.getTarget()
                             + ", wards cast " + saved(ritualist).getInt(CrimsonRitualist.WARDS_KEY)

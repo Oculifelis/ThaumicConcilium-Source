@@ -24,7 +24,13 @@ final class SelfTest {
 
     static void register() {
         if (Boolean.getBoolean("thaumaturgicconcilium.selftest")) {
-            NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> run(e.getServer().overworld()));
+            NeoForge.EVENT_BUS.addListener((ServerStartedEvent e) -> {
+                // 1.21.1 keeps only a few chunks round spawn entity-ticking; the Crimson and provoke checks place mobs up
+                // to ~130 blocks out, and a mob in a chunk without loaded entities is invisible to every entity scan
+                e.getServer().getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_SPAWN_CHUNK_RADIUS)
+                        .set(10, e.getServer());
+                run(e.getServer().overworld());
+            });
         }
     }
 
@@ -216,6 +222,7 @@ final class SelfTest {
             damageAndAspects(level);
             cultTuning();
             cultDrops(level);
+            com.thaumaturgicconcilium.cult.NCRSelfTest.run(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonProvokeSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.BulwarkSelfTest.start(level, SelfTest::check);

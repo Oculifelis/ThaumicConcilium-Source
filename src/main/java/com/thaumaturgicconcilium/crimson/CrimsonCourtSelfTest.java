@@ -55,6 +55,11 @@ public final class CrimsonCourtSelfTest {
         if (done || ++tick < RUN_AT) {
             return;
         }
+        // on a fresh world the widened spawn area loads its entities over a few ticks; wait for the farthest spots,
+        // but never past tick 80 so the court still runs before the provoke test stops the server
+        if (tick < 80 && !(level.isPositionEntityTicking(at(60, -60)) && level.isPositionEntityTicking(at(-34, 25)))) {
+            return;
+        }
         done = true;
         try {
             warden();
@@ -125,6 +130,10 @@ public final class CrimsonCourtSelfTest {
 
         // the Hierarch: a smaller share, keeps its distance, a bolt at whoever hurt a ward
         CrimsonHierarch hierarch = spawn(TCCrimson.CRIMSON_HIERARCH.get(), x - 3, z + 3);
+        // in open air, level with each other, so hills or trees between two heightmap spots on a normal world
+        // cannot block the sight line the bolt needs
+        hierarch.moveTo(hierarch.getX(), foe.getY() + 40.0, hierarch.getZ(), 0.0F, 0.0F);
+        foe.moveTo(hierarch.getX() + 6.0, hierarch.getY(), hierarch.getZ(), 0.0F, 0.0F);
         hierarch.noteWardAttacker(foe);
         net.minecraft.world.entity.LivingEntity aim = hierarch.boltTarget(level);
         int boltsBefore = hierarch.bolts;
@@ -157,7 +166,10 @@ public final class CrimsonCourtSelfTest {
                 h -> h.getTags().contains("tc_selftest_mark"));
         boolean replaced = rolled.isRemoved() && made.size() == 1 && made.get(0).position().distanceTo(at) < 0.01;
         check.check("warden_becomes_hierarch", kept && replaced && CrimsonWarden.RARE_CHANCE == 0.1,
-                "kept " + kept + ", warden removed " + rolled.isRemoved() + ", hierarchs " + made.size());
+                "kept " + kept + ", warden removed " + rolled.isRemoved() + ", hierarchs " + made.size()
+                        + ", all hierarchs " + level.getEntities(TCCrimson.CRIMSON_HIERARCH.get(), e -> true).stream()
+                                .map(e -> e.blockPosition() + " " + e.getTags()).toList()
+                        + ", warden at " + rolled.blockPosition() + " entity ticking " + level.isPositionEntityTicking(rolled.blockPosition()));
         made.forEach(Mob::discard);
     }
 
@@ -237,7 +249,9 @@ public final class CrimsonCourtSelfTest {
             boolean robed = kings.size() == 1 && kings.get(0).form() == CrimsonKing.ROBED && kings.get(0).isImmobile();
             check.check("offering_calls_king", atSite && offSite && robed && afterFirst == 1 && calledAgain == 1 && stack.getCount() == 1,
                     "at site " + atSite + ", off site refused " + offSite + ", kings " + kings.size() + ", robed in ritual " + robed
-                            + ", offerings 2 -> " + afterFirst + " -> " + stack.getCount() + ", kings after second use " + calledAgain);
+                            + ", offerings 2 -> " + afterFirst + " -> " + stack.getCount() + ", kings after second use " + calledAgain
+                            + ", all kings " + level.getEntities(TCCrimson.CRIMSON_KING.get(), e -> true).stream().map(e -> e.blockPosition().toShortString()).toList()
+                            + ", site at " + pos + " entity ticking " + level.isPositionEntityTicking(pos));
         } finally {
             kings.forEach(Entity::discard);
             level.getChunk(hx, hz).setStartForStructure(structure, net.minecraft.world.level.levelgen.structure.StructureStart.INVALID_START);
@@ -301,6 +315,9 @@ public final class CrimsonCourtSelfTest {
                         && own == first + again,
                 "first " + first + ", again " + again + ", alive " + own);
 
+        // level with the King, as on the flat test world, so a slope cannot put the foe out of the sweep's reach
+        foe.moveTo(king.getX() - 2.0, king.getY(), king.getZ(), 0.0F, 0.0F);
+        cultist.moveTo(king.getX() + 3.0, king.getY(), king.getZ(), 0.0F, 0.0F);
         float foeBefore = foe.getHealth();
         float cultBefore = cultist.getHealth();
         int hit = king.sweep(level);
