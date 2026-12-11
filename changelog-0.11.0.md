@@ -1,1 +1,2 @@
-- Fixed the Red Crown sitting too high when worn
+- Added the five casting bracelets to 1.21.1
+- Added the sin aspect auras for Gadomancy Awakened pylons to 1.21.1

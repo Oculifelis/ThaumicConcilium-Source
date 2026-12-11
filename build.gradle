@@ -45,6 +45,9 @@ dependencies {
     if (project.hasProperty('partners')) {
         runtimeOnly fileTree(dir: 'libs/partners', include: '*.jar')
         runtimeOnly fileTree(dir: 'libs/partners/deps', include: '*.jar')
+    } else if (project.hasProperty('partnerjars')) {
+        // -Ppartnerjars=thaumaturgicbases,gadomancyawakened: only those partner jars on the runs (no extra deps needed)
+        runtimeOnly fileTree(dir: 'libs/partners', include: project.property('partnerjars').toString().split(',').collect { it.trim() + '-*.jar' })
     } else if (project.hasProperty('bases')) {
         // -Pbases=1: only Thaumic Bases on the runs, for the cult's gunners and the Crimson Raid
         runtimeOnly fileTree(dir: 'libs/partners', include: 'thaumaturgicbases-*.jar')
