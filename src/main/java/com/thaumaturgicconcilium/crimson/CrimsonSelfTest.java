@@ -287,7 +287,7 @@ public final class CrimsonSelfTest {
             }
             check.check("crimson_banner_aura_applies", bannered.hasEffect(TCCrimson.CRIMSON_BANNER),
                     "paladin effects " + bannered.getActiveEffects() + ", bearer at " + bearer.blockPosition() + " paladin at "
-                            + bannered.blockPosition() + " distance " + Math.sqrt(bearer.distanceToSqr(bannered))
+                            + bannered.blockPosition() + " distance " + Math.sqrt(bearer.distanceToSqr(bannered)) + ", bearer no ai " + bearer.isNoAi()
                             + " alive " + bearer.isAlive() + " banner down " + ((CrimsonStandardBearer) bearer).isBannerDown());
             check.check("crimson_ritualist_ward_applies", warded.hasEffect(TCCrimson.CRIMSON_WARD) && warded.getAbsorptionAmount() >= 8.0F,
                     "absorption " + warded.getAbsorptionAmount() + ", ritualist target " + ritualist.getTarget()
