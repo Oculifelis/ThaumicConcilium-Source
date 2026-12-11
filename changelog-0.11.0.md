@@ -1,0 +1,1 @@
+- Fixed the Red Crown sitting too high when worn

@@ -269,6 +269,11 @@ public final class CrimsonSelfTest {
         if (tick == SETUP) {
             setup();
         }
+        if (bearer != null && bannered != null && tick < SETUP + 60) {
+            // the Standard-Bearer needs its behaviour for the aura, so it may wander or drop into a hole on a normal world;
+            // the Paladin it should reach is kept beside it
+            bannered.snapTo(bearer.getX() + 3.0, bearer.getY(), bearer.getZ(), 0.0F, 0.0F);
+        }
         if (drawer != null && tick < SETUP + 60 && drawer.isUsingItem() && drawer.getUseItem().getItem() instanceof BowItem) {
             drawnTicks = Math.max(drawnTicks, drawer.getTicksUsingItem());
         }

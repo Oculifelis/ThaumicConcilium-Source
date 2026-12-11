@@ -129,6 +129,10 @@ public final class CrimsonCourtSelfTest {
 
         // the Hierarch: a smaller share, keeps its distance, a bolt at whoever hurt a ward
         CrimsonHierarch hierarch = spawn(TCCrimson.CRIMSON_HIERARCH.get(), x - 3, z + 3);
+        // in open air, level with each other, so hills or trees between two heightmap spots on a normal world
+        // cannot block the sight line the bolt needs
+        hierarch.snapTo(hierarch.getX(), foe.getY() + 40.0, hierarch.getZ(), 0.0F, 0.0F);
+        foe.snapTo(hierarch.getX() + 6.0, hierarch.getY(), hierarch.getZ(), 0.0F, 0.0F);
         hierarch.noteWardAttacker(foe);
         LivingEntity aim = hierarch.boltTarget(level);
         int boltsBefore = hierarch.bolts;
@@ -310,6 +314,9 @@ public final class CrimsonCourtSelfTest {
                         && own == first + again,
                 "first " + first + ", again " + again + ", alive " + own);
 
+        // level with the King, as on the flat test world, so a slope cannot put the foe out of the sweep's reach
+        foe.snapTo(king.getX() - 2.0, king.getY(), king.getZ(), 0.0F, 0.0F);
+        cultist.snapTo(king.getX() + 3.0, king.getY(), king.getZ(), 0.0F, 0.0F);
         float foeBefore = foe.getHealth();
         float cultBefore = cultist.getHealth();
         int hit = king.sweep(level);

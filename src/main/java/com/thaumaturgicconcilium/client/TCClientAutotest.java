@@ -38,9 +38,11 @@ public final class TCClientAutotest {
     /** Ticks after the scene is built before the first subject, so the spectator camera has settled. */
     private static final int WARMUP = 40;
     /** Held mode: -Pautotest=held or held:<item id> (default the Drainage Syringe). */
-    private static final boolean SYRINGE = MODE != null && MODE.startsWith("held");
+    private static final boolean SYRINGE = MODE != null && (MODE.startsWith("held") || MODE.startsWith("worn:"));
+    /** Worn mode: -Pautotest=worn:<item id>, the held shots with the item also worn in the head slot (third person shows it on the head). */
+    private static final boolean WORN = MODE != null && MODE.startsWith("worn:");
     private static final boolean MILL = "mill".equals(MODE);
-    private static final String HELD = MODE != null && MODE.startsWith("held:") ? MODE.substring(5) : "thaumaturgicconcilium:drainage_syringe";
+    private static final String HELD = MODE != null && (MODE.startsWith("held:") || MODE.startsWith("worn:")) ? MODE.substring(5) : "thaumaturgicconcilium:drainage_syringe";
     /** Priest mode: -Pautotest=priest, the Crimson High Priest's flames and taint fumes at rest and chanting. */
     private static final boolean PRIEST = "priest".equals(MODE);
     /** Merge mode: -Pautotest=merge, review shots of the research tab, the creative tab and the Crimson Bulwark. */
@@ -269,6 +271,9 @@ public final class TCClientAutotest {
                 run(mc, "kill @e[type=!player]", "fill -6 -60 -6 6 -54 6 minecraft:air", "clear @a",
                     "item replace entity @a weapon.mainhand with " + item, "item replace entity @a weapon.offhand with minecraft:brush",
                     "tp @a 0.5 -60 0.5 180 10");
+                if (WORN) {
+                    run(mc, "item replace entity @a armor.head with " + item);
+                }
             }
             case 100 -> syringeShot(mc, "firstperson");
             case 110 -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);

@@ -222,6 +222,7 @@ final class SelfTest {
             damageAndAspects(level);
             cultTuning();
             cultDrops(level);
+            com.thaumaturgicconcilium.cult.NCRSelfTest.run(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonProvokeSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.BulwarkSelfTest.start(level, SelfTest::check);
