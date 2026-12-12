@@ -1,8 +1,11 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "thaumichorizons"
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+        { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+      ]
     }
   ],
   "type": "thaumaturge:infusion",
@@ -25,16 +28,38 @@
   },
   "components": [
     {
-      "item": "thaumichorizons:focus_containment"
+      "type": "neoforge:components",
+      "items": "thaumaturge:focus_1",
+      "components": {
+        "thaumaturge:spell": {
+          "style": "channeled",
+          "root": {
+            "part": "thaumaturge:origin",
+            "children": [
+              {
+                "part": "thaumaturge:beam",
+                "settings": {
+                  "range": 12
+                },
+                "children": [
+                  {
+                    "part": "thaumichorizons:containment"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
     },
     {
-      "item": "thaumichorizons:syringe_human"
+      "item": "thaumichorizons:blood_syringe"
     },
     {
       "item": "thaumaturge:seal_guard"
     },
     {
-      "item": "thaumichorizons:syringe_human"
+      "item": "thaumichorizons:blood_syringe"
     }
   ],
   "instability": 8,

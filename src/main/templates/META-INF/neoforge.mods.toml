@@ -1,6 +1,7 @@
 modLoader="javafml"
 loaderVersion="[4,)"
 license="${mod_license}"
+issueTrackerURL="https://github.com/Oculifelis/ThaumicConcilium-Source/issues"
 
 [[mods]]
 modId="${mod_id}"

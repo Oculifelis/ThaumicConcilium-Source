@@ -228,7 +228,7 @@ final class SelfTest {
             com.thaumaturgicconcilium.crimson.BulwarkSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonCourtSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.item.SoapSelfTest.run(level, SelfTest::check);
-            if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases")) {
+            if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases") && com.thaumaturgicconcilium.TCConfig.compat("thaumaturgicbases")) {
                 com.thaumaturgicconcilium.compat.bases.link.cult.BasesCultSelfTest.run(level, SelfTest::check);
                 com.thaumaturgicconcilium.compat.bases.BraceletSelfTest.run(level, SelfTest::check);
             } else {
@@ -239,7 +239,14 @@ final class SelfTest {
                 String raid = com.thaumaturgicconcilium.compat.bases.CrimsonRaid.selfTestStart(level, new BlockPos(0, 64, 0));
                 check("no_bases_no_raid", !raid.equals("up"), raid);
             }
-            if (net.neoforged.fml.ModList.get().isLoaded("gadomancyawakened")) {
+            if (net.neoforged.fml.ModList.get().isLoaded("witchery") && com.thaumaturgicconcilium.TCConfig.compat("witchery")) {
+                // The imp pact with a fake player at a loaded spot high above the origin.
+                level.getChunk(new BlockPos(0, 200, 0));
+                var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
+                fake.setPos(0.5, 200.0, 0.5);
+                com.thaumaturgicconcilium.compat.witchery.ImpPactSelfTest.run(fake);
+            }
+            if (net.neoforged.fml.ModList.get().isLoaded("gadomancyawakened") && com.thaumaturgicconcilium.TCConfig.compat("gadomancyawakened")) {
                 com.thaumaturgicconcilium.compat.gadomancy.link.GadomancySelfTest.run(level, SelfTest::check);
             }
         } catch (Exception ex) {

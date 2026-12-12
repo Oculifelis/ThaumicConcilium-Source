@@ -18,6 +18,7 @@ public final class ThaumaturgicConcilium {
 
     public ThaumaturgicConcilium(IEventBus modBus, Dist dist) {
         TCArmor.register(modBus);
+        TCConfig.register(modBus);
         TCRegistry.register(modBus);
         com.thaumaturgicconcilium.spell.TCSpells.register(modBus);
         com.thaumaturgicconcilium.mob.TCMobs.register(modBus);

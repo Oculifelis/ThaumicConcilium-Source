@@ -1,8 +1,11 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "thaumichorizons"
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+        { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+      ]
     }
   ],
   "category": "thaumaturgicconcilium:concilium",
@@ -17,7 +20,7 @@
     "round"
   ],
   "icons": [
-    "thaumichorizons:vat_controller"
+    "thaumichorizons:vat_matrix"
   ],
   "stages": [
     {

@@ -1,0 +1,78 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+        { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+      ]
+    },
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+        { "type": "thaumaturgicconcilium:group", "group": "bases" }
+      ]
+    }
+  ],
+  "type": "thaumichorizons:creature_infusion",
+  "species": {
+    "input": "minecraft:squid",
+    "output": "thaumaturgicconcilium:dope_squid"
+  },
+  "components": [
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_eldritch"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_fighting"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_hunger"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_knowledge"
+    },
+    {
+      "item": "thaumaturge:essentia_crystal"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_mining"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_sanity"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_tainted"
+    },
+    {
+      "item": "thaumaturgicbases:tobacco_wispy"
+    }
+  ],
+  "aspects": [
+    {
+      "aspect": "thaumaturge:herba",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:praecantatio",
+      "amount": 16
+    },
+    {
+      "aspect": "thaumaturge:humanus",
+      "amount": 8
+    },
+    {
+      "aspect": "thaumaturge:volatus",
+      "amount": 16
+    }
+  ],
+  "instability": 4,
+  "requires": {
+    "entry": "thaumichorizons:dope_squid",
+    "stage": 1
+  }
+}

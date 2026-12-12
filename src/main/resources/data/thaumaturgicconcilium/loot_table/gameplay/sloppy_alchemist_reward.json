@@ -1,8 +1,11 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "witchery"
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "witchery" },
+        { "type": "thaumaturgicconcilium:group", "group": "witchery" }
+      ]
     }
   ],
   "type": "minecraft:gift",

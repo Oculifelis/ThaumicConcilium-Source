@@ -41,7 +41,7 @@ if (!fundamentumJar.exists()) {
 dependencies {
     implementation files(fundamentumJar)
     // Local copies, not committed (see libs/README.md).
-    implementation files('libs/thaumaturge-1.21.1-NeoForge-1.1.0.jar')
+    implementation files('libs/thaumaturge-1.21.1-NeoForge-1.1.1.jar')
     implementation files('libs/thaumaturgictinkerer-1.21.1-1.1.0.jar')
     implementation files('libs/forsakenmagic-1.21.1-0.13.0.jar')
     // JEI is optional: the JEI plugins only load when JEI finds them.

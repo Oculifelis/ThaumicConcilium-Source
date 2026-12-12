@@ -162,6 +162,11 @@ public final class TCClientAutotest {
             scene(mc, THAUMIC_COMPAT_SCENE, "tp @a 7.5 -57 10.5 180 15");
         } else if (worldTicks == 780 && net.neoforged.fml.ModList.get().isLoaded("thaumichorizons")) {
             shot(mc);
+        } else if (worldTicks == 800 && net.neoforged.fml.ModList.get().isLoaded("witchery")) {
+            IntegratedServer server = mc.getSingleplayerServer();
+            if (server != null) {
+                server.execute(() -> com.thaumaturgicconcilium.compat.witchery.ImpPactSelfTest.run(server));
+            }
         } else if (worldTicks == 820) {
             scene(mc, LIMB_SCENE, "tp @a 0.5 -59 7.5 180 15");
         } else if (worldTicks == 824) {

@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "thaumaturgicconcilium:nether_explorer",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:sloppy_alchemist",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:protolimb",
+      "required": false
+    }
+  ]
+}
