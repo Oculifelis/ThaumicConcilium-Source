@@ -1,0 +1,39 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+        { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+      ]
+    }
+  ],
+  "kind": "species",
+  "priority": 942,
+  "research": "golem_bydlo",
+  "subject": [
+    "thaumaturgicconcilium:mad_thaumaturge"
+  ],
+  "components": [
+    "thaumaturge:golem",
+    "thaumichorizons:golem_powder",
+    "thaumaturge:metal_thaumium",
+    "thaumaturge:tallow_block",
+    "thaumaturge:metal_thaumium",
+    "thaumaturge:golem",
+    "thaumaturge:golem_fetter",
+    "thaumaturge:golem",
+    "thaumaturge:metal_thaumium",
+    "thaumaturge:tallow_block",
+    "thaumaturge:metal_thaumium",
+    "thaumichorizons:golem_powder"
+  ],
+  "aspects": {
+    "thaumaturge:potentia": 16,
+    "thaumaturge:metallum": 32,
+    "forsakenmagic:superbia": 8,
+    "thaumaturge:perditio": 32
+  },
+  "instability": 4,
+  "result": "thaumaturgicconcilium:golem_bydlo"
+}

@@ -19,6 +19,7 @@ public final class ThaumaturgicConcilium {
     public static final Logger LOG = LogUtils.getLogger();
 
     public ThaumaturgicConcilium(IEventBus modBus, Dist dist) {
+        TCConfig.register(modBus);
         LegacyIds.register(modBus);
         TCRegistry.register(modBus);
         com.thaumaturgicconcilium.spell.TCSpells.register(modBus);

@@ -1,0 +1,46 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+        { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+      ]
+    },
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "automagia" },
+        { "type": "thaumaturgicconcilium:group", "group": "automagia" }
+      ]
+    }
+  ],
+  "kind": "species",
+  "priority": 943,
+  "research": "red_powered_mind",
+  "subject": [
+    "thaumaturgicconcilium:mad_thaumaturge"
+  ],
+  "components": [
+    "thaumaturge:liquid_death_bucket",
+    "minecraft:repeater",
+    "minecraft:redstone_block",
+    "minecraft:redstone_block",
+    "minecraft:redstone_block",
+    "thaumaturge:liquid_death_bucket",
+    "thaumaturge:void_seed",
+    "thaumaturge:liquid_death_bucket",
+    "minecraft:redstone_block",
+    "minecraft:redstone_block",
+    "minecraft:redstone_block",
+    "minecraft:comparator"
+  ],
+  "aspects": {
+    "thaumaturge:vitreus": 16,
+    "thaumaturge:cognitio": 16,
+    "thaumaturge:sensus": 8,
+    "thaumaturge:machina": 8
+  },
+  "instability": 4,
+  "result": "thaumaturgicconcilium:red_powered_mind"
+}

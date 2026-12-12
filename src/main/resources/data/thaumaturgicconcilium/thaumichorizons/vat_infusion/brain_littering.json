@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+        { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+      ]
+    }
+  ],
+  "kind": "species",
+  "priority": 941,
+  "research": "brain_littering",
+  "subject": [
+    "thaumaturgicconcilium:thaumaturge"
+  ],
+  "components": [
+    "thaumaturge:curio_knowledge",
+    "forsakenmagic:taint_shard",
+    "thaumaturge:brain",
+    "forsakenmagic:taint_shard"
+  ],
+  "aspects": {
+    "thaumaturge:perditio": 16,
+    "thaumaturge:alienis": 16,
+    "thaumaturge:cognitio": 16
+  },
+  "instability": 4,
+  "result": "thaumaturgicconcilium:mad_thaumaturge"
+}

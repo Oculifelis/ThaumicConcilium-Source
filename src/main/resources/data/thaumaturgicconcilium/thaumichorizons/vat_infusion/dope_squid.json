@@ -1,0 +1,44 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+        { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+      ]
+    },
+    {
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+        { "type": "thaumaturgicconcilium:group", "group": "bases" }
+      ]
+    }
+  ],
+  "kind": "species",
+  "priority": 944,
+  "research": "dope_squid",
+  "subject": [
+    "minecraft:squid"
+  ],
+  "components": [
+    "thaumaturge:essentia_crystal",
+    "thaumaturgicbases:tobacco_eldritch",
+    "thaumaturgicbases:tobacco_fighting",
+    "thaumaturgicbases:tobacco_hunger",
+    "thaumaturgicbases:tobacco_knowledge",
+    "thaumaturge:essentia_crystal",
+    "thaumaturgicbases:tobacco_mining",
+    "thaumaturgicbases:tobacco_sanity",
+    "thaumaturgicbases:tobacco_tainted",
+    "thaumaturgicbases:tobacco_wispy"
+  ],
+  "aspects": {
+    "thaumaturge:herba": 16,
+    "thaumaturge:praecantatio": 16,
+    "thaumaturge:humanus": 8,
+    "thaumaturge:volatus": 16
+  },
+  "instability": 4,
+  "result": "thaumaturgicconcilium:dope_squid"
+}

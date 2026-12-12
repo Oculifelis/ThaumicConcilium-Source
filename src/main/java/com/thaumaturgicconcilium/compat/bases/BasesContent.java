@@ -92,9 +92,9 @@ public final class BasesContent {
         bracelet("infernal", thaumium, rod("infernal", 35, id("forsakenmagic", "infernal"), id("forsakenmagic", "textures/models/wand_rod_infernal.png"), true), true);
         bracelet("tainted", thaumium, rod("tainted", 35, id("forsakenmagic", "tainted"), id("forsakenmagic", "textures/models/wand_rod_tainted.png"), false), true);
         bracelet("blood", alchemical, rod("blood", 50, id("forsakenmagic", "blood_staff"), id("forsakenmagic", "textures/models/wand_rod_blood.png"), false),
-                mods.isLoaded("neovitae"));
+                mods.isLoaded("neovitae") && com.thaumaturgicconcilium.TCConfig.group("neovitae"));
         bracelet("witchwood", vinteum, rod("witchwood", 50, id("forsakenmagic", "witchwood_staff"), id("forsakenmagic", "textures/models/wand_rod_witchwood.png"), false),
-                mods.isLoaded("arsmagicalegacy"));
+                mods.isLoaded("arsmagicalegacy") && com.thaumaturgicconcilium.TCConfig.group("arsmagica"));
         if (taintedMagic) {
             var shadowmetal = cap("shadowmetal", 0.7F / 1.5F, List.of(), 0.7F / 1.5F, id("taintedmagic", "textures/models/wand_cap_shadowmetal.png"));
             bracelet("warpwood", shadowmetal, rod("warpwood", 90, id("taintedmagic", "warpwood_staff"), id("taintedmagic", "textures/models/wand_rod_warpwood.png"), true), true);

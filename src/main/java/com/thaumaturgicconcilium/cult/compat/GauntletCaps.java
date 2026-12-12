@@ -42,7 +42,7 @@ public final class GauntletCaps {
     }
 
     public static void register(IEventBus modBus) {
-        if (!ModList.get().isLoaded(GauntletBonus.MOD)) {
+        if (!ModList.get().isLoaded(GauntletBonus.MOD) || !com.thaumaturgicconcilium.TCConfig.group("castersgauntlet")) {
             return;
         }
         CAPS.register(modBus);

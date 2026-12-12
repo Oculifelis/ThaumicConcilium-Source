@@ -42,7 +42,7 @@ public final class CompatB {
     }
 
     private static boolean loaded(String modid) {
-        return ModList.get().isLoaded(modid);
+        return ModList.get().isLoaded(modid) && com.thaumaturgicconcilium.TCConfig.compat(modid);
     }
 
     public static void register(IEventBus modBus) {

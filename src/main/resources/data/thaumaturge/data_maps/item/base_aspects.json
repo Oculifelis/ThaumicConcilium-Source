@@ -99,8 +99,11 @@
     "thaumaturgicconcilium:golem_bydlo_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumichorizons"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+          ]
         }
       ],
       "value": [
@@ -125,12 +128,18 @@
     "thaumaturgicconcilium:red_powered_mind_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumichorizons"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+          ]
         },
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "automagia"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "automagia" },
+            { "type": "thaumaturgicconcilium:group", "group": "automagia" }
+          ]
         }
       ],
       "value": [
@@ -155,12 +164,18 @@
     "thaumaturgicconcilium:dope_squid_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumichorizons"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+          ]
         },
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -185,8 +200,11 @@
     "thaumaturgicconcilium:chort_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "witchery"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "witchery" },
+            { "type": "thaumaturgicconcilium:group", "group": "witchery" }
+          ]
         }
       ],
       "value": [
@@ -207,8 +225,11 @@
     "thaumaturgicconcilium:sloppy_alchemist_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "witchery"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "witchery" },
+            { "type": "thaumaturgicconcilium:group", "group": "witchery" }
+          ]
         }
       ],
       "value": [
@@ -229,8 +250,11 @@
     "thaumaturgicconcilium:burned_witch_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "witchery"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "witchery" },
+            { "type": "thaumaturgicconcilium:group", "group": "witchery" }
+          ]
         }
       ],
       "value": [
@@ -255,12 +279,18 @@
     "thaumaturgicconcilium:red_powered_mind": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumichorizons"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+          ]
         },
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "automagia"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "automagia" },
+            { "type": "thaumaturgicconcilium:group", "group": "automagia" }
+          ]
         }
       ],
       "value": [
@@ -525,9 +555,12 @@
         {
           "type": "neoforge:not",
           "value": {
-            "type": "neoforge:mod_loaded",
-            "modid": "thaumichorizons"
-          }
+   "type": "neoforge:and",
+   "values": [
+     { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+     { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+   ]
+ }
         }
       ],
       "value": [
@@ -554,9 +587,12 @@
         {
           "type": "neoforge:not",
           "value": {
-            "type": "neoforge:mod_loaded",
-            "modid": "gadomancyawakened"
-          }
+   "type": "neoforge:and",
+   "values": [
+     { "type": "neoforge:mod_loaded", "modid": "gadomancyawakened" },
+     { "type": "thaumaturgicconcilium:group", "group": "gadomancy" }
+   ]
+ }
         }
       ],
       "value": [
@@ -579,9 +615,12 @@
         {
           "type": "neoforge:not",
           "value": {
-            "type": "neoforge:mod_loaded",
-            "modid": "gadomancyawakened"
-          }
+   "type": "neoforge:and",
+   "values": [
+     { "type": "neoforge:mod_loaded", "modid": "gadomancyawakened" },
+     { "type": "thaumaturgicconcilium:group", "group": "gadomancy" }
+   ]
+ }
         }
       ],
       "value": [
@@ -1070,8 +1109,11 @@
     "thaumaturgicconcilium:crimson_duelist_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -1092,8 +1134,11 @@
     "thaumaturgicconcilium:crimson_seer_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -1114,8 +1159,11 @@
     "thaumaturgicconcilium:crimson_bloodletter_spawn_egg": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -1136,8 +1184,11 @@
     "thaumaturgicconcilium:casting_bracelet_blood": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -1162,8 +1213,11 @@
     "thaumaturgicconcilium:casting_bracelet_witchwood": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -1302,8 +1356,11 @@
     "thaumaturgicconcilium:casting_bracelet_infernal": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -1324,8 +1381,11 @@
     "thaumaturgicconcilium:casting_bracelet_tainted": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         }
       ],
       "value": [
@@ -1346,8 +1406,11 @@
     "thaumaturgicconcilium:casting_bracelet_warpwood": {
       "neoforge:conditions": [
         {
-          "type": "neoforge:mod_loaded",
-          "modid": "thaumaturgicbases"
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
         },
         {
           "type": "neoforge:mod_loaded",

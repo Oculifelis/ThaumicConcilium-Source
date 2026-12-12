@@ -47,7 +47,7 @@ public final class GauntletBonus {
     }
 
     public static void init() {
-        if (ModList.get().isLoaded(MOD)) {
+        if (ModList.get().isLoaded(MOD) && com.thaumaturgicconcilium.TCConfig.group("castersgauntlet")) {
             NeoForge.EVENT_BUS.addListener(GauntletBonus::onCast);
         }
     }

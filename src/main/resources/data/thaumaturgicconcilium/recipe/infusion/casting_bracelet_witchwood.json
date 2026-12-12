@@ -1,12 +1,18 @@
 {
   "neoforge:conditions": [
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "thaumaturgicbases"
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+        { "type": "thaumaturgicconcilium:group", "group": "bases" }
+      ]
     },
     {
-      "type": "neoforge:mod_loaded",
-      "modid": "arsmagicalegacy"
+      "type": "neoforge:and",
+      "values": [
+        { "type": "neoforge:mod_loaded", "modid": "arsmagicalegacy" },
+        { "type": "thaumaturgicconcilium:group", "group": "arsmagica" }
+      ]
     }
   ],
   "type": "thaumaturge:infusion",

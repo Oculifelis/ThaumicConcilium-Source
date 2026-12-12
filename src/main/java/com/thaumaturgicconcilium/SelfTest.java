@@ -228,14 +228,14 @@ final class SelfTest {
             com.thaumaturgicconcilium.crimson.BulwarkSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonCourtSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.item.SoapSelfTest.run(level, SelfTest::check);
-            if (net.neoforged.fml.ModList.get().isLoaded("witchery")) {
+            if (net.neoforged.fml.ModList.get().isLoaded("witchery") && com.thaumaturgicconcilium.TCConfig.compat("witchery")) {
                 // The imp pact with a fake player at a loaded spot high above the origin.
                 level.getChunk(new BlockPos(0, 200, 0));
                 var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
                 fake.setPos(0.5, 200.0, 0.5);
                 com.thaumaturgicconcilium.compat.witchery.ImpPactSelfTest.run(fake);
             }
-            if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases")) {
+            if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases") && com.thaumaturgicconcilium.TCConfig.compat("thaumaturgicbases")) {
                 com.thaumaturgicconcilium.compat.bases.link.cult.BasesCultSelfTest.run(level, SelfTest::check);
             } else {
                 boolean gunner = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(ThaumaturgicConcilium.id("crimson_duelist"));
