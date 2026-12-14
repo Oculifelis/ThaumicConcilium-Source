@@ -6,8 +6,11 @@
       "chance": 0.2
     },
     "thaumaturge:cultist_knight": {
-      "entity": "thaumaturgicconcilium:crimson_paladin",
-      "chance": 0.2
+      "neoforge:conditions": [ { "type": "thaumaturgicconcilium:group", "group": "crimson" } ],
+      "value": {
+        "entity": "thaumaturgicconcilium:crimson_paladin",
+        "chance": 0.2
+      }
     }
   }
 }

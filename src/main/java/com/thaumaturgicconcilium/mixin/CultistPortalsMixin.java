@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class CultistPortalsMixin {
     @Inject(method = "rollMinion", at = @At("HEAD"), cancellable = true)
     private static void thaumaturgicconcilium$archer(ServerLevel level, RandomSource random, CallbackInfoReturnable<EntityCultist> cir) {
-        if (random.nextFloat() < 0.25F) {
+        if (com.thaumaturgicconcilium.TCConfig.group("crimson") && random.nextFloat() < 0.25F) {
             EntityCultist archer = TCCrimson.CRIMSON_ARCHER.get().create(level, EntitySpawnReason.MOB_SUMMONED);
             if (archer != null) {
                 cir.setReturnValue(archer);

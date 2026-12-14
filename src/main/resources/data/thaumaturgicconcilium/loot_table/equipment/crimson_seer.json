@@ -1,5 +1,8 @@
 {
   "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "crimson" }
+  ],
+  "neoforge:conditions": [
     {
       "type": "neoforge:and",
       "values": [

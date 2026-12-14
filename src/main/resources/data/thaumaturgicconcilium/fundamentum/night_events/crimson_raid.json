@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "crimson" }
+  ],
   "chance": 0.04,
   "min_day": 10,
   "cooldown": 10,

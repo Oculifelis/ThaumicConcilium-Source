@@ -2184,34 +2184,40 @@
         "amount": 4
       }
     ],
-    "thaumaturgicconcilium:sanitizing_soap_alpha": [
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:aqua",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:vitium",
-        "amount": 1
-      }
-    ],
-    "thaumaturgicconcilium:sanitizing_soap_beta": [
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:aqua",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 2
-      }
-    ],
+    "thaumaturgicconcilium:sanitizing_soap_alpha": {
+      "neoforge:conditions": [ { "type": "thaumaturgicconcilium:group", "group": "soaps" } ],
+      "value": [
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vitium",
+          "amount": 1
+        }
+      ]
+    },
+    "thaumaturgicconcilium:sanitizing_soap_beta": {
+      "neoforge:conditions": [ { "type": "thaumaturgicconcilium:group", "group": "soaps" } ],
+      "value": [
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
     "thaumaturgicconcilium:thaumaturge_drum": [
       {
         "aspect": "thaumaturge:sensus",

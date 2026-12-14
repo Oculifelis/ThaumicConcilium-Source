@@ -22,6 +22,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class TCConfig {
     /** Compat group key -> the mod it hooks into, in file order. */
     private static final Map<String, String> GROUP_MOD = new LinkedHashMap<>();
+    /** Content group key -> what it holds, in file order. These carry the mod's own items, mobs and spells. */
+    private static final Map<String, String> CONTENT = new LinkedHashMap<>();
     private static final Map<String, Boolean> ON = new LinkedHashMap<>();
 
     static {
@@ -33,6 +35,9 @@ public final class TCConfig {
         GROUP_MOD.put("arsmagica", "arsmagicalegacy");
         GROUP_MOD.put("neovitae", "neovitae");
         GROUP_MOD.put("castersgauntlet", "casters_gauntlet");
+        CONTENT.put("soaps", "The Sanitizing Soaps. Off: they are not registered, with their recipes and research, so copies in an existing world vanish with a log warning, as if uninstalled.");
+        CONTENT.put("crimson", "The Crimson Cult in the world. Off: no Avanpost towers, Crimson Raid, natural cult spawns, Crimson Portal archers, cult drops or cult chest loot. Mobs and items stay registered, so existing worlds are untouched.");
+        CONTENT.put("sanguine", "The Overgrown Taintacle. Off: it no longer spawns in the Tainted Lands. Everything stays registered, so existing worlds are untouched.");
         load();
     }
 
@@ -56,6 +61,18 @@ public final class TCConfig {
                 }
                 ON.put(e.getKey(), Boolean.TRUE.equals(cfg.get(path)));
             }
+            for (Map.Entry<String, String> e : CONTENT.entrySet()) {
+                String path = "content." + e.getKey();
+                if (!(cfg.get(path) instanceof Boolean)) {
+                    cfg.set(path, true);
+                    changed = true;
+                }
+                if (cfg.getComment(path) == null) {
+                    cfg.setComment(path, " " + e.getValue());
+                    changed = true;
+                }
+                ON.put(e.getKey(), Boolean.TRUE.equals(cfg.get(path)));
+            }
             if (changed) {
                 cfg.save();
             }
@@ -63,6 +80,7 @@ public final class TCConfig {
             // An unreadable file leaves every group on.
             ThaumaturgicConcilium.LOG.error("Could not read {}; all compat groups stay on", file, ex);
             GROUP_MOD.keySet().forEach(k -> ON.putIfAbsent(k, true));
+            CONTENT.keySet().forEach(k -> ON.putIfAbsent(k, true));
         }
     }
 

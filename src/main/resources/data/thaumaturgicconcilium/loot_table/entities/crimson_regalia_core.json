@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "crimson" }
+  ],
   "type": "minecraft:entity",
   "random_sequence": "thaumaturgicconcilium:entities/crimson_regalia_core",
   "pools": [

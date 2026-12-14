@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "soaps" }
+  ],
   "category": "thaumaturgicconcilium:concilium",
   "name": "research.thaumaturgicconcilium.sanitizing_soap_alpha.title",
   "parents": [

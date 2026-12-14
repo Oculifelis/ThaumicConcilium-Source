@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "crimson" }
+  ],
   "structures": [
     {
       "structure": "thaumaturgicconcilium:crimson_avanpost",
