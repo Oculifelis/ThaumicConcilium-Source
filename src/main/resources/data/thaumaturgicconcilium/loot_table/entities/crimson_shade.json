@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "crimson" }
+  ],
   "type": "minecraft:entity",
   "pools": [],
   "random_sequence": "thaumaturgicconcilium:entities/crimson_shade"

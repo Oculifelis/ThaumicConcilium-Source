@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "crimson" }
+  ],
   "type": "minecraft:equipment",
   "pools": [],
   "random_sequence": "thaumaturgicconcilium:equipment/crimson_summoner"

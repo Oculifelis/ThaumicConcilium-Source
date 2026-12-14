@@ -61,7 +61,7 @@ public final class TCRegistry {
             COMPONENTS.registerComponentType("mill_charge", b -> b.persistent(com.thaumaturgicconcilium.item.MillCharge.CODEC)
                     .networkSynchronized(com.thaumaturgicconcilium.item.MillCharge.STREAM_CODEC));
     /** A washing soap's numbers (scrub time, chance, bonuses, wash mode), the default component of both soaps. */
-    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<com.thaumaturgicconcilium.item.SoapStats>> SOAP =
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<com.thaumaturgicconcilium.item.SoapStats>> SOAP = !TCConfig.group("soaps") ? null :
             COMPONENTS.registerComponentType("soap", b -> b.persistent(com.thaumaturgicconcilium.item.SoapStats.CODEC)
                     .networkSynchronized(com.thaumaturgicconcilium.item.SoapStats.STREAM_CODEC));
 
@@ -94,9 +94,9 @@ public final class TCRegistry {
             p -> new ConciliumBottleItem(p.stacksTo(16).rarity(Rarity.UNCOMMON), ConciliumBottleItem.Kind.THICK_TAINT));
 
     // ---- Washing soaps ----
-    public static final DeferredItem<com.thaumaturgicconcilium.item.WashingSoapItem> SANITIZING_SOAP_ALPHA = item("sanitizing_soap_alpha",
+    public static final DeferredItem<com.thaumaturgicconcilium.item.WashingSoapItem> SANITIZING_SOAP_ALPHA = !TCConfig.group("soaps") ? null : item("sanitizing_soap_alpha",
             p -> new com.thaumaturgicconcilium.item.WashingSoapItem(p.component(SOAP.get(), com.thaumaturgicconcilium.item.SoapStats.ALPHA)));
-    public static final DeferredItem<com.thaumaturgicconcilium.item.WashingSoapItem> SANITIZING_SOAP_BETA = item("sanitizing_soap_beta",
+    public static final DeferredItem<com.thaumaturgicconcilium.item.WashingSoapItem> SANITIZING_SOAP_BETA = !TCConfig.group("soaps") ? null : item("sanitizing_soap_beta",
             p -> new com.thaumaturgicconcilium.item.WashingSoapItem(p.component(SOAP.get(), com.thaumaturgicconcilium.item.SoapStats.BETA)));
 
     // ---- Trinkets (Curios) ----

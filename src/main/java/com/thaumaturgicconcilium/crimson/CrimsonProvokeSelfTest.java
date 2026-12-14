@@ -48,8 +48,13 @@ public final class CrimsonProvokeSelfTest {
     private Mob knight;
     private Mob zombie;
     private int tick;
+    private int waited;
+    private static final int WAIT_LIMIT = 600;
     private boolean done;
     private boolean halted;
+    /** Each tick the paladin's state changed between set-up and the drawn check, for a failed check. */
+    private final StringBuilder trace = new StringBuilder();
+    private String lastState = "";
 
     private CrimsonProvokeSelfTest(ServerLevel level, CrimsonSelfTest.Check check) {
         this.level = level;
@@ -69,6 +74,15 @@ public final class CrimsonProvokeSelfTest {
                 level.setChunkForced((centre.getX() >> 4) + dx, (centre.getZ() >> 4) + dz, force);
             }
         }
+    }
+
+    private boolean ready() {
+        for (int dx = -16; dx <= 16; dx += 16) {
+            if (!level.isPositionEntityTicking(centre.offset(dx, 0, 0)) || !level.isPositionEntityTicking(centre.offset(0, 0, dx))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private BlockPos at(int dx, int dz) {
@@ -102,6 +116,22 @@ public final class CrimsonProvokeSelfTest {
 
     private String where(Mob mob) {
         return mob == null ? "missing" : "alive " + mob.isAlive() + " at " + mob.blockPosition() + " can attack " + mob.canAttack(holder);
+    }
+
+    /** What a provoke needs from the holder and the level, and whether anything refuses the target, for a failed check. */
+    private String diagnose() {
+        boolean refused = paladin != null && net.neoforged.neoforge.common.CommonHooks.onLivingChangeTarget(paladin, holder,
+                net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET).isCanceled();
+        List<String> others = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(centre).inflate(20.0),
+                m -> m != paladin && m != knight && m != zombie).stream()
+                .map(m -> EntityType.getKey(m.getType()).getPath() + "@" + m.blockPosition().toShortString() + " target " + m.getTarget()).toList();
+        return "holder alive " + holder.isAlive() + " health " + holder.getHealth() + " removed " + holder.isRemoved()
+                + " creative " + holder.isCreative() + " spectator " + holder.isSpectator() + " disconnected " + holder.hasDisconnected()
+                + ", difficulty " + level.getDifficulty() + ", target change refused " + refused + ", paladin frozen " + (paladin != null && paladin.isNoAi())
+                + ", other mobs " + others + ", query sees paladin " + (paladin != null && holder.level().getEntitiesOfClass(Mob.class,
+                        holder.getBoundingBox().inflate(16.0), m -> m == paladin).size() == 1)
+                + ", entity ticking at paladin " + (paladin != null && level.isPositionEntityTicking(paladin.blockPosition()))
+                + ", at holder " + level.isPositionEntityTicking(holder.blockPosition()) + ", waited " + waited + ", trace" + trace;
     }
 
     private void setup() {
@@ -144,10 +174,22 @@ public final class CrimsonProvokeSelfTest {
             }
             return;
         }
+        if (tick == 0 && waited < WAIT_LIMIT && !ready()) {
+            waited++;  // a mob in a chunk that is not ticking entities yet is out of every search, so a provoke could not find it
+            return;
+        }
         tick++;
         try {
             if (tick == SETUP) {
                 setup();
+            }
+            if (tick > SETUP && tick < DRAWN && paladin != null) {
+                String state = (paladin.getTarget() == holder ? "T" : "-") + (Provoke.provokedBy(paladin) == holder ? "C" : "-")
+                        + (Provoke.isProvoking(holder, CULT) ? "P" : "-");
+                if (!state.equals(lastState)) {
+                    trace.append(' ').append(tick).append(':').append(state);
+                    lastState = state;
+                }
             }
             if (tick == DRAWN) {
                 boolean drawn = paladin != null && knight != null && paladin.getTarget() == holder && knight.getTarget() == holder
@@ -155,7 +197,7 @@ public final class CrimsonProvokeSelfTest {
                 check.check("crimson_provoke_retargets_holder", drawn,
                         "paladin target " + targetOf(paladin) + ", knight target " + targetOf(knight) + "; holder at " + holder.blockPosition()
                         + ", paladin " + where(paladin) + ", knight " + where(knight)
-                        + ", provoking " + Provoke.isProvoking(holder, CULT));
+                        + ", provoking " + Provoke.isProvoking(holder, CULT) + (drawn ? ", trace" + trace : "; " + diagnose()));
                 check.check("crimson_provoke_skips_non_members", zombie != null && zombie.getTarget() == null,
                         "zombie target " + targetOf(zombie));
                 Provoke.stop(holder, CULT, SOURCE);

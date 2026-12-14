@@ -38,6 +38,7 @@ public final class BulwarkSelfTest {
     private final List<Entity> made = new ArrayList<>();
     private int tick;
     private boolean done;
+    private int padY = Integer.MIN_VALUE;
 
     private BulwarkSelfTest(ServerLevel level, CrimsonSelfTest.Check check) {
         this.level = level;
@@ -65,6 +66,9 @@ public final class BulwarkSelfTest {
     }
 
     private BlockPos at(int dx, int dz) {
+        if (padY != Integer.MIN_VALUE) {
+            return origin.offset(dx, 0, dz).atY(padY);
+        }
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.offset(dx, 0, dz));
     }
 
@@ -91,6 +95,8 @@ public final class BulwarkSelfTest {
     private void run() {
         int bx = 20;
         int bz = -20;
+        // on level ground, so a hill between the Bulwark and a member never takes the member out of range
+        padY = CrimsonSelfTest.pad(level, origin, bx - 3, bx + 7, bz - 30, bz + 15);  // clear of CrimsonSelfTest's mobs
         CrimsonBulwark bulwark = spawn(TCCrimson.CRIMSON_BULWARK.get(), bx, bz);
         Mob foe = spawn(EntityType.ZOMBIE, bx + 6, bz);
         Mob fighting = spawn(TCCrimson.CRIMSON_PALADIN.get(), bx + 3, bz);
@@ -98,7 +104,7 @@ public final class BulwarkSelfTest {
         Mob idle = spawn(TCCrimson.CRIMSON_PALADIN.get(), bx - 3, bz);
         Mob outsider = spawn(EntityType.ZOMBIE, bx, bz + 3);
         outsider.setTarget(foe);
-        Mob far = spawn(TCCrimson.CRIMSON_PALADIN.get(), bx - 15, bz);
+        Mob far = spawn(TCCrimson.CRIMSON_PALADIN.get(), bx, bz + 14);
         far.setTarget(foe);
         FakePlayer player = new FakePlayer(level, new GameProfile(UUID.nameUUIDFromBytes("thaumaturgicconcilium:bulwark_test".getBytes()), "tc_bulwark_test"));
         player.moveTo(bulwark.getX() + 2.0, bulwark.getY(), bulwark.getZ() + 2.0, 0.0F, 0.0F);
@@ -175,7 +181,10 @@ public final class BulwarkSelfTest {
         long buffed = crowd.stream().filter(BulwarkSelfTest::strong).count();
         check.check("bulwark_cap_nearest_targets", picked.equals(expected) && buffed == CrimsonBulwark.EMPOWER_TARGETS
                         && expected.stream().allMatch(BulwarkSelfTest::strong),
-                "picked " + picked.size() + " expected match " + picked.equals(expected) + ", buffed " + buffed);
+                "picked " + picked.size() + " expected match " + picked.equals(expected) + ", buffed " + buffed + ", bulwark at "
+                        + bulwark.blockPosition().toShortString() + ", crowd " + crowd.stream().map(m -> m.blockPosition().toShortString()
+                        + " target " + (m.getTarget() == null ? "none" : m.getTarget().blockPosition().toShortString() + " alive " + m.getTarget().isAlive())
+                        + " fit " + bulwark.canEmpower(m)).toList());
     }
 
     private CompoundTag saved(Entity e) {

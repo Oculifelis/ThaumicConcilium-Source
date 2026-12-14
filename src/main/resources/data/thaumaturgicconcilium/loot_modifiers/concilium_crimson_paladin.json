@@ -1,4 +1,7 @@
 {
+  "neoforge:conditions": [
+    { "type": "thaumaturgicconcilium:group", "group": "crimson" }
+  ],
   "type": "neoforge:add_table",
   "table": "thaumaturgicconcilium:finds/concilium_crimson_paladin",
   "conditions": [

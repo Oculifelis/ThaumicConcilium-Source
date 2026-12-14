@@ -227,7 +227,9 @@ final class SelfTest {
             com.thaumaturgicconcilium.crimson.CrimsonProvokeSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.BulwarkSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonCourtSelfTest.start(level, SelfTest::check);
-            com.thaumaturgicconcilium.item.SoapSelfTest.run(level, SelfTest::check);
+            if (TCConfig.group("soaps")) {
+                com.thaumaturgicconcilium.item.SoapSelfTest.run(level, SelfTest::check);
+            }
             if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases") && com.thaumaturgicconcilium.TCConfig.compat("thaumaturgicbases")) {
                 com.thaumaturgicconcilium.compat.bases.link.cult.BasesCultSelfTest.run(level, SelfTest::check);
                 com.thaumaturgicconcilium.compat.bases.BraceletSelfTest.run(level, SelfTest::check);

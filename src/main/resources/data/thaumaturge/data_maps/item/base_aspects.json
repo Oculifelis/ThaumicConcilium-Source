@@ -1942,34 +1942,40 @@
         "amount": 4
       }
     ],
-    "thaumaturgicconcilium:sanitizing_soap_alpha": [
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:aqua",
-        "amount": 2
-      },
-      {
-        "aspect": "thaumaturge:vitium",
-        "amount": 1
-      }
-    ],
-    "thaumaturgicconcilium:sanitizing_soap_beta": [
-      {
-        "aspect": "thaumaturge:ordo",
-        "amount": 6
-      },
-      {
-        "aspect": "thaumaturge:aqua",
-        "amount": 4
-      },
-      {
-        "aspect": "thaumaturge:praecantatio",
-        "amount": 2
-      }
-    ],
+    "thaumaturgicconcilium:sanitizing_soap_alpha": {
+      "neoforge:conditions": [ { "type": "thaumaturgicconcilium:group", "group": "soaps" } ],
+      "value": [
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:vitium",
+          "amount": 1
+        }
+      ]
+    },
+    "thaumaturgicconcilium:sanitizing_soap_beta": {
+      "neoforge:conditions": [ { "type": "thaumaturgicconcilium:group", "group": "soaps" } ],
+      "value": [
+        {
+          "aspect": "thaumaturge:ordo",
+          "amount": 6
+        },
+        {
+          "aspect": "thaumaturge:aqua",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        }
+      ]
+    },
     "thaumaturgicconcilium:thaumaturge_drum": [
       {
         "aspect": "thaumaturge:sensus",
@@ -2323,6 +2329,107 @@
         },
         {
           "aspect": "thaumaturge:herba",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumaturgicconcilium:golem_bydlo_spawn_egg": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+          ]
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:metallum",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:humanus",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:potentia",
+          "amount": 2
+        }
+      ]
+    },
+    "thaumaturgicconcilium:red_powered_mind_spawn_egg": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+          ]
+        },
+        {
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "automagia" },
+            { "type": "thaumaturgicconcilium:group", "group": "automagia" }
+          ]
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:cognitio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:machina",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:sensus",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 1
+        }
+      ]
+    },
+    "thaumaturgicconcilium:dope_squid_spawn_egg": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
+            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+          ]
+        },
+        {
+          "type": "neoforge:and",
+          "values": [
+            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
+            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+          ]
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:humanus",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:victus",
+          "amount": 2
+        },
+        {
+          "aspect": "thaumaturge:perditio",
           "amount": 2
         }
       ]
