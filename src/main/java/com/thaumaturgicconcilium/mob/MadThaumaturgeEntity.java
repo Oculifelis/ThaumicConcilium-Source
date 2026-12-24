@@ -30,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -119,6 +120,15 @@ public class MadThaumaturgeEntity extends Monster {
     private void letGo() {
         mount = null;
         setNoGravity(false);
+    }
+
+    /** The mount is not saved, so one saved while clinging comes back on its feet, not floating. */
+    @Override
+    protected void readAdditionalSaveData(ValueInput in) {
+        super.readAdditionalSaveData(in);
+        if (!isNoAi()) {
+            setNoGravity(false);
+        }
     }
 
     /** The creature it is clinging to (TC4: riding), or null. */

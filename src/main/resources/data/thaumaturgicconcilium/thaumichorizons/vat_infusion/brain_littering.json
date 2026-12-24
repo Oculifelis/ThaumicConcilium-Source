@@ -16,9 +16,9 @@
   ],
   "components": [
     "thaumaturge:curio_knowledge",
-    "forsakenmagic:taint_shard",
+    "#thaumaturgicconcilium:brain_littering_crystals",
     "thaumaturge:brain",
-    "forsakenmagic:taint_shard"
+    "#thaumaturgicconcilium:brain_littering_crystals"
   ],
   "aspects": {
     "thaumaturge:perditio": 16,

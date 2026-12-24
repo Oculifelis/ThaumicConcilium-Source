@@ -24,10 +24,66 @@
     "thaumaturgicconcilium:bottle_of_thick_taint",
     "thaumaturge:tainted_goo",
     "thaumaturge:tainted_goo",
-    "forsakenmagic:taint_shard",
-    "forsakenmagic:taint_shard",
-    "forsakenmagic:taint_shard",
-    "forsakenmagic:taint_shard",
+    {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        {
+          "neoforge:ingredient_type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        "forsakenmagic:taint_shard"
+      ]
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        {
+          "neoforge:ingredient_type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        "forsakenmagic:taint_shard"
+      ]
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        {
+          "neoforge:ingredient_type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        "forsakenmagic:taint_shard"
+      ]
+    },
+    {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        {
+          "neoforge:ingredient_type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        "forsakenmagic:taint_shard"
+      ]
+    },
     "thaumaturge:taint_tendril",
     "thaumaturge:taint_tendril"
   ],

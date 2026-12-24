@@ -31,10 +31,38 @@
   "components": [
     "thaumaturge:wand_cap_thaumium",
     "thaumaturge:salis_mundus",
-    "forsakenmagic:taint_shard",
+    {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        {
+          "neoforge:ingredient_type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        "forsakenmagic:taint_shard"
+      ]
+    },
     "thaumaturge:wand_cap_thaumium",
     "thaumaturge:salis_mundus",
-    "forsakenmagic:taint_shard"
+    {
+      "neoforge:ingredient_type": "neoforge:compound",
+      "children": [
+        {
+          "neoforge:ingredient_type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        "forsakenmagic:taint_shard"
+      ]
+    }
   ],
   "instability": 5,
   "research": {

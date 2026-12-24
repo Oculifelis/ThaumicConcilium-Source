@@ -28,10 +28,11 @@ import net.minecraft.world.phys.Vec3;
 public class NetherExplorerEntity extends Mob {
     public static final Identifier RESEARCH = ThaumaturgicConcilium.id("nether_membrane");
     private static final double MAX_SPEED = 0.45;
+    /** Farther than this from every player it drifts off for good. */
+    private static final double KEEP_RANGE = 128.0;
 
     public NetherExplorerEntity(EntityType<? extends NetherExplorerEntity> type, Level level) {
         super(type, level);
-        setPersistenceRequired();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -102,6 +103,12 @@ public class NetherExplorerEntity extends Mob {
 
     @Override
     public boolean removeWhenFarAway(double distSqr) {
-        return false;
+        return distSqr > KEEP_RANGE * KEEP_RANGE;
+    }
+
+    /** Only a named one stays for good. Ones saved by older versions carry the flag, so it is not asked. */
+    @Override
+    public boolean isPersistenceRequired() {
+        return hasCustomName();
     }
 }

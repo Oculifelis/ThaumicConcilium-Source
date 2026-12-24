@@ -93,6 +93,12 @@ public class HexBlockEntity extends BlockEntity {
         return Optional.empty();
     }
 
+    /** A rift was just opened over this hex; the next look for one is up to three seconds away. */
+    void riftOpened() {
+        hasRift = true;
+        changed();
+    }
+
     /** Turns the 3x3 back into the ring of Ancient Stone around the original centre block. */
     public void dissolve() {
         if (dissolving || level == null) {
@@ -189,8 +195,12 @@ public class HexBlockEntity extends BlockEntity {
         }
         ItemStack thrown = item.getItem();
         ChainedRiftRecipe.find(server, thrower, essentia, thrown).flatMap(ChainedRiftRecipe::output).ifPresent(result -> {
-            ItemStack catalyst = thrown.copy();
-            item.discard();
+            ItemStack catalyst = thrown.copyWithCount(1);
+            if (thrown.getCount() > 1) {
+                item.setItem(thrown.copyWithCount(thrown.getCount() - 1));
+            } else {
+                item.discard();
+            }
             ItemEntity out = new ItemEntity(server, item.getX(), item.getY(), item.getZ(), result.copy());
             EventHooks.firePlayerCraftingEvent(thrower, out.getItem(), new SimpleContainer(catalyst));
             server.sendParticles(ParticleTypes.END_ROD, out.getX(), out.getY(), out.getZ(), 10, 0.3, 0.3, 0.3, 0.02);

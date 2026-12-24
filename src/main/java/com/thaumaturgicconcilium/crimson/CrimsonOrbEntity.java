@@ -84,7 +84,7 @@ public class CrimsonOrbEntity extends Entity implements GlowingOrb {
         }
         Entity caster = casterId == null ? null : level.getEntity(casterId);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox())) {
-            if (e == caster || e.getUUID().equals(casterId) || TCCrimson.isCultist(e)) {
+            if (e == caster || e.getUUID().equals(casterId) || TCCrimson.isCultMember(e)) {
                 continue;
             }
             e.hurtServer(level, TCDamage.source(level(), TCDamage.CRIMSON_RITE, this, caster), 10 + power);

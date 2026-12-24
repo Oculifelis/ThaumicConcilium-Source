@@ -150,12 +150,18 @@ public final class SpotlightEffect extends AbstractEffectBehavior {
         long now = level.getGameTime();
         int held = session.held(now);
         if (caster instanceof Player player && session.fresh()) {
+            // The item cooldown goes on the caster cast from (a wand or Caster's Gauntlet, either hand), kept from the start of
+            // the hold: letting go by switching items leaves something else in hand. With a caster in both, the one in use counts.
+            net.minecraft.world.item.ItemStack inUse = player.isUsingItem() ? player.getItemInHand(player.getUsedItemHand())
+                    : net.minecraft.world.item.ItemStack.EMPTY;
+            net.minecraft.world.item.ItemStack castFrom = (inUse.getItem() instanceof com.leclowndu93150.thaumaturge.api.casters.ICaster
+                    ? inUse : com.leclowndu93150.thaumaturge.content.spell.casting.CasterHands.held(player)).copy();
             session.onRelease(s -> {
                 int ticks = Math.round(cooldown + cooldownPerTick * s.held(player.level().getGameTime()));
                 CasterManager.startCooldown(player, ticks);
-                // The item cooldown goes on the caster actually cast from (a wand or Caster's Gauntlet, either hand).
-                net.minecraft.world.item.ItemStack castFrom = com.leclowndu93150.thaumaturge.content.spell.casting.CasterHands.held(player);
-                player.getCooldowns().addCooldown(castFrom.isEmpty() ? player.getMainHandItem() : castFrom, ticks);
+                if (!castFrom.isEmpty()) {
+                    player.getCooldowns().addCooldown(castFrom, ticks);
+                }
             });
         }
         if (session.due("hum", SpellUtil.pulseTicks(ctx), humInterval) > 0) {

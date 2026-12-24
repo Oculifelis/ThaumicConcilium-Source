@@ -89,6 +89,7 @@ public class ThaumaturgeMenu extends AbstractContainerMenu {
         if (trade.isHintInput(offer)) {
             if (MobUtil.giveHint(player, trade.hints(), random)) {
                 offer.shrink(1);
+                thaumaturge.settle();
                 table.setChanged();
             }
             broadcastChanges();
@@ -105,6 +106,7 @@ public class ThaumaturgeMenu extends AbstractContainerMenu {
             value -= random.nextInt(2);
         }
         offer.shrink(1);
+        thaumaturge.settle();
         List<ItemStack> payout = roll(trade, value, random);
         for (ItemStack stack : payout) {
             if (!shelve(stack)) {

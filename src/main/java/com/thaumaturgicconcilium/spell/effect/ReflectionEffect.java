@@ -22,6 +22,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Reflection (and Oblivion), costs no vis. While held it whispers every {@code whisper_interval} ticks and, every tick,
@@ -75,6 +76,13 @@ public final class ReflectionEffect extends AbstractEffectBehavior {
         return false;
     }
 
+    /** The experience points in the player's bar. The running total goes stale when levels are spent or given. */
+    public static int points(Player player) {
+        int l = player.experienceLevel;
+        double full = l <= 16 ? l * l + 6.0 * l : l <= 31 ? 2.5 * l * l - 40.5 * l + 360.0 : 4.5 * l * l - 162.5 * l + 2220.0;
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(full + player.experienceProgress * (double) player.getXpNeededForNextLevel()));
+    }
+
     @Override
     protected void apply(CastContext ctx, SpellTarget target, float power, int index) {
         if (!(target.entity().orElse(null) instanceof ServerPlayer player)) {
@@ -102,7 +110,7 @@ public final class ReflectionEffect extends AbstractEffectBehavior {
         }
         int gain = Math.round(warp + warpPerPotency * potency);
         for (int k = 0; k < ticks; k++) {
-            if (player.totalExperience < xp + potency) {
+            if (points(player) < xp + potency) {
                 break;
             }
             player.giveExperiencePoints(-xp);

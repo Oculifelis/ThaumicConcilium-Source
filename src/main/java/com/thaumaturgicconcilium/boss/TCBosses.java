@@ -96,7 +96,7 @@ public final class TCBosses {
             BLOCK_ENTITIES.register("flesh_crucible", () -> new BlockEntityType<>(FleshCrucibleBlockEntity::new, FLESH_CRUCIBLE.get()));
 
     public static final DeferredBlock<SolidVoidBlock> SOLID_VOID = BLOCKS.registerBlock("solid_void", SolidVoidBlock::new,
-            p -> p.mapColor(MapColor.COLOR_BLACK).strength(0.0F, 6000.0F).sound(SoundType.STONE).noLootTable().pushReaction(PushReaction.BLOCK));
+            p -> p.mapColor(MapColor.COLOR_BLACK).strength(0.0F, 6000.0F).sound(SoundType.STONE).pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<BlockItem> SOLID_VOID_ITEM = ITEMS.registerSimpleBlockItem(SOLID_VOID, p -> p.rarity(Rarity.EPIC));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SolidVoidBlockEntity>> SOLID_VOID_BE =
             BLOCK_ENTITIES.register("solid_void", () -> new BlockEntityType<>(SolidVoidBlockEntity::new, SOLID_VOID.get()));
@@ -141,7 +141,7 @@ public final class TCBosses {
     /** Flesh lost while ethereal: each point takes one from the player's health cap. Kept through death. */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> FLESH_LOST = ATTACHMENTS.register("flesh_lost",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("v")).sync(ByteBufCodecs.VAR_INT).copyOnDeath().build());
-    /** Protolimbs absorbed (6 = whole again: no more flesh loss, Solid Void from the wand). */
+    /** Protolimbs absorbed (6 = whole again: magic takes no more flesh, other players can hurt, Solid Void from the wand). */
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<Integer>> PROTOLIMBS = ATTACHMENTS.register("protolimbs",
             () -> AttachmentType.builder(() -> 0).serialize(Codec.INT.fieldOf("v")).sync(ByteBufCodecs.VAR_INT).build());
 

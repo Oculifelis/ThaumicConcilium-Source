@@ -286,6 +286,7 @@ public final class CrimsonRaid {
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.EVENT, null);
         mob.setPersistenceRequired();
         mob.getPersistentData().putLong(RAID_TAG, state.started);
+        com.thaumaturgicconcilium.TCEvents.keepAsIs(mob);
         if (!level.addFreshEntity(mob)) return false;
         state.members.add(mob.getUUID());
         mob.setTarget(player);

@@ -2,9 +2,51 @@
   "hint_chance": 1.0,
   "hints": [
     {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "witchery"
+        },
+        {
+          "type": "thaumaturgicconcilium:group",
+          "group": "witchery"
+        }
+      ],
+      "research": "thaumaturgicconcilium:crimson_spells",
+      "category": "thaumaturge:eldritch",
+      "weight": 4,
+      "observation": 1,
+      "text": "message.thaumaturgicconcilium.hint.crimson_spells"
+    },
+    {
       "research": "thaumaturgicconcilium:material_peeler",
       "category": "thaumaturge:eldritch",
-      "weight": 7,
+      "weight": 3,
+      "observation": 1,
+      "text": "message.thaumaturgicconcilium.hint.material_peeler"
+    },
+    {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:not",
+          "value": {
+            "type": "neoforge:and",
+            "values": [
+              {
+                "type": "neoforge:mod_loaded",
+                "modid": "witchery"
+              },
+              {
+                "type": "thaumaturgicconcilium:group",
+                "group": "witchery"
+              }
+            ]
+          }
+        }
+      ],
+      "research": "thaumaturgicconcilium:material_peeler",
+      "category": "thaumaturge:eldritch",
+      "weight": 4,
       "observation": 1,
       "text": "message.thaumaturgicconcilium.hint.material_peeler"
     },

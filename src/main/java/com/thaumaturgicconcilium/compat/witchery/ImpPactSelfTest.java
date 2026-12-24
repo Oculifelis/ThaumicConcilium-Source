@@ -77,6 +77,20 @@ public final class ImpPactSelfTest {
             Mob chort = spawn(level, player, "thaumaturgicconcilium:chort", 2, spawned);
             Mob sloppy = spawn(level, player, "thaumaturgicconcilium:sloppy_alchemist", 4, spawned);
             Mob demon = spawn(level, player, "witchery:demon", 6, spawned);
+            SloppyAlchemistEntity mounted = WitcheryMobs.SLOPPY_ALCHEMIST.get().create(level, EntitySpawnReason.COMMAND);
+            if (mounted != null) {
+                mounted.setPos(player.getX() + 8.0, player.getY(), player.getZ() + 4.0);
+                mounted.finalizeSpawn(level, level.getCurrentDifficultyAt(mounted.blockPosition()), EntitySpawnReason.COMMAND, null);
+                Entity rider = mounted.getFirstPassenger();
+                boolean early = rider != null && level.getEntity(rider.getUUID()) != null;
+                level.addFreshEntityWithPassengers(mounted);
+                boolean added = rider != null && level.getEntity(rider.getUUID()) == rider;
+                check("sloppy_alchemist_rider_added_once", !early && added, "early=" + early + " added=" + added);
+                spawned.add(mounted);
+                if (rider != null) {
+                    spawned.add(rider);
+                }
+            }
             if (imp == null || chort == null || sloppy == null || demon == null) {
                 return;
             }

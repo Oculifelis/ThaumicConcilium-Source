@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.cult.spell;
 
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.cult.CultContent;
 import com.leclowndu93150.thaumaturge.api.spell.behavior.AbstractEffectBehavior;
 import com.leclowndu93150.thaumaturge.api.spell.behavior.SpellBehaviorType;
@@ -70,7 +71,8 @@ public final class CRSpells {
             ctx.fx().impact(ctx.part().fx(), at, ctx.color());
             level.playSound(null, at.x, at.y, at.z, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.8F,
                     1.6F + (float) ctx.random().nextGaussian() * 0.05F);
-            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()) {
+            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()
+                    || !Guard.mayHarm(ctx.caster(), victim)) {
                 return;
             }
             int strength = ctx.setting("power");
@@ -106,7 +108,8 @@ public final class CRSpells {
         protected void apply(CastContext ctx, SpellTarget target, float power, int index) {
             ServerLevel level = ctx.level();
             ctx.fx().impact(ctx.part().fx(), target.position(), ctx.color());
-            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()) {
+            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()
+                    || !Guard.mayHarm(ctx.caster(), victim)) {
                 return;
             }
             int strength = ctx.setting("power");
@@ -145,7 +148,8 @@ public final class CRSpells {
             ctx.fx().impact(ctx.part().fx(), at, ctx.color());
             level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.6F,
                     1.0F + ctx.random().nextFloat() * 0.1F);
-            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()) {
+            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()
+                    || !Guard.mayHarm(ctx.caster(), victim)) {
                 return;
             }
             Vec3 dir = target.direction();
@@ -178,7 +182,8 @@ public final class CRSpells {
                     0.65F + (float) ctx.random().nextGaussian() * 0.05F);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.ENDERMAN_SCREAM, SoundSource.PLAYERS, 0.2F,
                     1.5F + (float) ctx.random().nextGaussian() * 0.1F);
-            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()) {
+            if (!(target.entity().orElse(null) instanceof LivingEntity victim) || victim == ctx.caster()
+                    || !Guard.mayHarm(ctx.caster(), victim)) {
                 return;
             }
             int strength = ctx.setting("power");

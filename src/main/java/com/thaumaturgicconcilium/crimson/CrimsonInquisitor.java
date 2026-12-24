@@ -6,6 +6,7 @@ import com.leclowndu93150.thaumaturge.content.entity.EntityCultist;
 import com.leclowndu93150.thaumaturge.content.entity.ai.CultistHurtByTargetGoal;
 import com.thaumaturgicconcilium.TCDataMaps;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
+import com.thaumaturgicconcilium.boss.Ethereal;
 import java.util.EnumSet;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
@@ -115,7 +116,7 @@ public class CrimsonInquisitor extends EntityCultist {
         int bestWarp = -1;
         double bestD = Double.MAX_VALUE;
         for (Player p : level.players()) {
-            if (!p.isAlive() || p.isSpectator() || p.isCreative()) {
+            if (!p.isAlive() || p.isSpectator() || p.isCreative() || Ethereal.isFullSet(p)) {
                 continue;
             }
             double d = p.distanceToSqr(this);
@@ -194,7 +195,9 @@ public class CrimsonInquisitor extends EntityCultist {
                 Player p = quarry(level);
                 if (p != null) {
                     setTarget(p);
-                    mark(level, p);
+                    if (getTarget() == p) {
+                        mark(level, p);
+                    }
                 }
             }
             super.start();

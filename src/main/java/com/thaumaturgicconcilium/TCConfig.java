@@ -38,6 +38,7 @@ public final class TCConfig {
         CONTENT.put("soaps", "The Sanitizing Soaps. Off: they are not registered, with their recipes and research, so copies in an existing world vanish with a log warning, as if uninstalled.");
         CONTENT.put("crimson", "The Crimson Cult in the world. Off: no Avanpost towers, Crimson Raid, natural cult spawns, Crimson Portal archers, cult drops or cult chest loot. Mobs and items stay registered, so existing worlds are untouched.");
         CONTENT.put("sanguine", "The Overgrown Taintacle. Off: it no longer spawns in the Tainted Lands. Everything stays registered, so existing worlds are untouched.");
+        CONTENT.put("thaumaturge_spawns", "Thaumaturges in the wild. Off: none turn up on their own. The ones already in a world, spawn eggs and commands are untouched.");
         load();
     }
 

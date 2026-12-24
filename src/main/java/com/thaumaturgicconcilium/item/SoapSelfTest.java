@@ -156,8 +156,9 @@ public final class SoapSelfTest {
         check.check("soap_beta_miss", used && warpIs(3, 3, 3), warp());
 
         reset(3, 1, 0, false, false);
-        used = finish(soap(beta, 1, 1.0F));
-        check.check("soap_beta_no_permanent", used && warpIs(3, 1, 0), warp() + (used ? "" : ", soap not used"));
+        ItemStack kept = soap(beta, 1, 1.0F);
+        finish(kept);
+        check.check("soap_beta_no_permanent", kept.getCount() == 1 && warpIs(3, 1, 0), warp() + ", soaps left " + kept.getCount());
     }
 
     private void chances() {

@@ -18,8 +18,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 
 /**
  * NCR's Pickaxe of Warped Distortion: it digs every block at a speed set by the block's hardness rather than by its
- * own, so soft blocks are slow and hard ones are fast (instant-break blocks it cannot break at all). Hardness under 5
- * mines at 0.1, under 20 at half the hardness, anything harder at 5 + hardness. Each break puffs flux-purple smoke.
+ * own, so soft blocks are slow and hard ones are fast. Blocks with no hardness, which break at once by hand, take it two
+ * seconds (NCR's could not break them at all; see {@code DistortionPickaxeMixin}). Hardness under 5 mines at 0.1, under 20 at half the hardness, anything harder at 5 + hardness. Each break puffs flux-purple smoke.
  */
 public class DistortionPickaxeItem extends Item {
     public DistortionPickaxeItem(Properties properties) {
@@ -35,6 +35,9 @@ public class DistortionPickaxeItem extends Item {
         return super.mineBlock(stack, level, state, pos, miner);
     }
 
+    /** Share of a block with no hardness dug each tick: speed means nothing to one, so this stands in for it. */
+    public static final float SOFTEST_PROGRESS = 1.0F / 40.0F;
+
     @EventBusSubscriber(modid = CultContent.MODID)
     static final class Events {
         private Events() {
@@ -47,7 +50,7 @@ public class DistortionPickaxeItem extends Item {
             }
             float hardness = event.getPosition().map(p -> event.getState().getDestroySpeed(event.getEntity().level(), p))
                     .orElse(event.getState().getBlock().defaultDestroyTime());
-            event.setNewSpeed(hardness <= 0.0F ? 0.0F : hardness < 5.0F ? 0.1F : hardness < 20.0F ? hardness / 2.0F : 5.0F + hardness);
+            event.setNewSpeed(hardness < 0.0F ? 0.0F : hardness < 5.0F ? 0.1F : hardness < 20.0F ? hardness / 2.0F : 5.0F + hardness);
         }
     }
 }

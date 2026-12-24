@@ -1,5 +1,7 @@
 package com.thaumaturgicconcilium.entity;
 
+import com.fundamentum.thrown.ThrownWeapon;
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
@@ -11,11 +13,14 @@ import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import com.leclowndu93150.thaumaturge.registry.TTEntities;
 import com.thaumaturgicconcilium.TCRegistry;
 import com.thaumaturgicconcilium.TCUtil;
+import com.thaumaturgicconcilium.boss.Ethereal;
+import com.thaumaturgicconcilium.crimson.CrimsonFlask;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,7 +29,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -36,15 +45,21 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -54,6 +69,12 @@ import org.jspecify.annotations.Nullable;
 public class ShardPowderEntity extends Entity {
     private static final EntityDataAccessor<String> ASPECT = SynchedEntityData.defineId(ShardPowderEntity.class, EntityDataSerializers.STRING);
     public static final int MAX_AGE = 40;
+    private static final String BURN_BY = "thaumaturgicconcilium_burn_by";
+    private static final String BURN_UNTIL = "thaumaturgicconcilium_burn_until";
+
+    /** The creature being struck and by whom, for the length of one hit (server thread only). */
+    private static @Nullable LivingEntity struck;
+    private static @Nullable Entity striker;
 
     private int age;
     private int chain;
@@ -121,13 +142,22 @@ public class ShardPowderEntity extends Entity {
         }
     }
 
+    private @Nullable Entity caster() {
+        return casterId != null && level() instanceof ServerLevel server ? server.getEntity(casterId) : null;
+    }
+
+    /** Whether this mote may trouble that creature on its caster's behalf. */
+    private boolean mayTrouble(LivingEntity l) {
+        return Guard.mayHarm(caster(), casterId != null, l);
+    }
+
     private @Nullable Player nearestPlayer(double range) {
-        return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(range), p -> !p.getUUID().equals(casterId) && !p.isSpectator())
+        return level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(range), p -> !p.getUUID().equals(casterId) && mayTrouble(p))
                 .stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
     }
 
     private Optional<LivingEntity> nearestLiving(double range) {
-        return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), l -> l.isAlive() && !l.getUUID().equals(casterId))
+        return level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(range), l -> l.isAlive() && !l.getUUID().equals(casterId) && mayTrouble(l))
                 .stream().min(Comparator.comparingDouble(this::distanceToSqr));
     }
 
@@ -139,6 +169,8 @@ public class ShardPowderEntity extends Entity {
         for (ServerPlayer p : server.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(0.3), p -> !p.getUUID().equals(casterId))) {
             if (n.equals("gula")) {
                 p.getFoodData().eat(1, 1.0F);
+            } else if (!mayTrouble(p)) {
+                continue;
             } else {
                 for (ResourceKey<IAspect> primal : TTAspects.PRIMALS) {
                     for (ItemStack s : p.getInventory()) {
@@ -153,6 +185,106 @@ public class ShardPowderEntity extends Entity {
         }
     }
 
+    /** A thrown weapon its owner gets back, such as a trident; arrows and other spent shots are not. */
+    public static boolean isThrownGear(Projectile pr) {
+        if (pr instanceof AbstractArrow a) {
+            return a.pickup == AbstractArrow.Pickup.ALLOWED && !a.getPickupItemStackOrigin().is(ItemTags.ARROWS);
+        }
+        return pr instanceof ThrownWeapon && !(pr instanceof CrimsonFlask);
+    }
+
+    /** False once the caster has logged out or left: nobody is there to ask whether the ground may be changed. */
+    private boolean casterKnown() {
+        return casterId == null || caster() != null;
+    }
+
+    /** Whether this mote may start fires here: a player where they may build, anything else by mob griefing. */
+    private boolean mayBurn(ServerLevel server, BlockPos pos) {
+        Entity caster = caster();
+        return casterKnown() && (caster instanceof Player p ? p.mayBuild() && server.mayInteract(p, pos)
+                : EventHooks.canEntityGrief(server, caster == null ? this : caster));
+    }
+
+    private void light(ServerLevel server, BlockPos pos) {
+        BlockState fire = BaseFireBlock.getState(server, pos);
+        if (server.getBlockState(pos).isAir() && fire.canSurvive(server, pos)) {
+            Guard.place(server, caster(), pos, fire);
+        }
+    }
+
+    /** What a lightning bolt does where it lands, sparing players the caster may not harm and ground they may not burn. */
+    private void strike(ServerLevel server, LightningBolt bolt, BlockPos pos) {
+        AABB reach = new AABB(getX() - 3.0, getY() - 3.0, getZ() - 3.0, getX() + 3.0, getY() + 9.0, getZ() + 3.0);
+        for (Entity e : server.getEntities(this, reach, e -> e.isAlive() && e != bolt && !(e instanceof Player p && !mayTrouble(p)))) {
+            if (!EventHooks.onEntityStruckByLightning(e, bolt)) {
+                Entity caster = caster();
+                if (e instanceof LivingEntity l) {
+                    creditIfHurt(l, caster, () -> l.thunderHit(server, bolt));
+                } else {
+                    e.thunderHit(server, bolt);
+                }
+                // Vanilla's lightning names nobody, and an ethereal player only feels what another player did.
+                if (e instanceof Player p && caster instanceof Player && caster != p && Ethereal.isEthereal(p)) {
+                    p.hurtServer(server, damageSources().source(DamageTypes.LIGHTNING_BOLT, this, caster), bolt.getDamage());
+                }
+            }
+        }
+        boolean hot = server.getDifficulty() == Difficulty.NORMAL || server.getDifficulty() == Difficulty.HARD;
+        if (hot && server.canSpreadFireAround(pos) && mayBurn(server, pos)) {
+            light(server, pos);
+            for (int i = 0; i < 4; i++) {
+                light(server, pos.offset(random.nextInt(3) - 1, random.nextInt(3) - 1, random.nextInt(3) - 1));
+            }
+        }
+    }
+
+    /** Runs a hit that names no attacker; if it hurts the creature, a death from it or soon after is the caster's kill. */
+    public static void creditIfHurt(LivingEntity l, @Nullable Entity caster, Runnable hit) {
+        struck = l;
+        striker = caster;
+        try {
+            hit.run();
+        } finally {
+            struck = null;
+            striker = null;
+        }
+    }
+
+    /** The hit has got through every block and is about to take health, so a killing blow is credited in time. */
+    public static void onHurt(LivingDamageEvent.Pre event) {
+        if (struck != null && event.getEntity() == struck && striker != struck && event.getNewDamage() > 0.0F) {
+            credit(struck, striker);
+        }
+    }
+
+    /** Makes a death in the next five seconds the caster's kill. */
+    private static void credit(LivingEntity l, @Nullable Entity caster) {
+        if (caster instanceof Player player) {
+            l.setLastHurtByPlayer(player, 100);
+        }
+    }
+
+    /** Wrath burns far longer than five seconds, so the burning creature remembers who lit it. */
+    private void creditBurn(LivingEntity l) {
+        if (caster() instanceof Player player) {
+            credit(l, player);
+            l.getPersistentData().putString(BURN_BY, player.getUUID().toString());
+            l.getPersistentData().putLong(BURN_UNTIL, l.level().getGameTime() + l.getRemainingFireTicks());
+        }
+    }
+
+    /** A creature that dies of a Wrath mote's fire is its caster's kill; a fire put out or lit since is not. */
+    public static void onDeath(LivingDeathEvent event) {
+        LivingEntity l = event.getEntity();
+        if (!(l.level() instanceof ServerLevel server) || !event.getSource().is(DamageTypeTags.IS_FIRE) || !l.getPersistentData().contains(BURN_BY)) {
+            return;
+        }
+        long left = l.getPersistentData().getLongOr(BURN_UNTIL, 0L) - server.getGameTime();
+        if (left > 0 && l.getRemainingFireTicks() >= left - 100) {
+            credit(l, server.getServer().getPlayerList().getPlayer(UUID.fromString(l.getPersistentData().getStringOr(BURN_BY, ""))));
+        }
+    }
+
     private void perform(ServerLevel server) {
         BlockPos pos = blockPosition();
         switch (name()) {
@@ -161,13 +293,24 @@ public class ShardPowderEntity extends Entity {
                     LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(server, EntitySpawnReason.TRIGGERED);
                     if (bolt != null) {
                         bolt.snapTo(position());
+                        // only the flash: the bolt itself would burn and hurt with no regard for the thrower's rights
+                        bolt.setVisualOnly(true);
                         server.addFreshEntity(bolt);
+                        strike(server, bolt, pos);
                     }
                 }
             }
             case "ignis" -> {
-                if (random.nextInt(10) == 0) {
-                    server.explode(this, getX(), getY(), getZ(), 1.5F, true, Level.ExplosionInteraction.NONE);
+                // With its thrower gone the blast would name nobody and hurt players the thrower may not harm.
+                if (casterKnown() && random.nextInt(10) == 0) {
+                    server.explode(this, damageSources().explosion(this, caster()), null, position(), 1.5F, false, Level.ExplosionInteraction.NONE);
+                    if (mayBurn(server, pos)) {
+                        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+                            if (random.nextInt(3) == 0) {
+                                light(server, p.immutable());
+                            }
+                        }
+                    }
                 }
             }
             case "aqua" -> {
@@ -175,24 +318,30 @@ public class ShardPowderEntity extends Entity {
                 BoneMealItem.growCrop(new ItemStack(Items.BONE_MEAL), server, pos);
             }
             case "terra" -> {
-                if (server.getBlockState(pos).canBeReplaced()) {
-                    server.setBlockAndUpdate(pos, Blocks.DIRT.defaultBlockState());
+                if (server.getBlockState(pos).canBeReplaced() && casterKnown()) {
+                    Guard.place(server, caster(), pos, Blocks.DIRT.defaultBlockState());
                 }
             }
             case "ordo" -> nearestLiving(1.5).ifPresent(l -> {
                 double dmg = l.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE) ? l.getAttributeValue(Attributes.ATTACK_DAMAGE) : 1;
-                l.hurtServer(server, TCDamage.source(server, TCDamage.THAUMATURGY, this, null), (float) dmg);
+                l.hurtServer(server, TCDamage.source(server, TCDamage.THAUMATURGY, this, caster()), (float) dmg);
             });
-            case "perditio" -> nearestLiving(1.5).ifPresent(l -> l.addEffect(new MobEffectInstance(MobEffects.WITHER, 90, 50)));
+            case "perditio" -> nearestLiving(1.5).ifPresent(l -> {
+                if (l.addEffect(new MobEffectInstance(MobEffects.WITHER, 90, 50))) {
+                    credit(l, caster());
+                }
+            });
             case "ira" -> nearestLiving(1.5).ifPresent(l -> {
                 l.igniteForTicks(50000);
+                creditBurn(l);
                 l.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 5));
                 TCUtil.giveEffect(l, "thaumaturge:infectious_vis_exhaust", 200, 10);
             });
             case "invidia" -> {
                 if (chain < 5) {
-                    for (Projectile pr : server.getEntitiesOfClass(Projectile.class, getBoundingBox().inflate(10))) {
+                    for (Projectile pr : server.getEntitiesOfClass(Projectile.class, getBoundingBox().inflate(10), pr -> !isThrownGear(pr))) {
                         ShardPowderEntity next = new ShardPowderEntity(server, pr.getX(), pr.getY(), pr.getZ(), aspect(), null, 0);
+                        next.casterId = casterId;
                         next.chain = chain + 1;
                         pr.discard();
                         server.addFreshEntity(next);
@@ -253,6 +402,7 @@ public class ShardPowderEntity extends Entity {
         entityData.set(ASPECT, in.getStringOr("aspect", TTAspects.AER.identifier().toString()));
         age = in.getIntOr("age", 0);
         chain = in.getIntOr("chain", 0);
+        casterId = in.read("caster", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
@@ -260,5 +410,8 @@ public class ShardPowderEntity extends Entity {
         out.putString("aspect", entityData.get(ASPECT));
         out.putInt("age", age);
         out.putInt("chain", chain);
+        if (casterId != null) {
+            out.store("caster", UUIDUtil.CODEC, casterId);
+        }
     }
 }

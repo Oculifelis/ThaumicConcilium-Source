@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.spell.entity;
 
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
@@ -161,7 +162,7 @@ public class ChargedWispEntity extends Entity implements GlowingOrb {
                 }
                 continue;
             }
-            if (!(near instanceof LivingEntity living)) {
+            if (!(near instanceof LivingEntity living) || !Guard.mayHarm(owner, caster.isPresent(), living)) {
                 continue;
             }
             living.hurtServer(level, source, damage);

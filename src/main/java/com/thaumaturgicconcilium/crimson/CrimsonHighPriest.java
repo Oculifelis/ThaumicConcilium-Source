@@ -6,6 +6,7 @@ import com.leclowndu93150.thaumaturge.content.particle.TaintFumeParticleOptions;
 import com.leclowndu93150.thaumaturge.registry.TTSounds;
 import com.thaumaturgicconcilium.TCDataMaps;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
+import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -98,6 +99,9 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
     @Nullable
     private Vec3 fallenAt;
     private long fallenTime;
+    /** Whose body it is: priests that saw the same fall share it. */
+    @Nullable
+    private UUID fallenBody;
     /** Chants broken and members raised, for the self test. */
     int cancelled;
     @Nullable
@@ -140,7 +144,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
         double range = TCDataMaps.cultTuning(TCCrimson.CRIMSON_HIGH_PRIEST.get(), "revive_radius", REVIVE_RANGE);
         for (CrimsonHighPriest priest : level.getEntitiesOfClass(CrimsonHighPriest.class, dead.getBoundingBox().inflate(range),
                 p -> p.isAlive() && p.revivesLeft > 0 && p.distanceToSqr(dead) <= range * range)) {
-            priest.remember(dead.getType(), dead.position(), level.getGameTime());
+            priest.remember(dead.getType(), dead.position(), level.getGameTime(), dead.getUUID());
         }
     }
 
@@ -193,7 +197,8 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
     }
 
     /** Notes a fallen member to raise (the latest fall wins). */
-    void remember(EntityType<?> type, Vec3 at, long gameTime) {
+    void remember(EntityType<?> type, Vec3 at, long gameTime, UUID body) {
+        fallenBody = body;
         fallenType = type;
         fallenAt = at;
         fallenTime = gameTime;
@@ -272,10 +277,31 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
         }
     }
 
+    /** Dev-server check: two priests over one body raise one member, and the second keeps its revive. */
+    public static boolean selfTestOneBody(ServerLevel level, CrimsonHighPriest one, CrimsonHighPriest two, EntityType<?> type) {
+        UUID body = UUID.randomUUID();
+        one.remember(type, one.position(), level.getGameTime(), body);
+        two.remember(type, one.position(), level.getGameTime(), body);
+        int before = two.revivesLeft;
+        one.raise(level, one.position());
+        boolean first = one.raised != null;
+        two.raise(level, one.position());
+        boolean only = first && two.raised == null && two.revivesLeft == before;
+        if (one.raised != null) {
+            one.raised.discard();
+        }
+        if (two.raised != null) {
+            two.raised.discard();
+        }
+        return only;
+    }
+
     private void raise(ServerLevel level, Vec3 at) {
         EntityType<?> type = fallenType;
+        UUID body = fallenBody;
         fallenType = null;
         fallenAt = null;
+        fallenBody = null;
         entityData.set(CHANTING, false);
         if (type == null) {
             return;
@@ -286,6 +312,7 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
         }
         e.snapTo(at.x, at.y, at.z, getYRot(), 0.0F);
         e.addTag(REVIVED_TAG);
+        com.thaumaturgicconcilium.TCEvents.keepAsIs(e);
         if (e instanceof Mob mob) {
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
             LivingEntity target = getTarget();
@@ -296,6 +323,14 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
         level.addFreshEntity(e);
         revivesLeft--;
         raised = e;
+        // One body rises once: any other priest over it stops its chant and keeps its revive
+        if (body != null) {
+            for (CrimsonHighPriest other : level.getEntities(TCCrimson.CRIMSON_HIGH_PRIEST.get(), p -> body.equals(p.fallenBody))) {
+                other.fallenType = null;
+                other.fallenAt = null;
+                other.fallenBody = null;
+            }
+        }
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 1.0, at.z, 40, 0.4, 0.9, 0.4, 0.03);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + 1.0, at.z, 12, 0.3, 0.6, 0.3, 0.01);
         playSound(SoundEvents.EVOKER_CAST_SPELL, 1.0F, 0.6F);

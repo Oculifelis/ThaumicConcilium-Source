@@ -1,0 +1,45 @@
+{
+  "values": [
+    "#c:bosses",
+    {
+      "id": "thaumaturgicconcilium:brightest_one",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:crimson_hierarch",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:crimson_king",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:crimson_pontifex",
+      "required": false
+    },
+    {
+      "id": "thaumaturgicconcilium:material_peeler",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:cultist_leader",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:eldritch_golem",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:eldritch_hierophant",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:eldritch_warden",
+      "required": false
+    },
+    {
+      "id": "thaumaturge:taintacle_giant",
+      "required": false
+    }
+  ]
+}

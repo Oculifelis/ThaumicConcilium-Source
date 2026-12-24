@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "thaumaturge:crystal_vitium",
+    {
+      "id": "forsakenmagic:taint_shard",
+      "required": false
+    }
+  ]
+}

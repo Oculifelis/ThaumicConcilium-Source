@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.spell.entity;
 
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.TCDamage;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
 import com.leclowndu93150.thaumaturge.api.warp.WarpType;
@@ -250,7 +251,8 @@ public class ConcentratedWarpChargeEntity extends Entity implements GlowingOrb {
         if (bad.isEmpty()) {
             return;
         }
-        List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, master.getBoundingBox().inflate(radius), e -> e.isAlive() && e != master);
+        List<LivingEntity> near = level.getEntitiesOfClass(LivingEntity.class, master.getBoundingBox().inflate(radius),
+                e -> e.isAlive() && e != master && Guard.mayHarm(master, e));
         if (near.isEmpty()) {
             return;
         }

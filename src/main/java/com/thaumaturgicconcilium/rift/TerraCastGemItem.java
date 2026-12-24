@@ -5,6 +5,7 @@ import com.leclowndu93150.thaumaturge.api.aspect.IAspect;
 import com.leclowndu93150.thaumaturge.api.aspect.TTAspects;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import com.leclowndu93150.thaumaturge.registry.TTSounds;
+import com.thaumaturgicconcilium.Guard;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
@@ -76,6 +77,10 @@ public class TerraCastGemItem extends Item {
         BlockPos pos = bhr.getBlockPos();
         BlockState state = server.getBlockState(pos);
         if (!state.blocksMotion() || state.getDestroySpeed(server, pos) < 0.0F || !hasTerra(server, state)) {
+            return;
+        }
+        // The vis is only looked for first, so a protected block costs nothing
+        if (!WandVisHelper.consumeSpecificFromHotbar(player, COST, false) || !Guard.mayBreak(server, player, pos)) {
             return;
         }
         // TC4 also spent the vis on the client; only the server pays here

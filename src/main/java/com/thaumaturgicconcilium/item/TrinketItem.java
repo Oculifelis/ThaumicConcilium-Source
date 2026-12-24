@@ -6,8 +6,10 @@ import com.leclowndu93150.thaumaturge.api.warp.IPlayerWarp;
 import com.leclowndu93150.thaumaturge.api.warp.WarpHelper;
 import com.leclowndu93150.thaumaturge.api.warp.WarpType;
 import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.TCRegistry;
 import com.thaumaturgicconcilium.TCUtil;
+import com.thaumaturgicconcilium.spell.SpellUtil;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -19,13 +21,11 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
-import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
 import top.theillusivec4.curios.api.SlotContext;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
@@ -70,12 +70,19 @@ public class TrinketItem extends Item implements ICurioItem {
         }
     }
 
+    /** Whether pets may be sent at it: not the wearer's own side, and not a player (or a player's pet) safe from the wearer. */
+    static boolean fairGame(Player player, LivingEntity target) {
+        if (!target.isAlive() || player.isAlliedTo(target) || !Guard.mayHarm(player, target)) {
+            return false;
+        }
+        LivingEntity owner = target instanceof OwnableEntity own ? own.getOwner() : null;
+        return owner == null || (owner != player && Guard.mayHarm(player, owner));
+    }
+
     private static void directPets(ServerLevel level, ServerPlayer player) {
-        Vec3 eye = player.getEyePosition();
-        Vec3 reach = player.getLookAngle().scale(32);
-        EntityHitResult hit = ProjectileUtil.getEntityHitResult(level, player, eye, eye.add(reach),
-                player.getBoundingBox().expandTowards(reach).inflate(1), e -> e instanceof LivingEntity l && l.isAlive(), 0F);
-        if (hit == null || !(hit.getEntity() instanceof LivingEntity target)) {
+        LivingEntity target = SpellUtil.lookedAt(player, 32, e -> e instanceof LivingEntity l && fairGame(player, l))
+                .map(LivingEntity.class::cast).orElse(null);
+        if (target == null) {
             return;
         }
         for (Mob pet : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32))) {
