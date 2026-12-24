@@ -121,6 +121,15 @@ public class MadThaumaturgeEntity extends Monster {
         setNoGravity(false);
     }
 
+    /** The mount is not saved, so one saved while clinging comes back on its feet, not floating. */
+    @Override
+    public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag in) {
+        super.readAdditionalSaveData(in);
+        if (!isNoAi()) {
+            setNoGravity(false);
+        }
+    }
+
     /** The creature it is clinging to (TC4: riding), or null. */
     public @Nullable LivingEntity mount() {
         return mount;

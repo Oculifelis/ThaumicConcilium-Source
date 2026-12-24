@@ -203,6 +203,46 @@ final class SelfTest {
         return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.DAMAGE_TYPE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("fundamentum", path));
     }
 
+    /** Every infusion that takes one of Forsaken Magic's old sin shards takes the crystal of the same aspect too. */
+    private static void crystals(ServerLevel level) {
+        java.util.List<String> left = new java.util.ArrayList<>(java.util.List.of("burdening_amulet", "dump_jackboots", "ring_of_blustering_light", "tight_belt"));
+        if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases") && TCConfig.compat("thaumaturgicbases")) {
+            left.addAll(java.util.List.of("casting_bracelet_infernal", "casting_bracelet_tainted"));
+        }
+        java.util.List<String> wrong = new java.util.ArrayList<>();
+        java.util.List<net.minecraft.world.item.ItemStack[]> pairs = new java.util.ArrayList<>();
+        var aspects = level.registryAccess().lookupOrThrow(com.leclowndu93150.thaumaturge.api.aspect.IAspect.REGISTRY_KEY);
+        for (var item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            TCDataMaps.MillShard shard = item.builtInRegistryHolder().getData(TCDataMaps.MILL_SHARD);
+            if (shard != null) {
+                var crystal = new net.minecraft.world.item.ItemStack(com.leclowndu93150.thaumaturge.registry.TTItems.ESSENTIA_CRYSTAL.get());
+                crystal.set(com.leclowndu93150.thaumaturge.registry.TTDataComponents.CRYSTAL_ASPECT.get(), new com.leclowndu93150.thaumaturge.api.aspect.AspectInstance(aspects.getOrThrow(shard.aspect()), 1));
+                pairs.add(new net.minecraft.world.item.ItemStack[] {new net.minecraft.world.item.ItemStack(item), crystal});
+            }
+        }
+        for (var holder : level.getServer().getRecipeManager().getRecipes()) {
+            net.minecraft.resources.ResourceLocation id = holder.id();
+            String name = id.getPath().replace("infusion/", "");
+            if (!id.getNamespace().equals(ThaumaturgicConcilium.MODID) || !left.contains(name)
+                    || !(holder.value() instanceof com.leclowndu93150.thaumaturge.api.recipe.IInfusionRecipe recipe)) {
+                continue;
+            }
+            int taken = 0;
+            for (var part : recipe.components()) {
+                for (var pair : pairs) {
+                    if (part.test(pair[0]) && !part.test(pair[1])) {
+                        wrong.add(name);
+                    }
+                    taken += part.test(pair[0]) && part.test(pair[1]) ? 1 : 0;
+                }
+            }
+            if (taken > 0) {
+                left.remove(name);
+            }
+        }
+        check("recipes_take_crystals", left.isEmpty() && wrong.isEmpty() && pairs.size() == 8, pairs.size() + " crystals, not taken by " + left + ", shard only in " + wrong);
+    }
+
     private static void run(ServerLevel level) {
         try {
             portal(level, "portal_roundtrip_fresh", 0, 200, false, LesserPortalEntity.Wave.RUSH);
@@ -222,6 +262,10 @@ final class SelfTest {
             damageAndAspects(level);
             cultTuning();
             cultDrops(level);
+            crystals(level);
+            AuditSelfTest.run(level, SelfTest::check);
+            com.thaumaturgicconcilium.boss.EtherealSelfTest.run(level, SelfTest::check);
+            com.thaumaturgicconcilium.mob.ThaumaturgeSpawnSelfTest.run(level, SelfTest::check);
             com.thaumaturgicconcilium.cult.NCRSelfTest.run(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonSelfTest.start(level, SelfTest::check);
             com.thaumaturgicconcilium.crimson.CrimsonProvokeSelfTest.start(level, SelfTest::check);

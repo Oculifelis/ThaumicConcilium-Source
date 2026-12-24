@@ -1,5 +1,6 @@
 {
   "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "parent": "block/block",
   "textures": {
     "particle": "thaumaturgicconcilium:block/flesh_crucible3",

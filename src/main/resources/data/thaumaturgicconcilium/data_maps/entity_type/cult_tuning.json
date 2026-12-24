@@ -71,6 +71,10 @@
       "tentacle_reach": 5.0,
       "tentacle_damage": 10.0,
       "offering_king_range": 64.0
+    },
+    "thaumaturgicconcilium:thaumaturge": {
+      "wild_share": 0.03,
+      "old_stay_ticks": 1200
     }
   }
 }

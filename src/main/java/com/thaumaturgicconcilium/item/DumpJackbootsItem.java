@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.item;
 
+import com.thaumaturgicconcilium.Guard;
 import java.util.function.Consumer;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -55,10 +56,10 @@ public class DumpJackbootsItem extends net.minecraft.world.item.ArmorItem {
         }
         BlockState state = blockItem.getBlock().defaultBlockState();
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || state.hasProperty(BlockStateProperties.BED_PART)
-                || !state.canSurvive(level, below) || !level.mayInteract(player, below)) {
+                || !state.canSurvive(level, below) || !level.mayInteract(player, below)
+                || !Guard.place(level, player, below, state)) {
             return;
         }
-        level.setBlockAndUpdate(below, state);
         player.setDeltaMovement(player.getDeltaMovement().x, 0.5, player.getDeltaMovement().z);
         player.hurtMarked = true;
         player.resetFallDistance();

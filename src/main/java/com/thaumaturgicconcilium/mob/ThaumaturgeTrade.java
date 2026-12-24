@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.conditions.ConditionalOps;
 
 /**
  * A Thaumaturge trade table, a datapack registry entry at {@code data/<ns>/thaumaturgicconcilium/thaumaturge_trade/<name>.json}
@@ -24,6 +25,7 @@ import net.minecraft.world.item.crafting.Ingredient;
  *
  * <p>Hints: an offered item matching {@code hint_input} (a completed research note) is swapped for a hint: the player
  * gains {@code amount} observation knowledge in the hinted research's category and is told which research it points at.
+ * A hint may carry {@code neoforge:conditions}.
  */
 public record ThaumaturgeTrade(List<Value> values, List<Output> outputs, Optional<Ingredient> hintInput, List<Hint> hints, float hintChance,
         float raiseChance, float lowerChance) {
@@ -60,7 +62,7 @@ public record ThaumaturgeTrade(List<Value> values, List<Output> outputs, Optiona
             Value.CODEC.listOf().optionalFieldOf("values", List.of()).forGetter(ThaumaturgeTrade::values),
             Output.CODEC.listOf().optionalFieldOf("outputs", List.of()).forGetter(ThaumaturgeTrade::outputs),
             Ingredient.CODEC.optionalFieldOf("hint_input").forGetter(ThaumaturgeTrade::hintInput),
-            Hint.CODEC.listOf().optionalFieldOf("hints", List.of()).forGetter(ThaumaturgeTrade::hints),
+            ConditionalOps.decodeListWithElementConditions(Hint.CODEC).optionalFieldOf("hints", List.of()).forGetter(ThaumaturgeTrade::hints),
             Codec.floatRange(0, 1).optionalFieldOf("hint_chance", 1.0F).forGetter(ThaumaturgeTrade::hintChance),
             Codec.floatRange(0, 1).optionalFieldOf("raise_chance", 0.2F).forGetter(ThaumaturgeTrade::raiseChance),
             Codec.floatRange(0, 1).optionalFieldOf("lower_chance", 0.5F).forGetter(ThaumaturgeTrade::lowerChance))

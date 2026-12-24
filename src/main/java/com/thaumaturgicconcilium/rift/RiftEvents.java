@@ -134,6 +134,7 @@ public final class RiftEvents {
 
     private static void formHex(ServerLevel level, BlockPos centre, BlockState centreState, Player player, ItemStack wand) {
         if (!KnowledgeAccess.of(player).isResearchComplete(RESEARCH_HEX)) {
+            player.displayClientMessage(Component.translatable("message.thaumaturgicconcilium.build_unknown"), true);
             return;
         }
         BlockState ring = (player.isShiftKeyDown() ? TCRifts.HEX_THICK : TCRifts.HEX).get().defaultBlockState();
@@ -159,8 +160,12 @@ public final class RiftEvents {
         if (SpellUtil.entityType(RiftEntity.PEELER).map(t -> !level.getEntities(t, hex.riftArea(), e -> true).isEmpty()).orElse(false)) {
             return;
         }
+        if (!level.getEntitiesOfClass(RiftEntity.class, hex.riftArea()).isEmpty()) {
+            return;
+        }
         level.removeBlock(jar, false);
         RiftEntity.construct(level, jar.above(), hex.getBlockPos(), 25);
+        hex.riftOpened();
     }
 
     /** The axis the gold pillars stand on, or null when the frame is incomplete. */
@@ -188,7 +193,11 @@ public final class RiftEvents {
 
     private static void formLithographer(ServerLevel level, BlockPos construct, Player player, ItemStack wand) {
         Direction.Axis axis = lithographerAxis(level, construct);
-        if (axis == null || !KnowledgeAccess.of(player).isResearchComplete(RESEARCH_LITHOGRAPHER)) {
+        if (axis == null) {
+            return;
+        }
+        if (!KnowledgeAccess.of(player).isResearchComplete(RESEARCH_LITHOGRAPHER)) {
+            player.displayClientMessage(Component.translatable("message.thaumaturgicconcilium.build_unknown"), true);
             return;
         }
         if (!WandVisHelper.payCosts(wand, player, TCDataMaps.wandBuildCost(TCRifts.LITHOGRAPHER.get()), true, true)) {
@@ -210,8 +219,18 @@ public final class RiftEvents {
 
     private static void onCrafted(PlayerEvent.ItemCraftedEvent event) {
         ItemStack out = event.getCrafting();
-        if (XylographyRecipe.BLANK.equals(out.get(TCRifts.XYLOGRAPHY.get()))) {
-            out.set(TCRifts.XYLOGRAPHY.get(), event.getEntity().getName().getString());
+        if (!XylographyRecipe.BLANK.equals(out.get(TCRifts.XYLOGRAPHY.get()))) {
+            return;
+        }
+        String name = event.getEntity().getName().getString();
+        out.set(TCRifts.XYLOGRAPHY.get(), name);
+        // A shift-click hands this event a copy; the real wand is already in the inventory
+        var inventory = event.getEntity().getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack s = inventory.getItem(i);
+            if (XylographyRecipe.BLANK.equals(s.get(TCRifts.XYLOGRAPHY.get()))) {
+                s.set(TCRifts.XYLOGRAPHY.get(), name);
+            }
         }
     }
 

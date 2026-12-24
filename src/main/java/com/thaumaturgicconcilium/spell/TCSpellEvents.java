@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -42,6 +43,7 @@ final class TCSpellEvents {
         bus.addListener(PlayerTickEvent.Post.class, TCSpellEvents::onPlayerTick);
         bus.addListener(PlayerEvent.PlayerLoggedOutEvent.class, TCSpellEvents::onLogout);
         bus.addListener(PlayerEvent.PlayerChangedDimensionEvent.class, e -> drop(e.getEntity()));
+        bus.addListener(EntityLeaveLevelEvent.class, TCSpellEvents::onLeave);
         bus.addListener(LivingChangeTargetEvent.class, TCSpellEvents::onTarget);
         bus.addListener(LivingDropsEvent.class, TCSpellEvents::onDrops);
     }
@@ -61,6 +63,13 @@ final class TCSpellEvents {
     private static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         drop(event.getEntity());
         SpellUtil.forget(event.getEntity().getUUID());
+    }
+
+    /** A golem or mob that cast is gone or unloaded: forget its last cast. Players are dropped at logout. */
+    private static void onLeave(EntityLeaveLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof LivingEntity caster && !(caster instanceof Player)) {
+            SpellUtil.forget(caster.getUUID());
+        }
     }
 
     private static void drop(Player player) {

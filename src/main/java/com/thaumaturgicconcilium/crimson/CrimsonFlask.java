@@ -2,6 +2,7 @@ package com.thaumaturgicconcilium.crimson;
 
 import com.fundamentum.thrown.ThrownWeapon;
 import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
+import com.thaumaturgicconcilium.Guard;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -94,7 +95,7 @@ public class CrimsonFlask extends ThrownWeapon {
         level.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 0.3, getZ(), 8, 0.5, 0.2, 0.5, 0.02);
         for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(FIRE_RADIUS),
                 e -> e.isAlive() && !e.fireImmune() && e.distanceToSqr(this) <= FIRE_RADIUS * FIRE_RADIUS
-                        && !(cultThrow && TCCrimson.isCultMember(e)))) {
+                        && !(cultThrow && TCCrimson.isCultMember(e)) && (e == owner || Guard.mayHarm(owner, e)))) {
             e.igniteForSeconds(FIRE_SECONDS);
             e.hurt(damageSources().source(DamageTypes.IN_FIRE, this, owner), FIRE_DAMAGE);
         }
@@ -111,7 +112,7 @@ public class CrimsonFlask extends ThrownWeapon {
                 for (int dy = 1; dy >= -2; dy--) {
                     BlockPos pos = centre.offset(dx, dy, dz);
                     if (BaseFireBlock.canBePlacedAt(level, pos, Direction.UP)) {
-                        level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
+                        Guard.place(level, owner, pos, BaseFireBlock.getState(level, pos));
                         break;
                     }
                 }

@@ -7,6 +7,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
@@ -43,6 +44,10 @@ public class CrimsonOfferingItem extends Item {
         BlockPos pos = ctx.getClickedPos();
         if (!atRitualSite(level, pos)) {
             tell(player, "message.thaumaturgicconcilium.crimson_offering.no_site");
+            return InteractionResult.FAIL;
+        }
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            tell(player, "message.thaumaturgicconcilium.crimson_offering.peaceful");
             return InteractionResult.FAIL;
         }
         if (kingNear(level, pos)) {

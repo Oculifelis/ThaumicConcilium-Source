@@ -23,14 +23,23 @@ public final class TCEvents {
     private TCEvents() {
     }
 
+    private static final String SPAWN_SETTLED = "thaumaturgicconcilium_spawn_settled";
+
     static void register() {
         NeoForge.EVENT_BUS.addListener(TCEvents::polish);
         NeoForge.EVENT_BUS.addListener(TCEvents::replaceOnSpawn);
+        NeoForge.EVENT_BUS.addListener(com.thaumaturgicconcilium.entity.ShardPowderEntity::onDeath);
+        NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.LOWEST, com.thaumaturgicconcilium.entity.ShardPowderEntity::onHurt);
+    }
+
+    /** Marks a creature the spawn replacement leaves alone from now on. */
+    public static void keepAsIs(net.minecraft.world.entity.Entity entity) {
+        entity.getPersistentData().putBoolean(SPAWN_SETTLED, true);
     }
 
     /** Spawn replacement (data map {@code spawn_replacement} on entity types). */
     private static void replaceOnSpawn(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
-        if (event.loadedFromDisk() || !(event.getLevel() instanceof ServerLevel level)) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
         var entity = event.getEntity();
@@ -39,7 +48,12 @@ public final class TCEvents {
             return;
         }
         TCDataMaps.Replacement r = entity.getType().builtInRegistryHolder().getData(TCDataMaps.SPAWN_REPLACEMENT);
-        if (r == null || level.getRandom().nextFloat() >= r.chance()) {
+        if (r == null || entity.getPersistentData().contains(SPAWN_SETTLED)) {
+            return;
+        }
+        // One roll in a creature's life: coming back from disk or through a portal is not a new spawn.
+        keepAsIs(entity);
+        if (event.loadedFromDisk() || entity.hasCustomName() || level.getRandom().nextFloat() >= r.chance()) {
             return;
         }
         var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(r.entity());
@@ -58,7 +72,7 @@ public final class TCEvents {
             }
         }
         event.setCanceled(true);
-        level.getServer().execute(() -> level.addFreshEntity(made));
+        level.getServer().execute(() -> level.addFreshEntityWithPassengers(made));
     }
 
     /** The item's own polishment, else that of the first spell part on it that has one. */

@@ -1,13 +1,17 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
   "textures": {
-    "layer0": "thaumaturgicconcilium:item/red_crown"
+    "particle": "thaumaturgicconcilium:item/red_crown"
   },
-  "display": {
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "thaumaturgicconcilium:item/red_crown"
+    }
+  },
+  "perspectives": {
     "head": {
-      "rotation": [0, 180, 0],
-      "translation": [0, 9, 7],
-      "scale": [1, 1, 1]
+      "parent": "thaumaturgicconcilium:item/red_crown_worn"
     }
   }
 }

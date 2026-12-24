@@ -94,12 +94,13 @@ public final class BasesContent {
         ModList mods = ModList.get();
         var thaumium = cap("thaumium", 0.6F, List.of(), 0.6F, id("thaumaturge", "textures/models/wand_cap_thaumium.png"));
         var alchemical = cap("alchemical", 0.6F, List.of(aspect("thaumaturge", "aqua")), 0.8F / 1.5F, id("forsakenmagic", "textures/models/wand_cap_alchemical.png"));
-        var vinteum = cap("vinteum", 0.6F, List.of(), 0.6F, id("forsakenmagic", "textures/models/wand_cap_vinteum.png"));
+        // Forsaken Magic has no vinteum or witchwood textures on 1.21.1; these are the parts it swaps them for.
+        var vinteum = cap("vinteum", 0.6F, List.of(), 0.6F, id("thaumaturge", "textures/models/wand_cap_thaumium.png"));
         bracelet("infernal", thaumium, rod("infernal", 35, id("forsakenmagic", "infernal"), id("forsakenmagic", "textures/models/wand_rod_infernal.png"), true), true);
         bracelet("tainted", thaumium, rod("tainted", 35, id("forsakenmagic", "tainted"), id("forsakenmagic", "textures/models/wand_rod_tainted.png"), false), true);
         bracelet("blood", alchemical, rod("blood", 50, id("forsakenmagic", "blood_staff"), id("forsakenmagic", "textures/models/wand_rod_blood.png"), false),
                 mods.isLoaded("neovitae") && com.thaumaturgicconcilium.TCConfig.group("neovitae"));
-        bracelet("witchwood", vinteum, rod("witchwood", 50, id("forsakenmagic", "witchwood_staff"), id("forsakenmagic", "textures/models/wand_rod_witchwood.png"), false),
+        bracelet("witchwood", vinteum, rod("witchwood", 50, id("forsakenmagic", "witchwood_staff"), id("thaumaturge", "textures/models/wand_rod_silverwood.png"), false),
                 mods.isLoaded("arsmagicalegacy") && com.thaumaturgicconcilium.TCConfig.group("arsmagica"));
         if (taintedMagic) {
             var shadowmetal = cap("shadowmetal", 0.7F / 1.5F, List.of(), 0.7F / 1.5F, id("taintedmagic", "textures/models/wand_cap_shadowmetal.png"));

@@ -1,0 +1,2 @@
+- The Red Crown now has a fitted black band, swept thorns and a crimson eye when worn.
+- The inventory icon now matches the Blackthorn crown.

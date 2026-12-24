@@ -46,6 +46,7 @@ import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -67,6 +68,17 @@ public class ThaumaturgeEntity extends Monster implements RangedAttackMob {
     private static final EntityDataAccessor<Integer> ANGER = SynchedEntityData.defineId(ThaumaturgeEntity.class, EntityDataSerializers.INT);
     public static final ResourceLocation TRADE_RESEARCH = ThaumaturgicConcilium.id("thaumaturges");
     private static final int EMBERS = 5;
+    /** Ticks a wild one stays with nobody within 32 blocks before it may leave. */
+    private static final int LINGER = 600;
+    /** Lives here for good: from an egg, a command or a structure, or a player traded with it. */
+    private static final int SETTLED = 0;
+    /** Came on its own and leaves again. */
+    private static final int WILD = 1;
+    /** Made with a new chunk: settled if that is at a haunt, wild if not. */
+    private static final int NEW = 2;
+    /** Saved before 0.13.0.3, which kept no record of where it came from. */
+    private static final int UNKNOWN = -1;
+    private int origin = SETTLED;
 
     public ThaumaturgeEntity(EntityType<? extends ThaumaturgeEntity> type, Level level) {
         super(type, level);
@@ -144,6 +156,7 @@ public class ThaumaturgeEntity extends Monster implements RangedAttackMob {
             @Nullable SpawnGroupData data) {
         SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
         populateDefaultEquipmentSlots(level.getRandom(), difficulty);
+        origin = reason == MobSpawnType.NATURAL ? WILD : reason == MobSpawnType.CHUNK_GENERATION ? NEW : SETTLED;
         return out;
     }
 
@@ -155,6 +168,12 @@ public class ThaumaturgeEntity extends Monster implements RangedAttackMob {
                 level().addParticle(ParticleTypes.ANGRY_VILLAGER, getRandomX(0.6), getRandomY() + 0.5, getRandomZ(0.6), 0, 0, 0);
             }
             return;
+        }
+        if (getVehicle() instanceof VehicleEntity) {
+            settle();
+        }
+        if (origin == NEW || origin == UNKNOWN) {
+            decide((ServerLevel) level());
         }
         int anger = entityData.get(ANGER);
         if (anger > 0) {
@@ -217,8 +236,32 @@ public class ThaumaturgeEntity extends Monster implements RangedAttackMob {
         return 0.0F;
     }
 
+    /** Settled at a haunt or wild. One of unknown origin also stays where players have been long enough to know it. */
+    private void decide(ServerLevel level) {
+        boolean stays = ThaumaturgeSpawns.atHaunt(level, blockPosition())
+                || origin == UNKNOWN && ThaumaturgeSpawns.frequented(level, blockPosition());
+        origin = stays ? SETTLED : WILD;
+    }
+
+    /** This one stays from now on: a player traded with it, or carries it off in a boat or minecart. */
+    public void settle() {
+        origin = SETTLED;
+    }
+
+    /** Wild ones leave like any monster, once nobody has been near for half a minute. */
     @Override
     public boolean removeWhenFarAway(double distSqr) {
+        return origin == WILD && !hasCustomName() && getNoActionTime() > LINGER;
+    }
+
+    /** Monsters count time in daylight three times as fast, to be gone by morning. This one keeps to the clock. */
+    @Override
+    protected void updateNoActionTime() {
+    }
+
+    /** Not a creature of the dark: Peaceful leaves it alone. */
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
         return false;
     }
 
@@ -242,6 +285,9 @@ public class ThaumaturgeEntity extends Monster implements RangedAttackMob {
         ValueOutput out = new ValueOutput(tag$, registryAccess());
         super.addAdditionalSaveData(out.tag());
         out.putInt("anger", entityData.get(ANGER));
+        if (origin != UNKNOWN) {
+            out.putInt("origin", origin);
+        }
     }
 
     @Override
@@ -249,5 +295,7 @@ public class ThaumaturgeEntity extends Monster implements RangedAttackMob {
         ValueInput in = new ValueInput(tag$, registryAccess());
         super.readAdditionalSaveData(in.tag());
         entityData.set(ANGER, in.getIntOr("anger", 0));
+        // Only a saved mob has a UUID here. One from a command or a structure file does not, and stays.
+        origin = tag$.hasUUID("UUID") ? in.getIntOr("origin", UNKNOWN) : SETTLED;
     }
 }

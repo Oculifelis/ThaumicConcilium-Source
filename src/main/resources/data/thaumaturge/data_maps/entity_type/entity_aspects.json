@@ -160,15 +160,27 @@
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
-            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "thaumichorizons"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "horizons"
+            }
           ]
         },
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
-            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "thaumaturgicbases"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "bases"
+            }
           ]
         }
       ],
@@ -196,8 +208,14 @@
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
-            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "thaumichorizons"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "horizons"
+            }
           ]
         }
       ],
@@ -225,15 +243,27 @@
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "thaumichorizons" },
-            { "type": "thaumaturgicconcilium:group", "group": "horizons" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "thaumichorizons"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "horizons"
+            }
           ]
         },
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "automagia" },
-            { "type": "thaumaturgicconcilium:group", "group": "automagia" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "automagia"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "automagia"
+            }
           ]
         }
       ],
@@ -583,8 +613,14 @@
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
-            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "thaumaturgicbases"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "bases"
+            }
           ]
         }
       ],
@@ -608,8 +644,14 @@
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
-            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "thaumaturgicbases"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "bases"
+            }
           ]
         }
       ],
@@ -633,8 +675,14 @@
         {
           "type": "neoforge:and",
           "values": [
-            { "type": "neoforge:mod_loaded", "modid": "thaumaturgicbases" },
-            { "type": "thaumaturgicconcilium:group", "group": "bases" }
+            {
+              "type": "neoforge:mod_loaded",
+              "modid": "thaumaturgicbases"
+            },
+            {
+              "type": "thaumaturgicconcilium:group",
+              "group": "bases"
+            }
           ]
         }
       ],
@@ -742,6 +790,96 @@
         "aspect": "thaumaturgicconcilium:rubus",
         "amount": 6
       }
-    ]
+    ],
+    "thaumaturgicconcilium:burned_witch": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "witchery"
+        },
+        {
+          "type": "thaumaturgicconcilium:group",
+          "group": "witchery"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:humanus",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:mortuus",
+          "amount": 4
+        },
+        {
+          "aspect": "forsakenmagic:infernus",
+          "amount": 4
+        }
+      ]
+    },
+    "thaumaturgicconcilium:sloppy_alchemist": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "witchery"
+        },
+        {
+          "type": "thaumaturgicconcilium:group",
+          "group": "witchery"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:humanus",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:vinculum",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:permutatio",
+          "amount": 4
+        },
+        {
+          "aspect": "forsakenmagic:infernus",
+          "amount": 4
+        }
+      ]
+    },
+    "thaumaturgicconcilium:chort": {
+      "neoforge:conditions": [
+        {
+          "type": "neoforge:mod_loaded",
+          "modid": "witchery"
+        },
+        {
+          "type": "thaumaturgicconcilium:group",
+          "group": "witchery"
+        }
+      ],
+      "value": [
+        {
+          "aspect": "thaumaturge:bestia",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:desiderium",
+          "amount": 4
+        },
+        {
+          "aspect": "thaumaturge:praecantatio",
+          "amount": 4
+        },
+        {
+          "aspect": "forsakenmagic:infernus",
+          "amount": 4
+        }
+      ]
+    }
   }
 }

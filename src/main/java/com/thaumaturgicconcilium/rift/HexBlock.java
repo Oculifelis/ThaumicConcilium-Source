@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.material.FluidState;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -60,5 +61,14 @@ public class HexBlock extends BaseEntityBlock {
             HexBlockEntity.findMaster(level, pos).ifPresent(HexBlockEntity::dissolve);
         }
         return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** The centre is not mined away: the block the hex was built on is back in its place by now, and stays. */
+    @Override
+    public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player, boolean willHarvest, FluidState fluid) {
+        if (!level.isClientSide() && state.getValue(MASTER) && !level.getBlockState(pos).is(this)) {
+            return false;
+        }
+        return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
     }
 }

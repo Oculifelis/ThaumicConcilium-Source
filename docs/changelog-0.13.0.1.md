@@ -1,0 +1,1 @@
+- Fixed the Red Crown appearing flat when worn. Its band now wraps around the head, with raised crimson points and gold trim.

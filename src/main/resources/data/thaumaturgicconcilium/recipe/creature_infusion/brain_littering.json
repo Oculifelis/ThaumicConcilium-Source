@@ -18,13 +18,47 @@
       "item": "thaumaturge:curio_knowledge"
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "thaumaturge:crystal_vitium"
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     },
     {
       "item": "thaumaturge:brain"
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "thaumaturge:crystal_vitium"
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     }
   ],
   "aspects": [

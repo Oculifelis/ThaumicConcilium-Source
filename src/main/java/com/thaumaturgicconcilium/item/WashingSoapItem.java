@@ -7,6 +7,7 @@ import com.leclowndu93150.thaumaturge.registry.TTMobEffects;
 import com.leclowndu93150.thaumaturge.registry.TTSounds;
 import com.thaumaturgicconcilium.TCRegistry;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -93,10 +94,14 @@ public class WashingSoapItem extends Item {
             sound(level, player, TTSounds.CRAFTSTART.get(), 0.25F, 1.0F);
             bubbles(level, player, RINSE_DUST, RINSE_BUBBLES, RINSE_SPREAD);
         } else if (player instanceof ServerPlayer serverPlayer) {
-            wash(serverPlayer, stats);
-        }
-        if (!player.hasInfiniteMaterials()) {
-            stack.shrink(1);
+            // The server alone knows whether the soap did anything, so it alone uses the soap up
+            if (wash(serverPlayer, stats)) {
+                if (!player.hasInfiniteMaterials()) {
+                    stack.shrink(1);
+                }
+            } else {
+                player.displayClientMessage(Component.translatable("message.thaumaturgicconcilium.soap.no_permanent"), true);
+            }
         }
     }
 
@@ -115,8 +120,12 @@ public class WashingSoapItem extends Item {
         return stats.chanceWith(underWard(player), inPurifyingFluid(player));
     }
 
-    /** Washes the player by the stack's mode, with one roll from the player's random source. */
-    public static void wash(ServerPlayer player, SoapStats stats) {
+    /**
+     * Washes the player by the stack's mode, with one roll from the player's random source.
+     *
+     * @return false when there was nothing for the soap to work on, so it is not used up
+     */
+    public static boolean wash(ServerPlayer player, SoapStats stats) {
         boolean success = player.getRandom().nextFloat() < chance(player, stats);
         switch (stats.mode()) {
             case CLEANSE -> {
@@ -127,7 +136,7 @@ public class WashingSoapItem extends Item {
             }
             case TRANSMUTE -> {
                 if (WarpHelper.getWarp(player).get(WarpType.PERMANENT) < 1) {
-                    return;
+                    return false;
                 }
                 if (success) {
                     WarpHelper.addWarp(player, -1, WarpType.PERMANENT);
@@ -137,6 +146,7 @@ public class WashingSoapItem extends Item {
                 }
             }
         }
+        return true;
     }
 
     /**

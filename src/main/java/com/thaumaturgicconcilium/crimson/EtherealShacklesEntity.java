@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.crimson;
 
+import com.thaumaturgicconcilium.Guard;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -52,6 +53,9 @@ public class EtherealShacklesEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         if (!(level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (hit.getEntity() instanceof LivingEntity struck && !Guard.mayHarm(getOwner(), struck)) {
             return;
         }
         if (hit.getEntity() instanceof Player player) {

@@ -429,6 +429,16 @@ public class RiftEntity extends Entity implements ChargedWispTarget, ConductorTa
         if (!interdimensional() && server.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             chew(server, v1, point(pi + 1));
         }
+        if (interdimensional()) {
+            for (ServerPlayer p : server.getEntitiesOfClass(ServerPlayer.class, getBoundingBox().inflate(TOUCH))) {
+                for (int i = 0; i < points.size(); i++) {
+                    if (reaches(point(i), p)) {
+                        CausalBouillon.inRift(p);
+                        break;
+                    }
+                }
+            }
+        }
         touch(server, v1);
         if (isRemoved()) {
             return;
@@ -487,9 +497,12 @@ public class RiftEntity extends Entity implements ChargedWispTarget, ConductorTa
         }
     }
 
+    private static boolean reaches(Vec3 point, Entity e) {
+        return e.position().distanceToSqr(point) <= TOUCH * TOUCH || e.getBoundingBox().contains(point);
+    }
+
     private void touch(ServerLevel server, Vec3 v1) {
-        List<Entity> near = server.getEntities(this, new AABB(v1, v1).inflate(TOUCH), e -> e.position().distanceToSqr(v1) <= TOUCH * TOUCH
-                || e.getBoundingBox().contains(v1));
+        List<Entity> near = server.getEntities(this, new AABB(v1, v1).inflate(TOUCH), e -> reaches(v1, e));
         for (Entity e : near) {
             if (!e.isAlive()) {
                 continue;

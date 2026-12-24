@@ -62,7 +62,8 @@ public final class BraceletSelfTest {
             if (a != null && !a.isEmpty()) {
                 aspects.add(name);
             }
-            if (rods.containsKey(ResourceLocation.parse((String) e.getValue()[1]))) {
+            // The bracelet's own lookup: a core its mod has retired still leads to the one that took its place.
+            if (rods.getOptional(ResourceLocation.parse((String) e.getValue()[1])).isPresent()) {
                 borrowed.add(name);
             }
             boolean has = recipes.byKey(ThaumaturgicConcilium.id("infusion/casting_bracelet_" + name)).isPresent();

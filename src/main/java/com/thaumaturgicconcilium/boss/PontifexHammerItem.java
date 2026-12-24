@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.boss;
 
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.TCDamage;
 import java.util.function.Consumer;
 import java.util.List;
@@ -25,7 +26,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Pontifex's Hammer (TC4 Concilium {@code PontifexHammer}): an epic sword-class weapon (18 damage, 1000 uses, warp 3)
- * that mends one point a second. Held down (right click), once a second it drains every living thing within 6 blocks
+ * that mends one point a second. Held down (right click), once a second it drains every living thing but the wielder's
+ * own pets within 6 blocks
  * across and 2 up or down: magic damage equal to the wielder's attack damage, and for each one hurt the hammer takes 2
  * wear and the wielder heals 2.
  */
@@ -70,7 +72,7 @@ public class PontifexHammerItem extends net.minecraft.world.item.SwordItem {
         }
         float damage = (float) user.getAttributeValue(Attributes.ATTACK_DAMAGE);
         for (LivingEntity e : server.getEntitiesOfClass(LivingEntity.class, user.getBoundingBox().inflate(6.0, 2.0, 6.0),
-                e -> e != user && e.isAlive())) {
+                e -> e != user && e.isAlive() && !Guard.ownPet(user, e))) {
             if (e.hurt(TCDamage.source(server, TCDamage.CRIMSON_RITE, user, user), damage)) {
                 stack.hurtAndBreak(2, user, LivingEntity.getSlotForHand(user.getUsedItemHand()));
                 user.heal(2.0F);

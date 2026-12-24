@@ -62,13 +62,55 @@
       "item": "thaumaturgictinkerer:gaseous_shadow"
     },
     {
-      "item": "forsakenmagic:wrath_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "forsakenmagic:ira"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:wrath_shard"
+        }
+      ]
     },
     {
-      "item": "forsakenmagic:pride_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "forsakenmagic:superbia"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:pride_shard"
+        }
+      ]
     },
     {
-      "item": "forsakenmagic:greed_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:desiderium"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:greed_shard"
+        }
+      ]
     }
   ],
   "instability": 25,

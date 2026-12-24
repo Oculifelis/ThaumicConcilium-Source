@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "CultistPortalsMixin",
+    "DistortionPickaxeMixin",
     "EtherealPlayerMixin",
     "InfusionMatcherMixin",
     "SmithingMenuMixin"

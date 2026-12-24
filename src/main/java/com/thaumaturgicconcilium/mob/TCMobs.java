@@ -163,7 +163,7 @@ public final class TCMobs {
         var op = RegisterSpawnPlacementsEvent.Operation.REPLACE;
         var ground = SpawnPlacementTypes.ON_GROUND;
         var height = Heightmap.Types.MOTION_BLOCKING_NO_LEAVES;
-        event.register(THAUMATURGE.get(), ground, height, Mob::checkMobSpawnRules, op);
+        event.register(THAUMATURGE.get(), ground, height, ThaumaturgeSpawns::allowed, op);
         event.register(MAD_THAUMATURGE.get(), ground, height, Monster::checkMonsterSpawnRules, op);
         event.register(DISSOLVED.get(), ground, height, Monster::checkMonsterSpawnRules, op);
         event.register(QUICKSILVER_ELEMENTAL.get(), ground, height, Monster::checkMonsterSpawnRules, op);

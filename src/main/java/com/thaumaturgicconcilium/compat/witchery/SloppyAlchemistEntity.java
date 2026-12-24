@@ -94,7 +94,7 @@ public class SloppyAlchemistEntity extends Monster {
             chort.moveTo(getX(), getY(), getZ(), getYRot(), 0.0F);
             chort.finalizeSpawn(level, difficulty, MobSpawnType.JOCKEY, null);
             if (chort.startRiding(this, true)) {
-                level.addFreshEntity(chort);
+                // whoever adds the alchemist to the world adds its rider too
                 wasRidden = true;
             }
         }

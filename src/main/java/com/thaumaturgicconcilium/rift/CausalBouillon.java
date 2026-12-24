@@ -1,6 +1,9 @@
 package com.thaumaturgicconcilium.rift;
 
+import com.leclowndu93150.thaumaturge.content.wands.WandVisHelper;
 import com.thaumaturgicconcilium.ThaumaturgicConcilium;
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -27,6 +30,16 @@ public final class CausalBouillon {
     /** Top of the Void Reality sheet is y = 3; arrive standing on it (TC4 dropped you from y = 5). */
     private static final double ARRIVAL_Y = 4.0;
 
+    /**
+     * How long a warned player must stay in the rift before it takes them, how long out of it starts that over, and how
+     * long out of it brings a new warning.
+     */
+    private static final int WARN_TICKS = 60;
+    private static final int CONTACT_GAP = 10;
+    private static final int WARN_FORGET = 200;
+    /** Since when each warned player has stayed in the rift, and when they were last in it (server thread only). */
+    private static final Map<ServerPlayer, long[]> WARNED = new WeakHashMap<>();
+
     private CausalBouillon() {
     }
 
@@ -34,7 +47,7 @@ public final class CausalBouillon {
         ServerLevel here = (ServerLevel) player.level();
         if (!here.dimension().equals(DIMENSION)) {
             ServerLevel bouillon = here.getServer().getLevel(DIMENSION);
-            if (bouillon == null) {
+            if (bouillon == null || !readyToEnter(player)) {
                 return;
             }
             send(player, bouillon, new Vec3(player.getX(), ARRIVAL_Y, player.getZ()));
@@ -52,6 +65,51 @@ public final class CausalBouillon {
         double z = dest.getWorldBorder().clampToBounds(player.getX() * scale, player.getY(), player.getZ() * scale).getZ() + 0.5;
         send(player, dest, new Vec3(x, safeY(dest, Mth.floor(x), Mth.floor(z)), z));
         player.displayClientMessage(Component.translatable("message.thaumaturgicconcilium.bouillon.leave").withStyle(ChatFormatting.DARK_PURPLE), true);
+    }
+
+    /**
+     * A player whose wands cannot pay for the rift back out is told so first, and goes in only by staying in the rift for
+     * {@link #WARN_TICKS} more without a break.
+     */
+    private static boolean readyToEnter(ServerPlayer player) {
+        if (player.hasInfiniteMaterials() || WandVisHelper.consumeSpecificFromHotbar(player, RiftGemItem.COST, false)) {
+            WARNED.remove(player);
+            return true;
+        }
+        long now = player.level().getGameTime();
+        long[] seen = WARNED.get(player);
+        if (seen == null || now - seen[1] > WARN_FORGET || now < seen[1]) {
+            WARNED.put(player, new long[]{now, now});
+            player.displayClientMessage(Component.translatable("message.thaumaturgicconcilium.bouillon.no_return").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        if (!stayed(seen, now)) {
+            return false;
+        }
+        WARNED.remove(player);
+        return true;
+    }
+
+    /**
+     * A rift touches one random point of its length a tick, so {@link #travel} comes at uneven intervals; the rift calls
+     * this every tick a player is anywhere in it, which keeps a warned player's stay unbroken between those touches.
+     */
+    static void inRift(ServerPlayer player) {
+        long[] seen = WARNED.get(player);
+        long now = player.level().getGameTime();
+        // after a longer absence the next touch decides between a new count and a new warning
+        if (seen != null && now >= seen[1] && now - seen[1] <= CONTACT_GAP) {
+            seen[1] = now;
+        }
+    }
+
+    /** Counts a touch at {@code now} into {since, last}; whether the stay has lasted long enough. */
+    public static boolean stayed(long[] seen, long now) {
+        if (now - seen[1] > CONTACT_GAP) {
+            seen[0] = now;
+        }
+        seen[1] = now;
+        return now - seen[0] >= WARN_TICKS;
     }
 
     private static void send(ServerPlayer player, ServerLevel dest, Vec3 pos) {

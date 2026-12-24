@@ -38,7 +38,21 @@
       "item": "thaumaturge:salis_mundus"
     },
     {
-      "item": "forsakenmagic:pride_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "forsakenmagic:superbia"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:pride_shard"
+        }
+      ]
     },
     {
       "item": "thaumaturge:wand_cap_thaumium"
@@ -47,7 +61,21 @@
       "item": "thaumaturge:salis_mundus"
     },
     {
-      "item": "forsakenmagic:pride_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "forsakenmagic:superbia"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:pride_shard"
+        }
+      ]
     }
   ],
   "instability": 5,

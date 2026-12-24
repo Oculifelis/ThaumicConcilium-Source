@@ -38,7 +38,21 @@
       "item": "thaumaturge:salis_mundus"
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     },
     {
       "item": "thaumaturge:wand_cap_thaumium"
@@ -47,7 +61,21 @@
       "item": "thaumaturge:salis_mundus"
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     }
   ],
   "instability": 5,

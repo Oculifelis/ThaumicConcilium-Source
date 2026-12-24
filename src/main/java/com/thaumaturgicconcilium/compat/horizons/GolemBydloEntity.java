@@ -6,6 +6,7 @@ import com.leclowndu93150.thaumaturge.api.spell.Spells;
 import com.leclowndu93150.thaumaturge.api.spell.part.SpellPart;
 import com.leclowndu93150.thaumaturge.content.wands.ItemWand;
 import com.leclowndu93150.thaumaturge.registry.TTDataComponents;
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.spell.SpellUtil;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -194,7 +196,7 @@ public class GolemBydloEntity extends AbstractGolem {
         } else if (has(spell, "thaumaturgicconcilium", "wrath_attraction")) {
             swingArms(level);
             List<LivingEntity> around = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(2.0, 1.0, 2.0),
-                    e -> e != this && e != rider && e.isAlive());
+                    e -> e != this && e != rider && e.isAlive() && Guard.mayHarm(rider, e));
             for (LivingEntity e : around) {
                 doHurtTarget(e);
             }
@@ -230,7 +232,7 @@ public class GolemBydloEntity extends AbstractGolem {
                 };
                 BlockState state = level.getBlockState(pos);
                 if (state.isAir() || state.getDestroySpeed(level, pos) < 0.0F || !state.is(BlockTags.MINEABLE_WITH_PICKAXE)
-                        || !level.mayInteract(rider, pos)) {
+                        || !(rider instanceof ServerPlayer miner) || !Guard.mayBreak(level, miner, pos)) {
                     continue;
                 }
                 BlockEntity be = level.getBlockEntity(pos);

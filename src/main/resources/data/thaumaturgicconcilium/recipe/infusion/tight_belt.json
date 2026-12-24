@@ -35,16 +35,72 @@
       "item": "thaumaturge:tainted_goo"
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     },
     {
-      "item": "forsakenmagic:taint_shard"
+      "type": "neoforge:compound",
+      "children": [
+        {
+          "type": "neoforge:components",
+          "items": "thaumaturge:essentia_crystal",
+          "components": {
+            "thaumaturge:crystal_aspect": {
+              "aspect": "thaumaturge:vitium"
+            }
+          }
+        },
+        {
+          "item": "forsakenmagic:taint_shard"
+        }
+      ]
     },
     {
       "item": "thaumaturge:taint_tendril"

@@ -11,5 +11,6 @@
   "aspect": "forsakenmagic:desidia",
   "action": "extend_effects",
   "interval": 4,
-  "amount": 20
+  "amount": 20,
+  "max_extension": 2400
 }

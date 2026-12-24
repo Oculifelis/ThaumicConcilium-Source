@@ -53,6 +53,7 @@ public class CrimsonStandardBearer extends EntityCultist {
     private static final ResourceKey<LootTable> EQUIPMENT = ResourceKey.create(Registries.LOOT_TABLE, ThaumaturgicConcilium.id("equipment/crimson_standard_bearer"));
     private static final EntityDataAccessor<Boolean> BANNER_DOWN = SynchedEntityData.defineId(CrimsonStandardBearer.class, EntityDataSerializers.BOOLEAN);
     public static final String BANNER_DOWN_KEY = "thaumaturgicconcilium:banner_down";
+    private static final String RAISED_AGAIN_KEY = "thaumaturgicconcilium:banner_raised_again";
     static final double AURA_RANGE = 12.0;
     static final int AURA_PERIOD = 10;
     static final int AURA_DURATION = 40;
@@ -61,6 +62,8 @@ public class CrimsonStandardBearer extends EntityCultist {
 
     /** Ticks left until the banner is back up; 0 while it is held. */
     private int bannerDown;
+    /** Whether it holds, or has held, a banner after its first. */
+    private boolean raisedAgain;
 
     public CrimsonStandardBearer(EntityType<? extends CrimsonStandardBearer> type, Level level) {
         super(type, level);
@@ -108,6 +111,11 @@ public class CrimsonStandardBearer extends EntityCultist {
         return entityData.get(BANNER_DOWN);
     }
 
+    /** True once a banner was knocked down and raised anew: an aura that disarms takes only the first. */
+    public boolean bannerRaisedAgain() {
+        return raisedAgain;
+    }
+
     private void raiseBanner() {
         setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.RED_BANNER));
         setDropChance(EquipmentSlot.MAINHAND, 0.0F);
@@ -143,6 +151,7 @@ public class CrimsonStandardBearer extends EntityCultist {
         if (bannerDown > 0) {
             if (--bannerDown == 0) {
                 raiseBanner();
+                raisedAgain = true;
                 playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.0F, 1.2F);
             }
             return;
@@ -161,6 +170,7 @@ public class CrimsonStandardBearer extends EntityCultist {
         ValueOutput out = new ValueOutput(tag$, registryAccess());
         super.addAdditionalSaveData(out.tag());
         out.putInt(BANNER_DOWN_KEY, bannerDown);
+        out.putBoolean(RAISED_AGAIN_KEY, raisedAgain);
     }
 
     @Override
@@ -168,6 +178,7 @@ public class CrimsonStandardBearer extends EntityCultist {
         ValueInput in = new ValueInput(tag$, registryAccess());
         super.readAdditionalSaveData(in.tag());
         bannerDown = Math.max(0, in.getIntOr(BANNER_DOWN_KEY, 0));
+        raisedAgain = in.getBooleanOr(RAISED_AGAIN_KEY, false);
         entityData.set(BANNER_DOWN, bannerDown > 0);
     }
 

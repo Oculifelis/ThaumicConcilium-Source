@@ -1,6 +1,12 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "thaumaturgicconcilium:group",
+      "group": "thaumaturge_spawns"
+    }
+  ],
   "type": "neoforge:add_spawns",
-  "biomes": "#minecraft:is_overworld",
+  "biomes": "#thaumaturgicconcilium:thaumaturge_spawns",
   "spawners": {
     "type": "thaumaturgicconcilium:thaumaturge",
     "weight": 5,
