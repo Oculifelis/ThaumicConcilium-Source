@@ -54,7 +54,12 @@ public final class CompatB {
         CrimsonRaid.register(bases);
         if (horizons) {
             HorizonsContent.register(modBus, automagy);
-            HorizonsLink.register(modBus, automagy, bases);
+            try {
+                HorizonsLink.register(modBus, automagy, bases);
+            } catch (LinkageError e) {
+                // Another port under the same mod id: run without the link rather than stop the game.
+                com.thaumaturgicconcilium.ThaumaturgicConcilium.LOG.warn("This Thaumic Horizons has no jar capture to hook; the link is off", e);
+            }
         }
         if (bases) {
             BasesContent.register(modBus, loaded(TAINTED_MAGIC));

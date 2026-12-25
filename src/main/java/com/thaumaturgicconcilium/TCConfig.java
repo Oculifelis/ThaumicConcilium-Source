@@ -7,6 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.conditions.ICondition;
@@ -100,6 +102,19 @@ public final class TCConfig {
         return true;
     }
 
+    /**
+     * Whether the installed {@code thaumichorizons} has the items the Horizons recipes ask for. Another port under the same
+     * mod id may not, and then the data counts as if Horizons were absent, so the plain recipes load instead.
+     */
+    private static boolean horizonsItems() {
+        for (String path : new String[] {"injector", "syringe_human", "corpse_effigy", "void_putty", "focus_containment", "golem_powder"}) {
+            if (!BuiltInRegistries.ITEM.containsKey(Identifier.fromNamespaceAndPath("thaumichorizons", path))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** {@code {"type": "thaumaturgicconcilium:group", "group": "horizons"}}: true while that compat group is on. */
     public record GroupCondition(String group) implements ICondition {
         public static final MapCodec<GroupCondition> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -107,7 +122,7 @@ public final class TCConfig {
 
         @Override
         public boolean test(IContext context) {
-            return TCConfig.group(group);
+            return TCConfig.group(group) && (!"horizons".equals(group) || horizonsItems());
         }
 
         @Override

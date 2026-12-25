@@ -17,10 +17,12 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -307,12 +309,36 @@ public final class CrimsonCourtSelfTest {
         check.check("king_form_saved", saved, "loaded form " + (loaded == null ? "none" : loaded.form()));
 
         Mob foe = spawn(EntityType.ZOMBIE, x - 2, z);
+        // Shut in stone on every side, high above the test ground: nobody comes, and the call is not counted.
+        Vec3 stood = king.position();
+        king.snapTo(stood.x, stood.y + 40.0, stood.z, 0.0F, 0.0F);
+        List<BlockPos> walls = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(king.blockPosition().offset(-4, 0, -4), king.blockPosition().offset(4, 3, 4))) {
+            if (level.getBlockState(p).isAir()) {
+                walls.add(p.immutable());
+                level.setBlock(p, Blocks.STONE.defaultBlockState(), 2);
+            }
+        }
+        int walled = king.summon(level, foe);
+        walls.forEach(p -> level.setBlock(p, Blocks.AIR.defaultBlockState(), 2));
+        king.snapTo(stood.x, stood.y, stood.z, 0.0F, 0.0F);
+        check.check("king_summons_need_room", !walls.isEmpty() && walled == 0, walls.size() + " blocks around him, " + walled + " came");
         int first = king.summon(level, foe);
         int again = king.summon(level, foe);
         int own = king.ownSummons(level);
         check.check("king_summons_capped", first == CrimsonKing.SUMMONS_PER_CALL && first + again <= CrimsonKing.MAX_SUMMONS
                         && own == first + again,
                 "first " + first + ", again " + again + ", alive " + own);
+        // Lured far off or dead makes no difference to the count: each batch is removed before the next call.
+        int total = first + again;
+        for (int i = 0; i < 40; i++) {
+            for (Mob m : level.getEntitiesOfClass(Mob.class, king.getBoundingBox().inflate(32.0),
+                    m -> m.entityTags().contains(CrimsonKing.SUMMON_TAG))) {
+                m.discard();
+            }
+            total += king.summon(level, foe);
+        }
+        check.check("king_summons_end", total == CrimsonKing.TOTAL_SUMMONS, total + " called in all");
 
         // level with the King, as on the flat test world, so a slope cannot put the foe out of the sweep's reach
         foe.snapTo(king.getX() - 2.0, king.getY(), king.getZ(), 0.0F, 0.0F);

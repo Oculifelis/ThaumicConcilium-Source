@@ -270,7 +270,8 @@ public final class CrimsonRaid {
         boolean any = false;
         for (JsonElement e : wave) {
             JsonObject o = e.getAsJsonObject();
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(o.get("entity").getAsString())).orElse(null);
+            Identifier id = Identifier.tryParse(o.get("entity").getAsString());
+            EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
             if (type == null) continue;
             int count = number(o, "count", 1);
             if (o.has("per_player") && o.get("per_player").getAsBoolean()) count *= players.size();

@@ -50,6 +50,9 @@ public final class CrimsonProvokeSelfTest {
     private int tick;
     private boolean done;
     private boolean halted;
+    /** Each tick the paladin's state changed between set-up and the drawn check, for a failed check. */
+    private final StringBuilder trace = new StringBuilder();
+    private String lastState = "";
 
     private CrimsonProvokeSelfTest(ServerLevel level, CrimsonSelfTest.Check check) {
         this.level = level;
@@ -104,6 +107,22 @@ public final class CrimsonProvokeSelfTest {
         return mob == null ? "missing" : "alive " + mob.isAlive() + " at " + mob.blockPosition() + " can attack " + mob.canAttack(holder);
     }
 
+    /** What a provoke needs from the holder and the level, and whether anything refuses the target, for a failed check. */
+    private String diagnose() {
+        boolean refused = paladin != null && net.neoforged.neoforge.common.CommonHooks.onLivingChangeTarget(paladin, holder,
+                net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent.LivingTargetType.MOB_TARGET).isCanceled();
+        List<String> others = level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(centre).inflate(20.0),
+                m -> m != paladin && m != knight && m != zombie).stream()
+                .map(m -> EntityType.getKey(m.getType()).getPath() + "@" + m.blockPosition().toShortString() + " target " + m.getTarget()).toList();
+        return "holder alive " + holder.isAlive() + " health " + holder.getHealth() + " removed " + holder.isRemoved()
+                + " creative " + holder.isCreative() + " spectator " + holder.isSpectator() + " disconnected " + holder.hasDisconnected()
+                + ", difficulty " + level.getDifficulty() + ", target change refused " + refused + ", paladin frozen " + (paladin != null && paladin.isNoAi())
+                + ", other mobs " + others + ", query sees paladin " + (paladin != null && holder.level().getEntitiesOfClass(Mob.class,
+                        holder.getBoundingBox().inflate(16.0), m -> m == paladin).size() == 1)
+                + ", entity ticking at paladin " + (paladin != null && level.isPositionEntityTicking(paladin.blockPosition()))
+                + ", at holder " + level.isPositionEntityTicking(holder.blockPosition()) + ", trace" + trace;
+    }
+
     private void setup() {
         CrimsonSelfTest.clearLeftovers(level, centre, 32.0);
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
@@ -149,13 +168,21 @@ public final class CrimsonProvokeSelfTest {
             if (tick == SETUP) {
                 setup();
             }
+            if (tick > SETUP && tick < DRAWN && paladin != null) {
+                String state = (paladin.getTarget() == holder ? "T" : "-") + (Provoke.provokedBy(paladin) == holder ? "C" : "-")
+                        + (Provoke.isProvoking(holder, CULT) ? "P" : "-");
+                if (!state.equals(lastState)) {
+                    trace.append(' ').append(tick).append(':').append(state);
+                    lastState = state;
+                }
+            }
             if (tick == DRAWN) {
                 boolean drawn = paladin != null && knight != null && paladin.getTarget() == holder && knight.getTarget() == holder
                         && Provoke.provokedBy(paladin) == holder && Provoke.provokedBy(knight) == holder;
                 check.check("crimson_provoke_retargets_holder", drawn,
                         "paladin target " + targetOf(paladin) + ", knight target " + targetOf(knight) + "; holder at " + holder.blockPosition()
                         + ", paladin " + where(paladin) + ", knight " + where(knight)
-                        + ", provoking " + Provoke.isProvoking(holder, CULT));
+                        + ", provoking " + Provoke.isProvoking(holder, CULT) + (drawn ? ", trace" + trace : "; " + diagnose()));
                 check.check("crimson_provoke_skips_non_members", zombie != null && zombie.getTarget() == null,
                         "zombie target " + targetOf(zombie));
                 Provoke.stop(holder, CULT, SOURCE);

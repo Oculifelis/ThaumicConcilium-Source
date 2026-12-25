@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "description": "Shows the Pontifex's Hammer as a 3D model in the hand",
+    "min_format": 84,
+    "max_format": [
+      101,
+      1
+    ]
+  }
+}

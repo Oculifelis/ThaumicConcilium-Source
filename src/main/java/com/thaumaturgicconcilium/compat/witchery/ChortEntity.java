@@ -76,7 +76,7 @@ public class ChortEntity extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return pig().ambientSound().value();
+        return pig().hurtSound().value();
     }
 
     @Override

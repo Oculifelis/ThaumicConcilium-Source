@@ -57,6 +57,7 @@ public final class CrimsonSelfTest {
     private CrimsonArcher drawer;
     private int drawnTicks;
     private ArmorStand drawTarget;
+    private BlockPos drawerHome;
     private ArmorStand chantMarkKeep;
     private final List<Mob> fresh = new ArrayList<>();
 
@@ -84,6 +85,30 @@ public final class CrimsonSelfTest {
 
     private BlockPos at(int dx, int dz) {
         return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, origin.offset(dx, 0, dz));
+    }
+
+    /**
+     * Lays a level stone floor with three blocks of air above it over the given square around {@code around}, at the
+     * height of the highest ground there, and returns the height a mob stands at on it. Self tests that measure distance
+     * or sight use it so hills, trees and water in a new world never change the result.
+     */
+    static int pad(ServerLevel level, BlockPos around, int x0, int x1, int z0, int z1) {
+        int y = Integer.MIN_VALUE;
+        for (int dx = x0; dx <= x1; dx++) {
+            for (int dz = z0; dz <= z1; dz++) {
+                y = Math.max(y, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, around.offset(dx, 0, dz)).getY());
+            }
+        }
+        for (int dx = x0; dx <= x1; dx++) {
+            for (int dz = z0; dz <= z1; dz++) {
+                BlockPos floor = new BlockPos(around.getX() + dx, y - 1, around.getZ() + dz);
+                level.setBlock(floor, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+                for (int dy = 1; dy <= 3; dy++) {
+                    level.setBlock(floor.above(dy), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2);
+                }
+            }
+        }
+        return y;
     }
 
     private <T extends Mob> T spawn(EntityType<T> type, BlockPos pos) {
@@ -155,8 +180,10 @@ public final class CrimsonSelfTest {
         check.check("crimson_archer_bow_arrow", bow && arrows.size() == 1 && fromBow,
                 "holds " + archer.getMainHandItem() + ", arrows " + arrows.size() + (arrows.isEmpty() ? "" : ", weapon " + arrows.get(0).getWeaponItem()));
         // a second archer with its behaviour on draws the bow (item in use, synced to clients) before it shoots
-        drawer = spawn(TCCrimson.CRIMSON_ARCHER.get(), at(16, 8));
-        drawTarget = stand(at(22, 8));
+        int laneY = pad(level, origin, 15, 23, 7, 9);
+        drawerHome = new BlockPos(origin.getX() + 16, laneY, origin.getZ() + 8);
+        drawer = spawn(TCCrimson.CRIMSON_ARCHER.get(), drawerHome);
+        drawTarget = stand(new BlockPos(origin.getX() + 22, laneY, origin.getZ() + 8));
         drawer.setTarget(drawTarget);
 
         // the Hexer's curse, cancelled by a hit
@@ -273,6 +300,12 @@ public final class CrimsonSelfTest {
             // the Standard-Bearer needs its behaviour for the aura, so it may wander or drop into a hole on a normal world;
             // the Paladin it should reach is kept beside it
             bannered.snapTo(bearer.getX() + 3.0, bearer.getY(), bearer.getZ(), 0.0F, 0.0F);
+        }
+        if (drawer != null && drawerHome != null && tick < SETUP + 60) {
+            // the archer strafes and backs off while it shoots, which can take it off the lane and out of sight of the
+            // stand on a hilly world; it is kept on its spot (facing kept) so only the draw and the shot are measured
+            drawer.snapTo(drawerHome.getX() + 0.5, drawerHome.getY(), drawerHome.getZ() + 0.5, drawer.getYRot(), drawer.getXRot());
+            drawer.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
         }
         if (drawer != null && tick < SETUP + 60 && drawer.isUsingItem() && drawer.getUseItem().getItem() instanceof BowItem) {
             drawnTicks = Math.max(drawnTicks, drawer.getTicksUsingItem());

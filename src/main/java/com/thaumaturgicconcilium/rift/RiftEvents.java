@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.rift;
 
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.TCDataMaps;
 import com.leclowndu93150.thaumaturge.api.capability.KnowledgeAccess;
 import com.leclowndu93150.thaumaturge.api.casters.ICaster;
@@ -101,7 +102,7 @@ public final class RiftEvents {
         } else if (state.is(TTBlocks.JAR_NODE.get()) && level.getBlockEntity(pos.below()) instanceof HexBlockEntity hex && !hex.hasRift()) {
             handled = true;
             if (level instanceof ServerLevel server) {
-                riftFromJar(server, pos, hex);
+                riftFromJar(server, pos, hex, player);
             }
         } else if (state.is(TTBlocks.ADVANCED_ALCHEMICAL_CONSTRUCT.get()) && lithographerAxis(level, pos) != null) {
             handled = true;
@@ -138,6 +139,9 @@ public final class RiftEvents {
             return;
         }
         BlockState ring = (player.isShiftKeyDown() ? TCRifts.HEX_THICK : TCRifts.HEX).get().defaultBlockState();
+        if (!Guard.mayChange(level, player, BlockPos.betweenClosed(centre.offset(-1, 0, -1), centre.offset(1, 0, 1)))) {
+            return;
+        }
         if (!WandVisHelper.payCosts(wand, player, TCDataMaps.wandBuildCost(ring.getBlock()), true, true)) {
             player.sendOverlayMessage(Component.translatable("message.thaumaturgicconcilium.not_enough_vis"));
             return;
@@ -156,11 +160,14 @@ public final class RiftEvents {
     }
 
     /** TC4: a wand on a jarred node standing on a free hex master (no Peeler of Matter about) opens a chained rift. */
-    private static void riftFromJar(ServerLevel level, BlockPos jar, HexBlockEntity hex) {
+    private static void riftFromJar(ServerLevel level, BlockPos jar, HexBlockEntity hex, Player player) {
         if (SpellUtil.entityType(RiftEntity.PEELER).map(t -> !level.getEntities(t, hex.riftArea(), e -> true).isEmpty()).orElse(false)) {
             return;
         }
         if (!level.getEntitiesOfClass(RiftEntity.class, hex.riftArea()).isEmpty()) {
+            return;
+        }
+        if (!Guard.mayChange(level, player, List.of(jar))) {
             return;
         }
         level.removeBlock(jar, false);
@@ -200,14 +207,18 @@ public final class RiftEvents {
             player.sendOverlayMessage(Component.translatable("message.thaumaturgicconcilium.build_unknown"));
             return;
         }
+        Direction d = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+        BlockPos body = construct.below();
+        List<BlockPos> spent = List.of(construct, body.relative(d), body.below().relative(d), body.relative(d.getOpposite()),
+                body.below().relative(d.getOpposite()));
+        if (!Guard.mayChange(level, player, spent) || !Guard.mayChange(level, player, List.of(body))) {
+            return;
+        }
         if (!WandVisHelper.payCosts(wand, player, TCDataMaps.wandBuildCost(TCRifts.LITHOGRAPHER.get()), true, true)) {
             player.sendOverlayMessage(Component.translatable("message.thaumaturgicconcilium.not_enough_vis"));
             return;
         }
-        Direction d = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
-        BlockPos body = construct.below();
-        for (BlockPos p : List.of(construct, body.relative(d), body.below().relative(d), body.relative(d.getOpposite()),
-                body.below().relative(d.getOpposite()))) {
+        for (BlockPos p : spent) {
             level.removeBlock(p, false);
         }
         level.setBlock(body, TCRifts.LITHOGRAPHER.get().defaultBlockState().setValue(LithographerBlock.AXIS, axis), Block.UPDATE_ALL);

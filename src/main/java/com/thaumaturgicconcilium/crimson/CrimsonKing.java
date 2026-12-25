@@ -73,6 +73,8 @@ public class CrimsonKing extends EntityThaumaturgeBoss {
     public static final int SUMMONS_PER_CALL = 2;
     /** Most of its own summoned cultists alive at once. */
     public static final int MAX_SUMMONS = 4;
+    /** Cultists one King calls in its whole life, saved with it, so ones lured away or unloaded cannot pile up without end. */
+    public static final int TOTAL_SUMMONS = 24;
     /** Ticks between tentacle sweeps. */
     public static final int TENTACLE_INTERVAL = 40;
     /** Reach of a tentacle sweep, in blocks. */
@@ -97,6 +99,8 @@ public class CrimsonKing extends EntityThaumaturgeBoss {
     /** Spells, summons and sweeps it has made, for the self test. */
     int volleys;
     int summonings;
+    /** Cultists called so far. */
+    private int called;
     int sweeps;
 
     public CrimsonKing(EntityType<? extends CrimsonKing> type, Level level) {
@@ -303,6 +307,7 @@ public class CrimsonKing extends EntityThaumaturgeBoss {
     /** Calls cultists from the summon tag beside it, up to the cap; returns how many came. */
     public int summon(ServerLevel level, LivingEntity target) {
         int room = TCDataMaps.cultInt(this, "max_summons", MAX_SUMMONS) - ownSummons(level);
+        room = Math.min(room, TCDataMaps.cultInt(this, "total_summons", TOTAL_SUMMONS) - called);
         int count = Math.min(room, TCDataMaps.cultInt(this, "summons_per_call", SUMMONS_PER_CALL));
         int made = 0;
         for (int i = 0; i < count; i++) {
@@ -318,11 +323,25 @@ public class CrimsonKing extends EntityThaumaturgeBoss {
                 continue;
             }
             double angle = (i + random.nextDouble() * 0.5) * Math.PI * 2.0 / Math.max(1, count);
-            double x = getX() + Math.cos(angle) * 2.0;
-            double z = getZ() + Math.sin(angle) * 2.0;
-            mob.snapTo(x, getY(), z, getYRot(), 0.0F);
+            double x = 0.0;
+            double z = 0.0;
+            boolean clear = false;
+            // Its own side of the ring first, then round it: none clear means none comes.
+            for (int turn = 0; turn < 8 && !clear; turn++) {
+                x = getX() + Math.cos(angle + turn * Math.PI / 4.0) * 2.0;
+                z = getZ() + Math.sin(angle + turn * Math.PI / 4.0) * 2.0;
+                mob.snapTo(x, getY(), z, getYRot(), 0.0F);
+                clear = level.noCollision(mob);
+            }
+            if (!clear) {
+                mob.discard();
+                continue;
+            }
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(x, getY(), z)), EntitySpawnReason.MOB_SUMMONED, null);
             mob.addTag(SUMMON_TAG);
+            // It leaves nothing behind, so it must not take anything a player dropped.
+            mob.setCanPickUpLoot(false);
+            called++;
             mob.setTarget(target);
             level.addFreshEntity(mob);
             level.sendParticles(BLOOD, x, getY() + 1.0, z, 20, 0.3, 0.6, 0.3, 0.0);
@@ -374,6 +393,7 @@ public class CrimsonKing extends EntityThaumaturgeBoss {
         super.addAdditionalSaveData(out);
         out.putInt("Form", form());
         out.putInt("Ritual", ritualTicks());
+        out.putInt("Summoned", called);
     }
 
     @Override
@@ -381,5 +401,6 @@ public class CrimsonKing extends EntityThaumaturgeBoss {
         super.readAdditionalSaveData(in);
         setForm(in.getIntOr("Form", ROBED));
         entityData.set(RITUAL, Math.max(0, in.getIntOr("Ritual", 0)));
+        called = Math.max(0, in.getIntOr("Summoned", 0));
     }
 }

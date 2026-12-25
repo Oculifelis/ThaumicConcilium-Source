@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.entity;
 
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.TCDamage;
 import com.thaumaturgicconcilium.TCRegistry;
 import com.thaumaturgicconcilium.TCUtil;
@@ -63,12 +64,18 @@ public class ThrownConciliumBottle extends ThrowableItemProjectile {
         boolean taint = getItem().getItem() instanceof ConciliumBottleItem b && b.kind() == ConciliumBottleItem.Kind.THICK_TAINT;
         AABB area = getBoundingBox().inflate(5.0);
         if (taint) {
+            // A thrower who left before it broke can no longer be asked about: players and land are spared.
+            Entity thrower = getOwner();
+            boolean owned = owner != null;
             for (LivingEntity living : server.getEntitiesOfClass(LivingEntity.class, area)) {
-                if (!living.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) && !living.getType().builtInRegistryHolder().is(com.leclowndu93150.thaumaturge.api.entity.ThaumaturgeEntityTypeTags.TAINTED)) {
+                if (!living.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD) && !living.getType().builtInRegistryHolder().is(com.leclowndu93150.thaumaturge.api.entity.ThaumaturgeEntityTypeTags.TAINTED)
+                        && Guard.mayHarm(thrower, owned, living)) {
                     TCUtil.giveEffect(living, FLUX_TAINT, 100, 0);
                 }
             }
-            TCUtil.taintArea(server, blockPosition(), 5);
+            if (thrower != null || !owned) {
+                TCUtil.taintArea(server, thrower, blockPosition(), 5);
+            }
             server.sendParticles(ParticleTypes.WITCH, getX(), getY(), getZ(), 40, 1.5, 0.5, 1.5, 0.1);
         } else {
             for (Entity e : server.getEntitiesOfClass(Entity.class, area)) {

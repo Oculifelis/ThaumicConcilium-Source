@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.mob;
 
+import com.thaumaturgicconcilium.TCUtil;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -190,12 +191,7 @@ public class ThaumaturgeMenu extends AbstractContainerMenu {
     public void removed(Player player) {
         super.removed(player);
         if (!player.level().isClientSide()) {
-            for (int i = 0; i < TABLE; i++) {
-                ItemStack left = table.removeItemNoUpdate(i);
-                if (!left.isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(left);
-                }
-            }
+            TCUtil.giveBack(player, table);
         }
     }
 }

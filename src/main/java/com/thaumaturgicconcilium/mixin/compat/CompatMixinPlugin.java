@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.mixin.compat;
 
+import com.thaumaturgicconcilium.mixin.MixinReport;
 import java.util.List;
 import java.util.Set;
 import net.neoforged.fml.loading.LoadingModList;
@@ -49,5 +50,6 @@ public final class CompatMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        MixinReport.report(targetClassName, targetClass, mixinClassName, mixinInfo);
     }
 }

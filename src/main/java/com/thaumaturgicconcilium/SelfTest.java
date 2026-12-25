@@ -61,6 +61,29 @@ final class SelfTest {
         check(name, loaded.projection() == p && be.snapshot().equals(loaded.snapshot()), loaded.snapshot());
     }
 
+    /** A hurt Chort squeals like a hurt pig. */
+    private static void chortSound(ServerLevel level) {
+        var chort = com.thaumaturgicconcilium.compat.witchery.WitcheryMobs.CHORT.get().create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        chort.setNoAi(true);
+        chort.setPos(4.5, 200.0, 4.5);
+        level.addFreshEntity(chort);
+        java.util.List<net.minecraft.sounds.SoundEvent> heard = new java.util.ArrayList<>();
+        java.util.function.Consumer<net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity> atEntity = e -> heard.add(e.getSound().value());
+        java.util.function.Consumer<net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition> atPosition = e -> heard.add(e.getSound().value());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtEntity.class, atEntity);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(net.neoforged.neoforge.event.PlayLevelSoundEvent.AtPosition.class, atPosition);
+        try {
+            chort.hurtServer(level, level.damageSources().generic(), 1.0F);
+        } finally {
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(atEntity);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.unregister(atPosition);
+            chort.discard();
+        }
+        var squeal = net.minecraft.sounds.SoundEvents.PIG_SOUNDS.get(net.minecraft.world.entity.animal.pig.PigSoundVariants.SoundSet.CLASSIC)
+                .adultSounds().hurtSound().value();
+        check("hurt_chort_squeals", heard.contains(squeal), heard.stream().map(h -> h.location().toString()).toList().toString());
+    }
+
     /** The shipped Lithographer cost, or the value the test datapack in tools/selftest_datapack sets. */
     private static void buildCost() {
         java.util.Map<?, Integer> cost = TCDataMaps.wandBuildCost(TCRifts.LITHOGRAPHER.get());
@@ -78,7 +101,7 @@ final class SelfTest {
     private static void cultTuning() {
         String[] names = {"crimson_alchemist", "crimson_high_priest", "crimson_bulwark", "crimson_summoner", "crimson_warden",
                 "crimson_hierarch", "crimson_inquisitor", "crimson_king"};
-        int[] keys = {6, 5, 11, 6, 4, 7, 4, 12};
+        int[] keys = {6, 5, 11, 6, 4, 7, 4, 13};
         java.util.List<String> bad = new java.util.ArrayList<>();
         for (int i = 0; i < names.length; i++) {
             var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(ThaumaturgicConcilium.id(names[i]));
@@ -280,6 +303,7 @@ final class SelfTest {
                 var fake = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level);
                 fake.setPos(0.5, 200.0, 0.5);
                 com.thaumaturgicconcilium.compat.witchery.ImpPactSelfTest.run(fake);
+                chortSound(level);
             }
             if (net.neoforged.fml.ModList.get().isLoaded("thaumaturgicbases") && com.thaumaturgicconcilium.TCConfig.compat("thaumaturgicbases")) {
                 com.thaumaturgicconcilium.compat.bases.link.cult.BasesCultSelfTest.run(level, SelfTest::check);
