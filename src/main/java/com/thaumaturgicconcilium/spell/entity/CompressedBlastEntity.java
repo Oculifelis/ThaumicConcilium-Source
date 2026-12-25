@@ -3,6 +3,7 @@ package com.thaumaturgicconcilium.spell.entity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.spell.TCSpells;
 import java.util.List;
 import java.util.Optional;
@@ -33,6 +34,7 @@ import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import com.thaumaturgicconcilium.util.ValueInput;
 import com.thaumaturgicconcilium.util.ValueOutput;
 
@@ -154,24 +156,29 @@ public class CompressedBlastEntity extends Entity implements GlowingOrb {
         }
     }
 
+    /** The caster always feels the blast; other players only where PvP lets the caster touch them. */
+    private boolean mayReach(@Nullable Entity source, LivingEntity e) {
+        return e.isAlive() && (e == source || Guard.mayHarm(source, owner.isPresent(), e));
+    }
+
     private void goOff(ServerLevel level) {
         ItemStack firework = firework();
         Entity source = owner.map(level::getEntity).orElse(null);
         if (firework.isEmpty()) {
             if (blast.knockRadius() > 0) {
-                for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(blast.knockRadius()), Entity::isAlive)) {
+                for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(blast.knockRadius()), e -> mayReach(source, e))) {
                     Vec3 out = new Vec3(near.getX() - getX(), 0, near.getZ() - getZ()).normalize();
                     near.setDeltaMovement(out.x * blast.knockSpeed(), blast.knockSpeed(), out.z * blast.knockSpeed());
                     near.hurtMarked = true;
                 }
                 level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-            } else if (blast.explosion() > 0) {
+            } else if (blast.explosion() > 0 && (source != null || owner.isEmpty())) { // no caster left to answer for it: it fizzles
                 level.explode(source, getX(), getY(), getZ(), blast.explosion(), Level.ExplosionInteraction.MOB);
             }
         } else {
             level.broadcastEntityEvent(this, BURST_EVENT);
             if (blast.blindRadius() > 0) {
-                for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(blast.blindRadius()), Entity::isAlive)) {
+                for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(blast.blindRadius()), e -> mayReach(source, e))) {
                     near.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, blast.blindTicks(), blast.blindAmplifier()));
                 }
             }

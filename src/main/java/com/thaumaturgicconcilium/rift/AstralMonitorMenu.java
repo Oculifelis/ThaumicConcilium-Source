@@ -1,5 +1,6 @@
 package com.thaumaturgicconcilium.rift;
 
+import com.thaumaturgicconcilium.TCUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
@@ -103,10 +104,7 @@ public class AstralMonitorMenu extends AbstractContainerMenu {
     public void removed(Player p) {
         super.removed(p);
         if (!p.level().isClientSide() && unsaved) {
-            ItemStack leftover = input.removeItemNoUpdate(0);
-            if (!leftover.isEmpty()) {
-                p.getInventory().placeItemBackInInventory(leftover);
-            }
+            TCUtil.giveBack(p, input);
             unsaved = false;
         }
     }

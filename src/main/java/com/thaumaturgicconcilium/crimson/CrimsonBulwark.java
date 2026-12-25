@@ -335,7 +335,9 @@ public class CrimsonBulwark extends EntityCultist {
             m.setData(TCCrimson.EMPOWERED_UNTIL, until);
             ids.add(m.getId());
         }
-        PacketDistributor.sendToPlayersTrackingEntity(this, new BulwarkCastPayload(getId(), ids));
+        // The packet holds 16 at most; a pack that strengthens more still does, with that many arcs drawn.
+        PacketDistributor.sendToPlayersTrackingEntity(this,
+                new BulwarkCastPayload(getId(), ids.size() > 16 ? ids.subList(0, 16) : ids));
     }
 
     /** Client side: the cast landed on these members; starts the flame stream to each. */

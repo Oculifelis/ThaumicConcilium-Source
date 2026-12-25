@@ -67,6 +67,7 @@
       "orbs_per_volley": 3,
       "summons_per_call": 2,
       "max_summons": 4,
+      "total_summons": 24,
       "tentacle_interval_ticks": 40,
       "tentacle_reach": 5.0,
       "tentacle_damage": 10.0,

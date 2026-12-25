@@ -132,7 +132,15 @@ public record SinAuras(ResourceKey<IAspect> aspect, Action action, int interval,
                     level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, input, level).ifPresent(r -> {
                         ItemStack out = r.value().assemble(input, level.registryAccess());
                         if (!out.isEmpty()) {
-                            item.setItem(out.copyWithCount(Math.min(out.getMaxStackSize(), out.getCount() * stack.getCount())));
+                            // Only as many as fit in one stack; the rest waits for the next pulse.
+                            int used = Math.clamp(out.getMaxStackSize() / out.getCount(), 1, stack.getCount());
+                            ItemStack done = out.copyWithCount(out.getCount() * used);
+                            if (used == stack.getCount()) {
+                                item.setItem(done);
+                            } else {
+                                item.setItem(stack.copyWithCount(stack.getCount() - used));
+                                level.addFreshEntity(new ItemEntity(level, item.getX(), item.getY(), item.getZ(), done));
+                            }
                         }
                     });
                 }

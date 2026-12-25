@@ -58,6 +58,7 @@ final class AuditSelfTest {
             experience(check, player);
             hexCentre(level, check, spot, player);
             softBlocks(level, check, spot, player);
+            ProtectionSelfTest.run(level, check, spot, player);
         } finally {
             player.setGameMode(mode);
         }
@@ -77,6 +78,8 @@ final class AuditSelfTest {
     private static void blockEvents(ServerLevel level, CrimsonSelfTest.Check check, BlockPos spot, ServerPlayer player) {
         Consumer<BlockEvent.EntityPlaceEvent> noPlace = e -> e.setCanceled(true);
         Consumer<BlockEvent.BreakEvent> noBreak = e -> e.setCanceled(true);
+        List<BlockPos> ring = List.of(spot, spot.east());
+        Consumer<BlockEvent.BreakEvent> noCorner = e -> e.setCanceled(e.getPos().equals(spot.east()));
         try {
             NeoForge.EVENT_BUS.addListener(BlockEvent.EntityPlaceEvent.class, noPlace);
             boolean placed = Guard.place(level, player, spot, Blocks.STONE.defaultBlockState());
@@ -88,6 +91,10 @@ final class AuditSelfTest {
             boolean claimed = Guard.mayBreak(level, player, spot);
             NeoForge.EVENT_BUS.unregister(noBreak);
             boolean free = Guard.mayBreak(level, player, spot);
+            NeoForge.EVENT_BUS.addListener(BlockEvent.BreakEvent.class, noCorner);
+            boolean ringed = Guard.mayChange(level, player, ring);
+            NeoForge.EVENT_BUS.unregister(noCorner);
+            check.check("one_claimed_block_stops_a_wand_build", !ringed && Guard.mayChange(level, player, ring), "ringed=" + ringed);
             player.setGameMode(GameType.ADVENTURE);
             boolean adventure = Guard.mayBreak(level, player, spot) || Guard.place(level, player, spot.above(), Blocks.STONE.defaultBlockState());
             player.setGameMode(GameType.SURVIVAL);
@@ -95,6 +102,7 @@ final class AuditSelfTest {
         } finally {
             NeoForge.EVENT_BUS.unregister(noPlace);
             NeoForge.EVENT_BUS.unregister(noBreak);
+            NeoForge.EVENT_BUS.unregister(noCorner);
             level.removeBlock(spot, false);
         }
     }

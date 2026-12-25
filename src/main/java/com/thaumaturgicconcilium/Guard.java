@@ -46,6 +46,20 @@ public final class Guard {
     }
 
     /**
+     * {@link #mayHarm}, and pets are spared too: the caster's own, and those of players the caster may not hurt or who are away.
+     */
+    public static boolean mayHit(Entity caster, LivingEntity target) {
+        if (!mayHarm(caster, target)) {
+            return false;
+        }
+        if (!(target instanceof OwnableEntity own) || own.getOwnerUUID() == null) {
+            return true;
+        }
+        LivingEntity owner = own.getOwner();
+        return owner != null && owner != caster && mayHarm(caster, owner);
+    }
+
+    /**
      * Places a block for {@code who} and posts the place event; a refused block is put back.
      *
      * @return whether the block stands
@@ -81,6 +95,19 @@ public final class Guard {
         BlockState now = level.getBlockState(pos);
         now.onPlace(level, pos, old, false);
         level.markAndNotifyBlock(pos, level.getChunkAt(pos), old, now, Block.UPDATE_ALL, 512);
+        return true;
+    }
+
+    /** Whether that player may build and may break every one of those blocks: asked before a wand turns them into something else. */
+    public static boolean mayChange(ServerLevel level, Player player, Iterable<BlockPos> blocks) {
+        if (!(player instanceof ServerPlayer builder) || !builder.mayBuild()) {
+            return false;
+        }
+        for (BlockPos pos : blocks) {
+            if (!mayBreak(level, builder, pos.immutable())) {
+                return false;
+            }
+        }
         return true;
     }
 

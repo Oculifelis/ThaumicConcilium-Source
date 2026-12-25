@@ -9,6 +9,7 @@ import com.leclowndu93150.thaumaturge.content.entity.WispEntity;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.thaumaturgicconcilium.Guard;
 import com.thaumaturgicconcilium.block.DestabilizedCrystalBlockEntity;
 import com.thaumaturgicconcilium.spell.Channel;
 import com.thaumaturgicconcilium.spell.ConductorLock;
@@ -16,6 +17,7 @@ import com.thaumaturgicconcilium.spell.ConductorTarget;
 import com.thaumaturgicconcilium.spell.SpellUtil;
 import com.thaumaturgicconcilium.spell.TCSpells;
 import com.thaumaturgicconcilium.spell.entity.ChargedWispEntity;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Vis Conductor (and Wisp Launcher, Dematerialization).
@@ -137,7 +140,7 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
         LivingEntity caster = ctx.caster();
         if (!SpellUtil.onCaster(ctx, target) || !(caster instanceof Player player)) {
             // Behind a delivery: a crystal that is struck goes off at once.
-            target.block().ifPresent(hit -> crystal(level, hit.getBlockPos()).ifPresent(c -> blow(level, hit.getBlockPos())));
+            target.block().ifPresent(hit -> crystal(level, hit.getBlockPos()).ifPresent(c -> blow(level, hit.getBlockPos(), ctx.caster(), explosion)));
             return;
         }
         Channel.Session session = Channel.of(ctx);
@@ -189,7 +192,7 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
         }
         Optional<Entity> aimed = SpellUtil.lookedAt(player, aimReach, Entity::isAlive);
         if (aimed.isEmpty()) {
-            blow(level, state.crystal());
+            blow(level, state.crystal(), player, explosion);
             return;
         }
         if (!dematerialize) {
@@ -200,7 +203,7 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
             arc(level, player.position().add(0, 1, 0), victim.position().add(0, 0.5, 0), color(level, state.aspect()));
             return;
         }
-        if (victim instanceof LivingEntity living) {
+        if (victim instanceof LivingEntity living && Guard.mayHit(player, living)) {
             float divisor = Math.max(1.0F, dematDivisor - potency);
             living.hurt(SpellUtil.magic(level, player, player), state.amount() / divisor);
             arc(level, player.position().add(0, 1, 0), living.position().add(0, living.getBbHeight() * 0.5, 0), color(level, state.aspect()));
@@ -208,9 +211,13 @@ public final class VisConductorEffect extends AbstractEffectBehavior {
         }
     }
 
-    private void blow(ServerLevel level, BlockPos pos) {
+    /** The caster answers for the blast: a crystal they may not break stays whole, and PvP rules cover whoever stands near. */
+    public static void blow(ServerLevel level, BlockPos pos, @Nullable LivingEntity caster, float explosion) {
+        if (caster instanceof Player player && !Guard.mayChange(level, player, List.of(pos))) {
+            return;
+        }
         level.removeBlock(pos, false);
-        level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, explosion, Level.ExplosionInteraction.MOB);
+        level.explode(null, level.damageSources().explosion(null, caster), null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, explosion, false, Level.ExplosionInteraction.MOB);
     }
 
     private static int color(ServerLevel level, ResourceKey<IAspect> aspect) {

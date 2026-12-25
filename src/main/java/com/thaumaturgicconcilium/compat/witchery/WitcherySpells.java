@@ -187,7 +187,7 @@ public final class WitcherySpells {
         boolean infernal = infusion(player, WitcheryInfusions.INSTANCE.getINFERNAL().get());
         int duration = 200 + (infernal ? pool(player, TTAspects.TENEBRAE) : 0);
         LivingEntity target = SymbologyTargetUtil.INSTANCE.getTargetedLivingEntity(player, look, RANGE);
-        if (!(target instanceof Mob)) {
+        if (!(target instanceof Mob) || !com.thaumaturgicconcilium.Guard.mayHit(player, target)) {
             return;
         }
         craftFail(level, player);

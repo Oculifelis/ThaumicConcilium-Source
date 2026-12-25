@@ -38,6 +38,7 @@ import com.thaumaturgicconcilium.util.ValueInput;
 import com.thaumaturgicconcilium.util.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -117,19 +118,25 @@ public class CrimsonHighPriest extends EntityCultist implements KitingAttackGoal
                 .add(Attributes.MOVEMENT_SPEED, 0.28).add(Attributes.FOLLOW_RANGE, 32.0);
     }
 
-    /** Remembers falls for nearby priests and keeps raised members from dropping anything. */
+    /** Remembers falls for nearby priests and keeps raised members and the King's called cultists from dropping anything. */
     static void register(IEventBus bus) {
         bus.addListener(LivingDeathEvent.class, CrimsonHighPriest::onDeath);
-        bus.addListener(LivingDropsEvent.class, e -> {
-            if (wasRaised(e.getEntity())) {
+        // First of all, so other mods' kill rewards that skip cancelled drops are skipped too.
+        bus.addListener(EventPriority.HIGHEST, LivingDropsEvent.class, e -> {
+            if (givesNothing(e.getEntity())) {
                 e.setCanceled(true);
             }
         });
-        bus.addListener(LivingExperienceDropEvent.class, e -> {
-            if (wasRaised(e.getEntity())) {
+        bus.addListener(EventPriority.HIGHEST, LivingExperienceDropEvent.class, e -> {
+            if (givesNothing(e.getEntity())) {
                 e.setCanceled(true);
             }
         });
+    }
+
+    /** Cultists that can be had over and over leave no loot or experience behind. */
+    private static boolean givesNothing(Entity e) {
+        return wasRaised(e) || e.getTags().contains(CrimsonKing.SUMMON_TAG);
     }
 
     public static boolean wasRaised(Entity e) {

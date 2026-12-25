@@ -78,7 +78,7 @@ final class SelfTest {
     private static void cultTuning() {
         String[] names = {"crimson_alchemist", "crimson_high_priest", "crimson_bulwark", "crimson_summoner", "crimson_warden",
                 "crimson_hierarch", "crimson_inquisitor", "crimson_king"};
-        int[] keys = {6, 5, 11, 6, 4, 7, 4, 12};
+        int[] keys = {6, 5, 11, 6, 4, 7, 4, 13};
         java.util.List<String> bad = new java.util.ArrayList<>();
         for (int i = 0; i < names.length; i++) {
             var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(ThaumaturgicConcilium.id(names[i]));

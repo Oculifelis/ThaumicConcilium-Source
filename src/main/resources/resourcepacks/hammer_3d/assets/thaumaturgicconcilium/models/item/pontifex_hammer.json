@@ -1,0 +1,21 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "thaumaturgicconcilium:item/pontifex_hammer"
+  },
+  "base": {
+    "parent": "thaumaturgicconcilium:item/pontifex_hammer_in_hand"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "thaumaturgicconcilium:item/pontifex_hammer_sprite"
+    },
+    "ground": {
+      "parent": "thaumaturgicconcilium:item/pontifex_hammer_sprite"
+    },
+    "fixed": {
+      "parent": "thaumaturgicconcilium:item/pontifex_hammer_sprite"
+    }
+  }
+}

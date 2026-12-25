@@ -21,6 +21,7 @@ public final class TCClient {
     }
 
     public static void init(IEventBus modBus) {
+        HammerPack.init(modBus);
         modBus.addListener(TCClient::renderers);
         modBus.addListener(TCClient::blockTints);
         modBus.addListener(TCClient::itemTints);

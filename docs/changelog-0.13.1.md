@@ -1,0 +1,52 @@
+- Added a 3D model for the Pontifex's Hammer in the hand. It is a built-in resource pack that starts turned on. Turn it off in the resource pack screen for the 2D hammer.
+- Added the Crimson King's own spawn egg picture.
+- Fixed Thaumaturges turning up far too often, above all in deserts, on beaches and on bare shores.
+- Fixed Thaumaturges never leaving. Ones a player named, traded with or carried off now stay for good.
+- Fixed every Thaumaturge vanishing when the difficulty was set to Peaceful.
+- Fixed data pack changes to the Pontifex's research hints and Witchery mob aspects in new worlds.
+- Added a config switch for Thaumaturges in the wild.
+- Changed four baubles and the infernal and tainted bracelets to also take the matching vis crystal.
+- Changed Brain Littering to take Flux Crystals as well as taint shards.
+- Fixed the see-through parts of the Crucible of Flesh showing as black.
+- Fixed the Vis Condenser, Lithographer and Solid Void dropping nothing when mined.
+- Fixed a chained rift taking a whole stack of items to make one result.
+- Fixed a jarred node being lost when used on a Hex that already had a rift.
+- Fixed Invidia motes destroying thrown tridents and other thrown weapons.
+- Fixed the Crimson Offering being used up on Peaceful, where the Crimson King cannot appear.
+- Fixed some Concilium items and mobs changing blocks in claimed land and in Adventure mode.
+- Fixed fire and air motes lighting fires where the player cannot build or with mob griefing turned off.
+- Fixed earth motes placing dirt where the player cannot build.
+- Fixed motes, fire flasks, shackles, wisps and focus effects harming players with PvP off.
+- Fixed crystal motes not giving their thrower credit for a kill.
+- Fixed the Spotlight focus putting its cooldown on another item switched to while it was on.
+- Fixed the Burdening Amulet sending pets through walls and at targets the wearer can't fight.
+- Fixed Reflection not working on experience gained as levels, and working with none left.
+- Fixed mobs getting another chance to change each time they went through a portal.
+- Fixed Mad Thaumaturges floating forever after a world was closed while they clung to someone.
+- Fixed Nether Explorers never leaving, which stopped new ones from turning up.
+- Fixed the Paladin, Hierarch and Crimson King hurting other cult creatures with their orbs.
+- Fixed Crimson Inquisitors marking players in the full Pontifex robe.
+- Fixed one click sometimes costing an ethereal player more than one point of flesh.
+- Fixed a shift-clicked Xylography wand not getting its owner's name.
+- Fixed the Hex and the Lithographer not saying why they could not be built when the research is missing.
+- Fixed errors in the log when a Sloppy Alchemist spawned with a Chort on its back.
+- Fixed missing textures on the witchwood casting bracelet.
+- Fixed the bedrock being lost when the middle of a Hex was mined.
+- Fixed the Invidia pylon making bosses drop gear and Standard-Bearers give endless banners.
+- Fixed two Crimson High Priests raising the same fallen cultist twice.
+- Fixed Alastor's Soap being used up on a player with no permanent warp.
+- Fixed the Pickaxe of Warped Distortion not breaking soft blocks. It now breaks them slowly.
+- Fixed items being left behind when changing dimension with a trade or monitor window open.
+- Fixed the cultists called by the Crimson King dropping loot and experience.
+- Fixed the Crimson King calling cultists without end. One King now calls 24 at most.
+- Fixed the Crimson Bulwark's cast not showing when a data pack raises its targets above 16.
+- Fixed cultists called by the Crimson King appearing inside blocks.
+- Fixed Vis Conductor dematerialization and the Witchery blind hitting the pets of their caster and of players who cannot be hurt or are away.
+- Added a warning before entering the Causal Bouillon without the vis to get back out.
+- Changed the Pontifex's Hammer to spare its wielder's own pets.
+- Changed the Kinetic Girdle's blast to spare dropped items and the wearer's own pets.
+- Changed the Desidia pylon to add at most two minutes to an effect.
+- Changed ethereal players with all six Protolimbs. Players can hurt them, and actions cost health.
+- Changed the Red Crown to a fitted black band with swept thorns and a crimson eye when worn.
+- Changed the inventory icon to match the Blackthorn model.
+- Added config switches for the Crimson Cult, Sanguine content and soaps.
